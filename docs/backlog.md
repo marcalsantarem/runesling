@@ -19,6 +19,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
 | T-012 | Remover o deploy por tag do `deploy.yml` (decisão 11) (tam. P) | M2 | AG07 | feita |
+| T-084 | Ressalva M6-01 do QA: Phaser cria um 2º `AudioContext` antes do 1º toque; usar `audio: { noAudio: true }` (`src/main.ts:29`) (tam. P) | — | AG07 | a fazer |
+| T-085 | Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | a fazer |
 
 ## M2 (v0.3.0): Núcleo puro
 
@@ -81,10 +83,10 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-057 | Aplicar a UI validada (decisões 44 e 45): tela inicial em mapa, botão placa de ferro, Partida, Runas, Fim de run e Talentos, com peças em CSS (tam. G) | M5 | AG02 | feita (falta conferir no aparelho) |
 | T-058 | Atualizar os prompts das peças de UI para o estilo validado (botão placa de ferro, fundo e nós do mapa, escudo rachado da derrota) antes de o dono gerar (tam. P) | M5 | AG08 | feita |
 | T-060 | Refazer `ui_card_fire`, `ui_card_spectral` e `ui_card_core` no mesmo estilo da `ui_card_lightning` (geradas em IAs diferentes; dono refaz depois) (tam. P) | M5 | AG08 | adiada pelo dono |
-| T-061 | Botão temporário na tela inicial para resetar o save (testar derrota); remover antes do M7 (tam. P) | M5 | AG02 + AG04 | feita (remover antes do M7) |
+| T-061 | Botão temporário na tela inicial para resetar o save (testar derrota); remover antes do MVP Web, M11 (tam. P) | M5 | AG02 + AG04 | feita (remover antes do M11) |
 | T-062 | Peças de UI não aparecem no Safari/iPhone: URL relativa em variável CSS (tam. P) | M5 | AG02 | feita (falta conferir no iPhone) |
 | T-063 | Recolher sempre visível na barra (desativado quando os orbes estão parados) e faixa de runas zerada ao iniciar nova partida (hoje mostra as da partida anterior até o 1º draft) (tam. P) | M5 | AG02 | feita |
-| T-065 | Ressalvas do QA do M5: fallback CSS da placa se a imagem falhar (M5-01); textos cortados em 360×640 na dica e nos nomes de talentos (M5-02) (tam. P) | M6 | AG02 | a fazer |
+| T-065 | Ressalvas do QA do M5: fallback CSS da placa se a imagem falhar (M5-01); textos cortados em 360×640 na dica e nos nomes de talentos (M5-02) (tam. P) | M6 | AG02 | feita |
 | T-040 | Versão 0.6.0 (tam. P) | M5 | AG07 | feita |
 | T-064 | Limitar o jogo na web a uma moldura de celular (largura/altura máximas, centralizada, fundo decorativo nas laterais) para não esticar HUD e barras em monitores grandes; corrigir a fita de onda cortada ("ON...") (tam. P) | M5 | AG07 + AG02 | feita |
 | T-041 | Validação do M5 e tag v0.6.0 (tam. P) | M5 | AG03 + AG00 | feita (passa com ressalvas; falta a tag) |
@@ -93,10 +95,25 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
-| T-045 | Motor de som sintetizado (Web Audio): catálogo de efeitos por evento, tom pelo combo, variação ±8%, liberação no 1º toque, volume e mudo (decisão 39) (tam. M) | M6 | AG11 | a fazer |
-| T-046 | Ligar os sons aos eventos da partida e da UI (impacto, bumper, explosão, raio, morte, barreira, draft, botões) (tam. P) | M6 | AG01 + AG02 | a fazer |
-| T-047 | Partículas com brilho aditivo e bloom leve; squash e tremida de tela mais fortes (decisão 41) (tam. M) | M6 | AG09 | a fazer |
-| T-048 | Contador de combo visível durante o voo, com cor e escala crescentes (decisão 41) (tam. P) | M6 | AG09 | a fazer |
-| T-049 | Configurações: volume dos efeitos (o liga/desliga já existe) e "reduzir movimento" (decisão 42) (tam. P) | M6 | AG02 + AG04 | a fazer |
-| T-050 | Versão 0.7.0 (tam. P) | M6 | AG07 | a fazer |
-| T-051 | Validação do M6 e tag v0.7.0 (tam. P) | M6 | AG03 + AG00 | a fazer |
+| T-045 | Motor de som sintetizado (Web Audio): catálogo de efeitos por evento, tom pelo combo, variação ±8%, liberação no 1º toque, volume e mudo (decisão 39) (tam. M) | M6 | AG11 | feita (falta ouvir no aparelho) |
+| T-046 | Ligar os sons aos eventos da partida e da UI (impacto, bumper, explosão, raio, morte, barreira, draft, botões) (tam. P) | M6 | AG01 + AG02 | feita |
+| T-047 | Partículas com brilho aditivo e bloom leve; squash e tremida de tela mais fortes (decisão 41) (tam. M) | M6 | AG09 | feita (ganchos na cena vão na T-066) |
+| T-048 | Contador de combo visível durante o voo, com cor e escala crescentes (decisão 41) (tam. P) | M6 | AG09 | feita (ligação na cena vai com a T-066) |
+| T-049 | Configurações: volume dos efeitos (o liga/desliga já existe) e "reduzir movimento" (decisão 42) (tam. P) | M6 | AG02 + AG04 | feita |
+| T-066 | Ligar os ganchos novos do fx na cena: impacto com força e squash elástico (`SquashSpring`) no inimigo e no orbe, efeito espectral no Orbe Fantasma e no Eco do Teto (tam. P) | M6 | AG01 | feita |
+| T-067 | Fecho "COMBO ×N!" aparece sob o banner da onda: reposicionar ou adiar o fecho quando houver banner (tam. P) | M6 | AG09 | feita |
+| T-050 | Versão 0.7.0 (tam. P) | M6 | AG07 | feita |
+| T-051 | (BRF-072) Validação do M6 e tag v0.7.0 (tam. P) | M6 | AG03 + AG00 | feita (passa com ressalvas; tag após o merge) |
+
+## M7 (v0.8.0): Lore básica
+
+| Id | Descrição | Marco | Agente(s) | Estado |
+|---|---|---|---|---|
+| T-068 | Bíblia do mundo em `docs/narrativa.md`: premissa, tom, o mago, escolas de magia (sinergias), capítulos 1 a 3, inimigos e chefes, gancho dos equipamentos, glossário e guia de como criar conteúdo novo coerente (decisões 48–51) (tam. M) (BRF-061) | M7 | AG06 | feita (falta leitura do dono) |
+| T-069 | Ajustes da bíblia após a leitura do dono: nomes recusados com 3 opções cada, Opção B, corredor aprovado, Arcana (decisões 55–58) (BRF-062) (tam. P) | M7 | AG06 | feita |
+| T-072 | Trocar "Núcleo" por "Arcana" no nome da sinergia base na UI (`synergy.core` em `src/ui/strings.ts`) (decisão 58) (BRF-063) (tam. P) | M7 | AG02 | feita |
+| T-073 | Aplicar na bíblia os nomes escolhidos (decisões 59–60) (BRF-064) (tam. P) | M7 | AG06 | feita |
+| T-074 | Renomear a runa Visão Arcana → Visão Espectral e o talento Forja Arcana → Forja Rúnica no jogo e no GDD (decisão 60) (BRF-065) (tam. P) | M7 | AG04 | feita |
+| T-070 | (BRF-073) Versão 0.8.0 (tam. P) | M7 | AG07 | feita |
+| T-071 | (BRF-074) Validação do M7 (coerência da bíblia com GDD e dados; suíte uma vez) e tag v0.8.0 (tam. P) | M7 | AG03 + AG00 | feita (passa com ressalvas; título do GDD §4.4 corrigido pelo AG00) |
+
