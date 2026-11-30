@@ -1,6 +1,6 @@
-# BRF-074 — AG03 — T-071 Validação do M7
-**Leia:** `docs/agentes/AG03_QA.md`, `modo_trabalho/Validacao.md`, `docs/backlog.md` (M7), `docs/decisoes.md` 48–60, `docs/narrativa.md`, `docs/gdd.md` (partes citadas), `docs/qa/qa-M6.md` (formato). Só o código e os dados necessários. **Regra:** respostas curtas; sem commit/push/branches.
-**Decisão do dono:** 18 — suíte **uma vez**.
-**Fazer:** (1) `npm ci`, typecheck, suíte (anotar o total), build, versão 0.8.0. (2) Coerência da bíblia (`docs/narrativa.md`) com o GDD e com os dados (`src/data/` ou onde estiverem os JSONs): nomes de inimigos, chefes, runas, sinergias e talentos batem; decisões 55, 58, 59 e 60 aplicadas (sem "Ordem da Funda", "Funda-Runas", "A Fome Abaixo"; "Arcana" só na categoria base). (3) No jogo: sinergia base aparece como "Arcana" (T-072); runa `arcane_sight` = "Visão Espectral" e talento `atk` = "Forja Rúnica" (T-074) em Draft, Talentos e Fim de run, com ids inalterados e save antigo carregando; procurar sobras de "Visão Arcana", "Forja Arcana" e "Núcleo" na UI (grep em `src/` e capturas em 390×844). (4) Regressão rápida do M6 (som, efeitos) e do M5 (telas). (5) Classificar pendências conhecidas (as de `qa-M6.md` que seguem abertas). (6) `docs/qa/qa-M7.md` com veredito, achados (arquivo:linha) e roteiro curto para o dono.
-**Permitido:** `docs/qa/`, `tests/qa/`. **Proibido:** o resto.
-**Pronto quando:** `docs/qa/qa-M7.md` com veredito. **Entrega:** até 6 linhas, incluindo o que não foi verificado.
+# BRF-074 — AG03 — T-071 Validação do M7 (enxuta)
+**Leia:** `docs/agentes/AG03_QA.md`, `docs/decisoes.md` 55–60. Só o necessário. **Regra:** respostas curtas; sem commit/push/branches.
+**Decisão do dono:** 18 — suíte **uma vez**. Validação enxuta: o M7 mexeu quase só em documentação e nomes; **sem** regressão de som, efeitos, telas, PWA nem desempenho.
+**Fazer:** (1) Typecheck, suíte (anotar o total), build e versão 0.8.0. (2) Grep em `src/`, `docs/gdd.md` e `docs/narrativa.md` por sobras de "Visão Arcana", "Forja Arcana", "Núcleo" (na UI), "Ordem da Funda", "Funda-Runas" e "A Fome Abaixo"; ids `arcane_sight` e `atk` inalterados. (3) Uma captura em 390×844 do Draft ou dos Talentos mostrando "Arcana", "Visão Espectral" ou "Forja Rúnica". (4) `docs/qa/qa-M7.md` curto, com veredito e achados (arquivo:linha).
+**Permitido:** `docs/qa/`. **Proibido:** o resto.
+**Pronto quando:** `docs/qa/qa-M7.md` com veredito. **Entrega:** até 4 linhas.
