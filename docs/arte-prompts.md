@@ -1027,7 +1027,7 @@ Generate one square 1:1 image. one pendant amulet hanging from a short closed lo
 - Arquivo a devolver: `art-source/raw/items/item_cloak_lightning.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: pendente
+- Situação: recebida
 
 ```text
 Generate one square 1:1 image. one wizard cloak shown from the front, hanging open with a hood and a high collar, dark storm-grey cloth with cyan lightning patterns along the hem and a dark iron clasp (#00CEC9 to #0984E3). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
