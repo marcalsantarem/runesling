@@ -21,6 +21,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-012 | Remover o deploy por tag do `deploy.yml` (decisão 11) (tam. P) | M2 | AG07 | feita |
 | T-084 | Ressalva M6-01 do QA: Phaser cria um 2º `AudioContext` antes do 1º toque; usar `audio: { noAudio: true }` (`src/main.ts:29`) (tam. P) | — | AG07 | a fazer |
 | T-085 | Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | a fazer |
+| T-086 | Refazer `item_ring_lightning` e `item_ring_fire` no estilo do `item_ring_spectral` (aro fino, pedra em cima presa em garras); hoje parecem pneus e destoam (dono adiou) (tam. P) | — | AG08 | adiada pelo dono |
 
 ## M2 (v0.3.0): Núcleo puro
 
