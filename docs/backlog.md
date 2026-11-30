@@ -101,7 +101,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-066 | Ligar os ganchos novos do fx na cena: impacto com força e squash elástico (`SquashSpring`) no inimigo e no orbe, efeito espectral no Orbe Fantasma e no Eco do Teto (tam. P) | M6 | AG01 | feita |
 | T-067 | Fecho "COMBO ×N!" aparece sob o banner da onda: reposicionar ou adiar o fecho quando houver banner (tam. P) | M6 | AG09 | feita |
 | T-050 | Versão 0.7.0 (tam. P) | M6 | AG07 | feita |
-| T-051 | Validação do M6 e tag v0.7.0 (tam. P) | M6 | AG03 + AG00 | a fazer |
+| T-051 | (BRF-072) Validação do M6 e tag v0.7.0 (tam. P) | M6 | AG03 + AG00 | em andamento |
 
 ## M7 (v0.8.0): Lore básica
 
