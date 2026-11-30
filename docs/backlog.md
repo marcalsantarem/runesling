@@ -117,3 +117,17 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-070 | (BRF-073) Versão 0.8.0 (tam. P) | M7 | AG07 | feita |
 | T-071 | (BRF-074) Validação do M7 (coerência da bíblia com GDD e dados; suíte uma vez) e tag v0.8.0 (tam. P) | M7 | AG03 + AG00 | feita (passa com ressalvas; título do GDD §4.4 corrigido pelo AG00) |
 
+## M8 (v0.9.0): Retenção — equipamentos e fusão (branch `M8`)
+
+| Id | Descrição | Marco | Agente(s) | Estado |
+|---|---|---|---|---|
+| T-075 | (BRF-066) Catálogo e regras: `items.json` (6 espaços × 3 itens, 5 raridades, números por raridade, runa do Épico, efeito do Lendário), chances de raridade, preço do baú, cor do Incomum; contrato de dados para AG01/AG02 (decisões 62–69) (tam. M) | M8 | AG04 | feita |
+| T-076 | (BRF-067) Nomes dos 18 itens (e do mestre de cada Lendário) coerentes com `docs/narrativa.md` (decisões 64 e 66) (tam. P) | M8 | AG06 | feita |
+| T-077 | (BRF-068) Lógica de meta: inventário empilhado no save (com migração), equipar/desequipar, fusão 3→1, sorteio de raridade, baú, bônus dos itens na largada da run (tam. M) | M8 | AG04 | feita |
+| T-078 | (BRF-069) Partida: drop ao vencer onda 7 e chefe, runa inicial do Épico, efeitos dos Lendários (tam. M) | M8 | AG01 | feita (falta jogar no navegador) |
+| T-079 | (BRF-070) UI: tela Equipamentos (espaços, inventário ×N, Fundir), baú no menu, itens ganhos no Fim de run, ícones provisórios (tam. M) | M8 | AG02 | feita (ícones provisórios) |
+| T-080 | (BRF-071) Prompts dos 18 ícones de item e das molduras de raridade, para o dono gerar no Gemini (tam. P) | M8 | AG08 | feita |
+| T-081 | Processar os ícones enviados pelo dono e trocar os provisórios (tam. P) | M8 | AG08 | a fazer (espera imagens) |
+| T-082 | Versão 0.9.0 (tam. P) | M8 | AG07 | a fazer |
+| T-083 | Validação do M8 e tag v0.9.0 (tam. P) | M8 | AG03 + AG00 | a fazer |
+
