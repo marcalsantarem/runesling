@@ -129,6 +129,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-079 | (BRF-070) UI: tela Equipamentos (espaços, inventário ×N, Fundir), baú no menu, itens ganhos no Fim de run, ícones provisórios (tam. M) | M8 | AG02 | feita (ícones provisórios) |
 | T-080 | (BRF-071) Prompts dos 18 ícones de item e das molduras de raridade, para o dono gerar no Gemini (tam. P) | M8 | AG08 | feita |
 | T-081 | (BRF-075) Processar os ícones enviados pelo dono e trocar os provisórios (tam. P) | M8 | AG08 | em andamento |
-| T-082 | (BRF-076) Versão 0.9.0 (tam. P) | M8 | AG07 | em andamento |
+| T-082 | (BRF-076) Versão 0.9.0 (tam. P) | M8 | AG07 | feita |
 | T-083 | Validação do M8 e tag v0.9.0 (tam. P) | M8 | AG03 + AG00 | a fazer |
 
