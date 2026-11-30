@@ -130,5 +130,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-080 | (BRF-071) Prompts dos 18 ícones de item e das molduras de raridade, para o dono gerar no Gemini (tam. P) | M8 | AG08 | feita |
 | T-081 | (BRF-075) Processar os ícones enviados pelo dono e trocar os provisórios (tam. P) | M8 | AG08 | feita (boots_spectral com manchinhas quase invisíveis no calcanhar) |
 | T-082 | (BRF-076) Versão 0.9.0 (tam. P) | M8 | AG07 | feita |
+| T-087 | (BRF-077) Mockups da nova UI de itens: 3 direções (Archero, Diablo/RPG, usabilidade) para Equipamentos, caixas de item e revelação de drop (decisões 71–73) (tam. M) | M8 | AG02 | em andamento |
+| T-088 | Implementar a direção escolhida da UI de itens no jogo (tam. M) | M8 | AG02 | a fazer (espera escolha do dono) |
 | T-083 | Validação do M8 e tag v0.9.0 (tam. P) | M8 | AG03 + AG00 | a fazer |
 
