@@ -19,6 +19,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
 | T-012 | Remover o deploy por tag do `deploy.yml` (decisão 11) (tam. P) | M2 | AG07 | feita |
+| T-084 | Ressalva M6-01 do QA: Phaser cria um 2º `AudioContext` antes do 1º toque; usar `audio: { noAudio: true }` (`src/main.ts:29`) (tam. P) | — | AG07 | a fazer |
+| T-085 | Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | a fazer |
 
 ## M2 (v0.3.0): Núcleo puro
 
@@ -101,7 +103,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-066 | Ligar os ganchos novos do fx na cena: impacto com força e squash elástico (`SquashSpring`) no inimigo e no orbe, efeito espectral no Orbe Fantasma e no Eco do Teto (tam. P) | M6 | AG01 | feita |
 | T-067 | Fecho "COMBO ×N!" aparece sob o banner da onda: reposicionar ou adiar o fecho quando houver banner (tam. P) | M6 | AG09 | feita |
 | T-050 | Versão 0.7.0 (tam. P) | M6 | AG07 | feita |
-| T-051 | (BRF-072) Validação do M6 e tag v0.7.0 (tam. P) | M6 | AG03 + AG00 | em andamento |
+| T-051 | (BRF-072) Validação do M6 e tag v0.7.0 (tam. P) | M6 | AG03 + AG00 | feita (passa com ressalvas; tag após o merge) |
 
 ## M7 (v0.8.0): Lore básica
 
