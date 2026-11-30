@@ -861,7 +861,7 @@ Um ícone por item (`item_<id>`), o objeto sozinho na cor e no material da escol
 - Âncora escolhida vira: `art-source/anchors/item_anchor.png`
 - Anexar no Gemini: `art-source/anchors/icon_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: pendente
+- Situação: recebida (âncora escolhida)
 
 **Variação A**
 
