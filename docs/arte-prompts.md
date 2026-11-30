@@ -1039,7 +1039,7 @@ Generate one square 1:1 image. one wizard cloak shown from the front, hanging op
 - Arquivo a devolver: `art-source/raw/items/item_cloak_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: pendente
+- Situação: recebida
 
 ```text
 Generate one square 1:1 image. one wizard cloak shown from the front, hanging open with a hood and a high collar, dark charcoal cloth with scorched, burnt and torn edges, glowing orange embers along the hem, a dark iron clasp (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1051,10 +1051,10 @@ Generate one square 1:1 image. one wizard cloak shown from the front, hanging op
 - Arquivo a devolver: `art-source/raw/items/item_cloak_spectral.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: pendente
+- Situação: refazer (1ª versão: névoa da barra esmaece no branco, sem contorno; recorte deixaria halo)
 
 ```text
-Generate one square 1:1 image. one wizard cloak shown from the front, hanging open with a hood and a high collar, deep violet cloth that fades into soft translucent mist at the hem, a dark silver clasp (#9C6BFF to #3E1F73). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
+Generate one square 1:1 image. one wizard cloak shown from the front, hanging open with a hood and a high collar, deep violet cloth with a ragged hem shaped like curling ghostly wisps, the wisps are solid painted cloth with a dark outline like the rest of the cloak, nothing fades or blurs into the background, a dark silver clasp (#9C6BFF to #3E1F73). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
 ```
 
 #### `item_boots_lightning`
