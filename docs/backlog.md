@@ -112,6 +112,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-072 | Trocar "Núcleo" por "Arcana" no nome da sinergia base na UI (`synergy.core` em `src/ui/strings.ts`) (decisão 58) (BRF-063) (tam. P) | M7 | AG02 | feita |
 | T-073 | Aplicar na bíblia os nomes escolhidos (decisões 59–60) (BRF-064) (tam. P) | M7 | AG06 | feita |
 | T-074 | Renomear a runa Visão Arcana → Visão Espectral e o talento Forja Arcana → Forja Rúnica no jogo e no GDD (decisão 60) (BRF-065) (tam. P) | M7 | AG04 | feita |
-| T-070 | Versão 0.8.0 (tam. P) | M7 | AG07 | a fazer |
-| T-071 | Validação do M7 (coerência da bíblia com GDD e dados; suíte uma vez) e tag v0.8.0 (tam. P) | M7 | AG03 + AG00 | a fazer |
+| T-070 | (BRF-073) Versão 0.8.0 (tam. P) | M7 | AG07 | a fazer |
+| T-071 | (BRF-074) Validação do M7 (coerência da bíblia com GDD e dados; suíte uma vez) e tag v0.8.0 (tam. P) | M7 | AG03 + AG00 | a fazer |
 
