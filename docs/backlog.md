@@ -117,7 +117,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-070 | (BRF-073) Versão 0.8.0 (tam. P) | M7 | AG07 | feita |
 | T-071 | (BRF-074) Validação do M7 (coerência da bíblia com GDD e dados; suíte uma vez) e tag v0.8.0 (tam. P) | M7 | AG03 + AG00 | feita (passa com ressalvas; título do GDD §4.4 corrigido pelo AG00) |
 
-## M8 (v0.9.0): Retenção — equipamentos e fusão (branch `M8`)
+## M8 (v0.9.0): Retenção — equipamentos e fusão
 
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
