@@ -895,7 +895,7 @@ Generate one square 1:1 image. a long wizard staff lying diagonally from the low
 - Arquivo a devolver: `art-source/raw/items/item_staff_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: pendente
+- Situação: recebida
 
 ```text
 Generate one square 1:1 image. a long wizard staff lying diagonally from the lower left to the upper right corner, charred black wood shaft with iron bands, the head is a forge-claw holding a glowing orange ember stone split by molten magma cracks (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
