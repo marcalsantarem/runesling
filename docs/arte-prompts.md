@@ -861,7 +861,7 @@ Um ícone por item (`item_<id>`), o objeto sozinho na cor e no material da escol
 - Âncora escolhida vira: `art-source/anchors/item_anchor.png`
 - Anexar no Gemini: `art-source/anchors/icon_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: recebida (âncora escolhida)
+- Situação: **processado** (T-081: âncora; despill do magenta)
 
 **Variação A**
 
@@ -895,7 +895,7 @@ Generate one square 1:1 image. a long wizard staff lying diagonally from the low
 - Arquivo a devolver: `art-source/raw/items/item_staff_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida
+- Situação: **processado** (T-081: removeEnclosedBg)
 
 ```text
 Generate one square 1:1 image. a long wizard staff lying diagonally from the lower left to the upper right corner, charred black wood shaft with iron bands, the head is a forge-claw holding a glowing orange ember stone split by molten magma cracks (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -907,7 +907,7 @@ Generate one square 1:1 image. a long wizard staff lying diagonally from the low
 - Arquivo a devolver: `art-source/raw/items/item_staff_spectral.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida (atenção no recorte: brilho claro dentro da meia-lua)
+- Situação: **processado** (T-081: brilho da meia-lua mantido, fundo dentro da meia-lua limpo)
 
 ```text
 Generate one square 1:1 image. a long wizard staff lying diagonally from the lower left to the upper right corner, pale old bone and dark iron shaft, the head is a crescent hook holding a translucent violet ghost flame (#9C6BFF to #3E1F73). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -919,7 +919,7 @@ Generate one square 1:1 image. a long wizard staff lying diagonally from the low
 - Arquivo a devolver: `art-source/raw/items/item_orb_lightning.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: recebida (2ª versão, esfera opaca; vãos do suporte precisam de removeEnclosedBg)
+- Situação: **processado** (T-081: despill do magenta no contorno)
 
 ```text
 Generate one square 1:1 image. a round orb resting on a small three-claw dark iron stand, an opaque glass sphere filled with dark navy storm clouds (#0B1A33), with small cyan sparks and one branching lightning bolt inside (#00CEC9 to #0984E3), the sphere is not transparent and the background color never shows through it. RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -931,7 +931,7 @@ Generate one square 1:1 image. a round orb resting on a small three-claw dark ir
 - Arquivo a devolver: `art-source/raw/items/item_orb_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida (vãos do suporte precisam de removeEnclosedBg)
+- Situação: **processado** (T-081: removeEnclosedBg nos vãos do suporte)
 
 ```text
 Generate one square 1:1 image. a round orb resting on a small three-claw dark iron stand, a heavy sphere of black obsidian rock with glowing orange magma cracks (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -943,7 +943,7 @@ Generate one square 1:1 image. a round orb resting on a small three-claw dark ir
 - Arquivo a devolver: `art-source/raw/items/item_orb_spectral.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida (2ª versão, névoa violeta; vãos do suporte precisam de removeEnclosedBg)
+- Situação: **processado** (T-081: removeEnclosedBg nos vãos do suporte)
 
 ```text
 Generate one square 1:1 image. a round orb resting on a small three-claw dark iron stand, a translucent violet crystal sphere with a soft wisp of spirit mist swirling inside, small bone details on the stand (#9C6BFF to #3E1F73), only violet and pale lilac glow, no lava, no fire, no orange, no cracks. RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -955,7 +955,7 @@ Generate one square 1:1 image. a round orb resting on a small three-claw dark ir
 - Arquivo a devolver: `art-source/raw/items/item_ring_lightning.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: recebida (furo do anel precisa de removeEnclosedBg)
+- Situação: **processado** (T-081: furo pelo chroma key; despill do magenta)
 
 ```text
 Generate one square 1:1 image. one thick ring seen at a slight three-quarter angle, the open hole in the middle clearly showing the plain background, dark iron band engraved with a zigzag rune, set with a faceted cyan crystal holding a tiny spark (#00CEC9 to #0984E3). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -967,7 +967,7 @@ Generate one square 1:1 image. one thick ring seen at a slight three-quarter ang
 - Arquivo a devolver: `art-source/raw/items/item_ring_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px · miolo vazado
-- Situação: recebida (furo do anel precisa de removeEnclosedBg)
+- Situação: **processado** (T-081: removeEnclosedBg no furo)
 
 ```text
 Generate one square 1:1 image. one thick ring seen at a slight three-quarter angle, the open hole in the middle clearly showing the plain background, blackened iron band with ash-grey cracks, set with a glowing orange ember stone (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -979,7 +979,7 @@ Generate one square 1:1 image. one thick ring seen at a slight three-quarter ang
 - Arquivo a devolver: `art-source/raw/items/item_ring_spectral.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px · miolo vazado
-- Situação: recebida (furo do anel e vãos da trança precisam de removeEnclosedBg)
+- Situação: **processado** (T-081: removeEnclosedBg no furo e nos vãos da trança)
 
 ```text
 Generate one square 1:1 image. one thick ring seen at a slight three-quarter angle, the open hole in the middle clearly showing the plain background, thin twisted dark silver band looping like a wandering path, set with a smooth violet moonstone (#9C6BFF to #3E1F73). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -991,7 +991,7 @@ Generate one square 1:1 image. one thick ring seen at a slight three-quarter ang
 - Arquivo a devolver: `art-source/raw/items/item_amulet_lightning.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: recebida (miolo da corrente e elos precisam de removeEnclosedBg)
+- Situação: **processado** (T-081: despill do magenta na corrente)
 
 ```text
 Generate one square 1:1 image. one pendant amulet hanging from a short loop of dark iron chain, the inside of the chain loop clearly showing the plain background, the pendant is a small iron lightning rod with a cyan crystal at its tip, charged with tiny sparks (#00CEC9 to #0984E3). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1003,7 +1003,7 @@ Generate one square 1:1 image. one pendant amulet hanging from a short loop of d
 - Arquivo a devolver: `art-source/raw/items/item_amulet_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px · miolo vazado
-- Situação: recebida (miolo da corrente e elos precisam de removeEnclosedBg)
+- Situação: **processado** (T-081: removeEnclosedBg nos elos)
 
 ```text
 Generate one square 1:1 image. one pendant amulet hanging from a short loop of dark iron chain, the inside of the chain loop clearly showing the plain background, the pendant is a round iron medallion embossed with a tiny anvil, a glowing orange magma core in its center (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1015,7 +1015,7 @@ Generate one square 1:1 image. one pendant amulet hanging from a short loop of d
 - Arquivo a devolver: `art-source/raw/items/item_amulet_spectral.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px · miolo vazado
-- Situação: recebida (2ª versão, corrente fechada; miolo da corrente com removeEnclosedBg; atenção às pontas translúcidas do véu no recorte)
+- Situação: **processado** (T-081: removeEnclosedBg nos elos e nos furos do véu; pontas do véu opacas)
 
 ```text
 Generate one square 1:1 image. one pendant amulet hanging from a short closed loop of dark iron chain, the whole chain loop fully visible inside the canvas and closed at the top, never cut by the edge and never fading out, the inside of the chain loop clearly showing the plain background, the pendant is a teardrop violet crystal partly wrapped by a thin translucent veil of cloth (#9C6BFF to #3E1F73). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1027,7 +1027,7 @@ Generate one square 1:1 image. one pendant amulet hanging from a short closed lo
 - Arquivo a devolver: `art-source/raw/items/item_cloak_lightning.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: recebida
+- Situação: **processado** (T-081: despill do magenta)
 
 ```text
 Generate one square 1:1 image. one wizard cloak shown from the front, hanging open with a hood and a high collar, dark storm-grey cloth with cyan lightning patterns along the hem and a dark iron clasp (#00CEC9 to #0984E3). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1039,7 +1039,7 @@ Generate one square 1:1 image. one wizard cloak shown from the front, hanging op
 - Arquivo a devolver: `art-source/raw/items/item_cloak_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida
+- Situação: **processado** (T-081: removeEnclosedBg nos rasgos da barra)
 
 ```text
 Generate one square 1:1 image. one wizard cloak shown from the front, hanging open with a hood and a high collar, dark charcoal cloth with scorched, burnt and torn edges, glowing orange embers along the hem, a dark iron clasp (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1051,7 +1051,7 @@ Generate one square 1:1 image. one wizard cloak shown from the front, hanging op
 - Arquivo a devolver: `art-source/raw/items/item_cloak_spectral.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida (2ª versão, fiapos sólidos com contorno)
+- Situação: **processado** (T-081: removeEnclosedBg no vão do fiapo)
 
 ```text
 Generate one square 1:1 image. one wizard cloak shown from the front, hanging open with a hood and a high collar, deep violet cloth with a ragged hem shaped like curling ghostly wisps, the wisps are solid painted cloth with a dark outline like the rest of the cloak, nothing fades or blurs into the background, a dark silver clasp (#9C6BFF to #3E1F73). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1063,7 +1063,7 @@ Generate one square 1:1 image. one wizard cloak shown from the front, hanging op
 - Arquivo a devolver: `art-source/raw/items/item_boots_lightning.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: magenta · tamanho final 128×128 px
-- Situação: recebida (vão entre as botas precisa de removeEnclosedBg)
+- Situação: **processado** (T-081: vão pelo chroma key; despill do magenta)
 
 ```text
 Generate one square 1:1 image. one pair of boots seen from the side, the right boot slightly in front of the left, dark leather and iron boots with small iron wings at the heels and cyan lightning runes on the shins (#00CEC9 to #0984E3). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1075,7 +1075,7 @@ Generate one square 1:1 image. one pair of boots seen from the side, the right b
 - Arquivo a devolver: `art-source/raw/items/item_boots_fire.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida
+- Situação: **processado** (T-081: removeEnclosedBg)
 
 ```text
 Generate one square 1:1 image. one pair of boots seen from the side, the right boot slightly in front of the left, heavy dark iron sabatons whose soles and toe plates glow with orange molten lava cracks (#FF9F43 to #992D0C). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.
@@ -1087,7 +1087,7 @@ Generate one square 1:1 image. one pair of boots seen from the side, the right b
 - Arquivo a devolver: `art-source/raw/items/item_boots_spectral.png`
 - Anexar no Gemini: `art-source/anchors/item_anchor.png`
 - Fundo: white · tamanho final 128×128 px
-- Situação: recebida (névoa esmaecida sob as solas: apagar no recorte)
+- Situação: **processado** (T-081: névoa sob as solas apagada (eraseHaze); sobram 2 ou 3 manchinhas no calcanhar)
 
 ```text
 Generate one square 1:1 image. one pair of boots seen from the side, the right boot slightly in front of the left, soft dark leather boots wrapped in violet cloth bands, a faint violet mist at the soles (#9C6BFF to #3E1F73). RPG equipment item icon, stylized hand-painted dark fantasy 2D game icon, one single object shown whole, high contrast, crisp readable silhouette at 40 pixels, forged dark iron details, the glowing accent only in the colors given, no frame, no border, no rarity color, no background plate, no outer glow, no light bleeding outside the object, no cast shadow, centered, filling about 85 percent of the canvas, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, metal construction, lighting direction, contrast, level of detail and how much of the canvas the object fills exactly, but draw the new object described above. Do not copy its subject.

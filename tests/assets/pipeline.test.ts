@@ -99,6 +99,45 @@ describe('recorte de fundo', () => {
     expect(on.px(150, 200 - 41)[3] === 0 || r < 170).toBe(true);
   });
 
+  it('enclosedMinArea: bolsão pequeno (vão de corrente) também sai quando o item pede', async () => {
+    const img = await synth({
+      bg: '#ffffff',
+      shape: '<circle cx="200" cy="200" r="160" fill="#3e1f73"/><circle cx="280" cy="200" r="6" fill="#ffffff"/>',
+    });
+    const on = await rgba(await cutBackground(img, { bgColor: 'white', removeEnclosedBg: true, enclosedMinArea: 12 }));
+    expect(on.px(280, 200)[3]).toBe(0);
+    expect(on.px(200, 200)[3]).toBe(255);
+  });
+
+  it('eraseHaze: apaga névoa clara ligada ao fundo só na faixa de baixo, sem fiapos', async () => {
+    const img = await synth({
+      bg: '#ffffff',
+      shape:
+        '<rect x="120" y="60" width="160" height="220" fill="#202028"/>' +
+        '<rect x="60" y="280" width="280" height="40" fill="#c8b8e8"/>' + // névoa clara sob a sola
+        '<rect x="60" y="20" width="40" height="40" fill="#c8b8e8"/>' + // mesma cor acima da faixa: fica
+        '<rect x="300" y="340" width="3" height="40" fill="#303038"/>', // fiapo fino na faixa: sai
+    });
+    const { px } = await rgba(await cutBackground(img, { bgColor: 'white', eraseHaze: { dist: 200, top: 0.6, open: 3 } }));
+    expect(px(200, 300)[3]).toBe(0);
+    expect(px(80, 300)[3]).toBe(0);
+    expect(px(200, 150)[3]).toBe(255);
+    expect(px(80, 40)[3]).toBe(255);
+    expect(px(301, 360)[3]).toBe(0);
+  });
+
+  it('despill: contorno escuro contaminado de magenta vira neutro, miolo ciano intacto', async () => {
+    const img = await synth({
+      bg: '#ff00ff',
+      shape: '<rect x="100" y="100" width="200" height="200" fill="#401040"/><rect x="140" y="140" width="120" height="120" fill="#00cec9"/>',
+    });
+    const { px } = await rgba(await cutBackground(img, { bgColor: 'magenta', despill: 12 }));
+    const [r, g, b] = px(106, 200);
+    expect(Math.min(r, b) - g).toBeLessThanOrEqual(1);
+    const [cr, cg, cb] = px(200, 200);
+    expect([cr, cg, cb]).toEqual([0, 206, 201]);
+  });
+
   it('sem dica de cor detecta o fundo pela borda', async () => {
     const img = await synth({ bg: '#f4f4f2', shape: '<rect x="100" y="100" width="200" height="200" fill="#202040"/>' });
     const { px } = await rgba(await cutBackground(img));
