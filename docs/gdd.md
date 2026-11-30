@@ -131,7 +131,7 @@ As runas obtidas durante o Draft pertencem a $3$ sinergias elementais principais
 | `wall_clone` | Eco do Teto | `onCeilingHit` | O 1º quique de cada orbe principal no teto gera $1$ clone espectral temporário. |
 | `arcane_sight` | Visão Espectral | `onAcquire` | Estende a previsão de mira para $2$ quiques e adiciona $+20\%$ de chance Crítica. |
 
-### 4.4 Runas de Núcleo (Repetíveis)
+### 4.4 Runas de Arcana (Repetíveis)
 * **Orbe Adicional (`extra_orb`):** $+1$ orbe em todos os lançamentos.
 * **Fúria Rúnica (`power_surge`):** $+2\text{ ATK}$ permanente na run.
 * **Selo Restaurador (`bastion_heal`):** Recupera $+5\text{ HP}$ da barreira e aumenta o HP máximo em $+2$.
