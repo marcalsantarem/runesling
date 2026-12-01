@@ -21,6 +21,9 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-012 | Remover o deploy por tag do `deploy.yml` (decisão 11) (tam. P) | M2 | AG07 | feita |
 | T-084 | Ressalva M6-01 do QA: Phaser cria um 2º `AudioContext` antes do 1º toque; usar `audio: { noAudio: true }` (`src/main.ts:29`) (tam. P) | — | AG07 | a fazer |
 | T-085 | Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | a fazer |
+| T-086 | Refazer `item_ring_lightning` e `item_ring_fire` no estilo do `item_ring_spectral` (aro fino, pedra em cima presa em garras); hoje parecem pneus e destoam (dono adiou) (tam. P) | — | AG08 | adiada pelo dono |
+| T-089 | Ressalvas menores do QA do M8: revelação do drop do chefe por cima do Fim de run (`src/ui/index.ts`); linha "Runa inicial" da gaveta com ▲ em vez de "·" (`src/ui/equipment.ts`); linha "Fusão n/3" na revelação (`src/ui/itemReveal.ts`) (tam. P) | — | AG02 | a fazer |
+| T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
 
 ## M2 (v0.3.0): Núcleo puro
 
@@ -116,4 +119,20 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-074 | Renomear a runa Visão Arcana → Visão Espectral e o talento Forja Arcana → Forja Rúnica no jogo e no GDD (decisão 60) (BRF-065) (tam. P) | M7 | AG04 | feita |
 | T-070 | (BRF-073) Versão 0.8.0 (tam. P) | M7 | AG07 | feita |
 | T-071 | (BRF-074) Validação do M7 (coerência da bíblia com GDD e dados; suíte uma vez) e tag v0.8.0 (tam. P) | M7 | AG03 + AG00 | feita (passa com ressalvas; título do GDD §4.4 corrigido pelo AG00) |
+
+## M8 (v0.9.0): Retenção — equipamentos e fusão
+
+| Id | Descrição | Marco | Agente(s) | Estado |
+|---|---|---|---|---|
+| T-075 | (BRF-066) Catálogo e regras: `items.json` (6 espaços × 3 itens, 5 raridades, números por raridade, runa do Épico, efeito do Lendário), chances de raridade, preço do baú, cor do Incomum; contrato de dados para AG01/AG02 (decisões 62–69) (tam. M) | M8 | AG04 | feita |
+| T-076 | (BRF-067) Nomes dos 18 itens (e do mestre de cada Lendário) coerentes com `docs/narrativa.md` (decisões 64 e 66) (tam. P) | M8 | AG06 | feita |
+| T-077 | (BRF-068) Lógica de meta: inventário empilhado no save (com migração), equipar/desequipar, fusão 3→1, sorteio de raridade, baú, bônus dos itens na largada da run (tam. M) | M8 | AG04 | feita |
+| T-078 | (BRF-069) Partida: drop ao vencer onda 7 e chefe, runa inicial do Épico, efeitos dos Lendários (tam. M) | M8 | AG01 | feita (falta jogar no navegador) |
+| T-079 | (BRF-070) UI: tela Equipamentos (espaços, inventário ×N, Fundir), baú no menu, itens ganhos no Fim de run, ícones provisórios (tam. M) | M8 | AG02 | feita (ícones provisórios) |
+| T-080 | (BRF-071) Prompts dos 18 ícones de item e das molduras de raridade, para o dono gerar no Gemini (tam. P) | M8 | AG08 | feita |
+| T-081 | (BRF-075) Processar os ícones enviados pelo dono e trocar os provisórios (tam. P) | M8 | AG08 | feita (boots_spectral com manchinhas quase invisíveis no calcanhar) |
+| T-082 | (BRF-076) Versão 0.9.0 (tam. P) | M8 | AG07 | feita |
+| T-087 | (BRF-077) Mockups da nova UI de itens: 3 direções (Archero, Diablo/RPG, usabilidade) para Equipamentos, caixas de item e revelação de drop (decisões 71–73) (tam. M) | M8 | AG02 | feita (espera escolha do dono) |
+| T-088 | (BRF-078) Implementar a nova UI de itens: direção C com moldura da A e drop da B (decisões 74–75) (tam. M) | M8 | AG02 | feita |
+| T-083 | (BRF-079) Validação do M8 e tag v0.9.0 (tam. P) | M8 | AG03 + AG00 | feita (passa com ressalvas; tag após o merge) |
 

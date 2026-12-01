@@ -70,6 +70,10 @@ export function loadManifest(paths) {
       removeBg: preset.removeBg !== false,
       bgColor: bg ?? null,
       removeEnclosedBg: (it.removeEnclosedBg ?? preset.removeEnclosedBg) === true,
+      // Recorte fino por item (T-081): área mínima do bolsão cercado e névoa clara a apagar.
+      enclosedMinArea: it.enclosedMinArea ?? preset.enclosedMinArea ?? null,
+      eraseHaze: it.eraseHaze ?? null,
+      despill: it.despill ?? preset.despill ?? null,
       nineSlice: it.nineSlice !== undefined ? it.nineSlice : (preset.nineSlice ?? null),
       // Peça inteira de UI: margem transparente (fração do lado) e grupo de trim compartilhado
       // (mesmo recorte para peças que precisam alinhar, ex.: som liga/desliga).
@@ -150,6 +154,9 @@ const dist = (d, i, c) => Math.hypot(d[i] - c[0], d[i + 1] - c[1], d[i + 2] - c[
  * removeEnclosedBg (só fundo neutro): também remove bolsões de fundo cercados pela arte,
  * só fundo puro (< t0, para não invadir brilhos claros vizinhos) e área >= enclosedMinArea px;
  * bolsões menores (brilhos) ficam. A franja do bolsão é tratada pela faixa de borda.
+ * eraseHaze { dist, top } (só fundo neutro): névoa clara ligada ao fundo (distância ao fundo
+ * < dist, da fração `top` da altura para baixo) vira fundo; o fundo nessa faixa fica 100% transparente;
+ * `open` (px) tira os fiapos finos e as ilhas pequenas que sobram na faixa.
  */
 export async function cutBackground(input, opts = {}) {
   const t0 = opts.t0 ?? 28;
@@ -211,6 +218,19 @@ export async function cutBackground(input, opts = {}) {
         if (comp.length >= minArea) for (const p of comp) inBg[p] = 1;
       }
     }
+    if (opts.eraseHaze) {
+      const lim = opts.eraseHaze.dist;
+      const y0 = Math.round((opts.eraseHaze.top ?? 0) * H);
+      const stack = [];
+      for (let p = y0 * W; p < N; p++) if (inBg[p]) stack.push(p);
+      while (stack.length) {
+        const p = stack.pop();
+        d[p] = 0; // apagado por inteiro (sem rampa de alpha na névoa)
+        const x = p % W;
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W])
+          if (q >= y0 * W && q < N && !inBg[q] && d[q] < lim) (inBg[q] = 1), stack.push(q);
+      }
+    }
   }
 
   // Faixa de borda: até BAND px fora da região de fundo. Ali o pixel é mistura fundo/frente.
@@ -270,6 +290,69 @@ export async function cutBackground(input, opts = {}) {
     // Descontamina: tira a mistura com o fundo (halo).
     if (a > 0.01 && a < 1) for (let k = 0; k < 3; k++) color[p * 3 + k] = (data[i + k] - (1 - a) * bg[k]) / a;
   }
+  // despill (px, só chroma key): na faixa até `despill` px do fundo, tira o excesso da cor do fundo
+  // que vazou para o contorno (magenta: R e B acima de G viram cinza), sem tocar o miolo.
+  if (chroma && opts.despill) {
+    const dist2 = new Uint8Array(N).fill(255);
+    let fr = [];
+    for (let p = 0; p < N; p++) if (inBg[p]) (dist2[p] = 0), fr.push(p);
+    for (let k = 1; k <= opts.despill && fr.length; k++) {
+      const next = [];
+      for (const p of fr) {
+        const x = p % W;
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W])
+          if (q >= 0 && q < N && dist2[q] === 255) (dist2[q] = k), next.push(q);
+      }
+      fr = next;
+    }
+    // canais "fortes" do fundo (os que passam de 128) contra os fracos
+    const hi = [0, 1, 2].filter((k) => bg[k] > 128);
+    const lo = [0, 1, 2].filter((k) => bg[k] <= 128);
+    if (hi.length && lo.length)
+      for (let p = 0; p < N; p++) {
+        if (dist2[p] === 0 || dist2[p] === 255) continue;
+        const c = p * 3;
+        const top = Math.max(...lo.map((k) => color[c + k]));
+        const ex = Math.min(...hi.map((k) => color[c + k])) - top;
+        if (ex > 0) for (const k of hi) color[c + k] -= ex;
+      }
+  }
+  // eraseHaze.open: abertura morfológica (raio em px) na faixa da névoa: some com fiapos finos que sobraram.
+  if (!chroma && opts.eraseHaze?.open) {
+    const y0 = Math.round((opts.eraseHaze.top ?? 0) * H);
+    let m = new Uint8Array(N);
+    for (let p = y0 * W; p < N; p++) m[p] = alpha[p] > 0.5 ? 1 : 0;
+    const step = (src, keep) => {
+      const o = new Uint8Array(N);
+      for (let p = y0 * W; p < N; p++) {
+        const x = p % W;
+        const nb = [p, x > 0 ? p - 1 : p, x < W - 1 ? p + 1 : p, p - W >= y0 * W ? p - W : p, p + W < N ? p + W : p];
+        o[p] = keep ? (nb.every((q) => src[q]) ? 1 : 0) : nb.some((q) => src[q]) ? 1 : 0;
+      }
+      return o;
+    };
+    const r = opts.eraseHaze.open;
+    let e = m;
+    for (let k = 0; k < r; k++) e = step(e, true);
+    for (let k = 0; k < r; k++) e = step(e, false);
+    for (let p = y0 * W; p < N; p++) if (m[p] && !e[p]) alpha[p] = 0;
+    // Ilhas soltas (manchas de névoa) que ficaram só na faixa: some com as menores que 1% da imagem.
+    const seen = new Uint8Array(N);
+    for (let s = y0 * W; s < N; s++) {
+      if (seen[s] || alpha[s] <= 0) continue;
+      const comp = [s];
+      seen[s] = 1;
+      let top = H;
+      for (let k = 0; k < comp.length; k++) {
+        const p = comp[k];
+        const x = p % W;
+        top = Math.min(top, (p / W) | 0);
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W])
+          if (q >= 0 && q < N && !seen[q] && alpha[q] > 0) (seen[q] = 1), comp.push(q);
+      }
+      if (top >= y0 && comp.length < N * 0.01) for (const p of comp) alpha[p] = 0;
+    }
+  }
   const out = Buffer.alloc(N * 4);
   for (let p = 0; p < N; p++) {
     for (let k = 0; k < 3; k++) out[p * 4 + k] = Math.max(0, Math.min(255, Math.round(color[p * 3 + k])));
@@ -297,14 +380,25 @@ export async function cutAll(paths, opts = {}, log = console) {
       continue;
     }
     const buf = readFileSync(it.raw);
-    const hash = sha(buf, JSON.stringify([CUT_VERSION, it.removeBg, it.bgColor, ...(it.removeEnclosedBg ? ['enclosed2'] : [])]));
+    const fine = [];
+    if (it.removeEnclosedBg) fine.push('enclosed2');
+    if (it.enclosedMinArea != null) fine.push(it.enclosedMinArea);
+    if (it.eraseHaze) fine.push(it.eraseHaze);
+    if (it.despill) fine.push({ despill: it.despill });
+    const hash = sha(buf, JSON.stringify([CUT_VERSION, it.removeBg, it.bgColor, ...fine]));
     if (cache[it.key] === hash && existsSync(it.cut)) {
       report.skipped.push(it.key);
       continue;
     }
     ensureDir(it.cut);
     if (it.removeBg) {
-      writeFileSync(it.cut, await cutBackground(buf, { bgColor: it.bgColor, removeEnclosedBg: it.removeEnclosedBg }));
+      writeFileSync(it.cut, await cutBackground(buf, {
+          bgColor: it.bgColor,
+          removeEnclosedBg: it.removeEnclosedBg,
+          enclosedMinArea: it.enclosedMinArea ?? undefined,
+          eraseHaze: it.eraseHaze ?? undefined,
+          despill: it.despill ?? undefined,
+        }));
       report.cut.push(it.key);
     } else {
       await sharp(buf).png().toFile(it.cut);
@@ -493,6 +587,10 @@ export async function buildAll(paths, log = console) {
       if (!atlases.has(it.atlas)) atlases.set(it.atlas, []);
       atlases.get(it.atlas).push({ key: it.key, buffer: buf });
       if (it.standaloneIcon) write(`icons/${it.key}.webp`, await sharp(buf).webp({ quality: WEBP_QUALITY, alphaQuality: 100 }).toBuffer());
+    } else if (it.kind === 'icon') {
+      // Ícone avulso de item (T-080): só public/assets/icons/<chave>.webp, fora dos atlases (usado só no HTML).
+      const buf = await normalizeSprite(it.cut, w);
+      write(`icons/${it.key}.webp`, await sharp(buf).webp({ quality: WEBP_QUALITY, alphaQuality: 100 }).toBuffer());
     } else if (it.kind === 'app') {
       const base = it.removeBg
         ? await normalizeSprite(it.cut, w)

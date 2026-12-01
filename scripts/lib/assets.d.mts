@@ -11,13 +11,16 @@ export interface ResolvedItem {
   key: string;
   preset: string;
   category: string;
-  kind: 'sprite' | 'tile' | 'app' | 'ui';
+  kind: 'sprite' | 'tile' | 'app' | 'ui' | 'icon';
   atlas: string | null;
   size: number | [number, number];
   circularMask: boolean;
   removeBg: boolean;
   bgColor: string | null;
   removeEnclosedBg: boolean;
+  enclosedMinArea: number | null;
+  eraseHaze: { dist: number; top?: number; open?: number } | null;
+  despill: number | null;
   nineSlice: [number, number, number, number] | null;
   margin: number;
   trimGroup: string | null;
@@ -55,7 +58,11 @@ export function ingest(
 ): Promise<{ ingested: string[]; unknown: string[]; duplicates: string[]; missing: string[] }>;
 export function cutBackground(
   input: Buffer | string,
-  opts?: { bgColor?: string | null; t0?: number; t1?: number; removeEnclosedBg?: boolean; enclosedMinArea?: number },
+  opts?: { bgColor?: string | null; t0?: number; t1?: number; removeEnclosedBg?: boolean;
+    enclosedMinArea?: number;
+    eraseHaze?: { dist: number; top?: number; open?: number };
+    despill?: number;
+  },
 ): Promise<Buffer>;
 export function cutAll(
   paths: AssetPaths,
