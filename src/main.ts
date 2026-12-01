@@ -34,6 +34,8 @@ new Phaser.Game({
   backgroundColor: BACKGROUND_COLOR,
   // Sem Arcade/Matter: nenhuma física do Phaser é configurada.
   render: { antialias: true, powerPreference: 'high-performance' },
+  // Áudio só via `src/audio` (1 AudioContext, criado no 1º toque): o do Phaser fica desligado (M6-01).
+  audio: { noAudio: true },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
