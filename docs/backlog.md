@@ -160,8 +160,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
-| T-104 | Bíblia do Bosque: nomes e lore das 10 fases, dos bonecos de treino e do Boneco-Mestre, chefe da fase 5; revisar os 8 inimigos da §9 para o tempo real (decisões 92–95) (tam. P) | M10 | AG06 | a fazer |
-| T-105 | Estrutura de dados capítulo → fases (`chapters.json`), progresso por fase no save (liberadas, vencidas, bônus da 1ª vitória) com migração, Campo de treino avulso e Cripta como fase extra (decisões 92, 93, 96, 97) (tam. M) | M10 | AG04 + AG07 | a fazer |
+| T-104 | (BRF-096) Bíblia do Bosque: nomes e lore das 10 fases, dos bonecos de treino e do Boneco-Mestre, chefe da fase 5; revisar os 8 inimigos da §9 para o tempo real (decisões 92–95) (tam. P) | M10 | AG06 | em andamento |
+| T-105 | (BRF-097) Estrutura de dados capítulo → fases (`chapters.json`), progresso por fase no save (liberadas, vencidas, bônus da 1ª vitória) com migração, Campo de treino avulso e Cripta como fase extra (decisões 92, 93, 96, 97) (tam. M) | M10 | AG04 + AG07 | em andamento |
 | T-106 | Proposta numérica das 11 fases (Campo + Bosque 1–10): inimigos, velocidade, ritmo, duração, chefes 5 e 10, ouro; para o dono aprovar fase a fase (decisão 94) (tam. M) | M10 | AG04 | a fazer (depois da T-104) |
 | T-107 | Inimigos novos no tempo real: 8 do Bosque + boneco de treino + Boneco-Mestre + chefe da fase 5 (tam. M) | M10 | AG01 | a fazer (depois da T-106) |
 | T-108 | UI: fases como nós no mapa da tela inicial, capítulo, bloqueio em sequência, dicas da 1ª vez no Campo de treino, bônus da 1ª vitória no Fim de run (tam. M) | M10 | AG02 | a fazer (depois da T-105) |

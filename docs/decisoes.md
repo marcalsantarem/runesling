@@ -101,3 +101,4 @@ Regras em [`modo_trabalho/Decisoes.md`](../modo_trabalho/Decisoes.md).
 | 95 | Chefes das fases | Decidido | Só as fases 5 e 10 têm chefe; as outras terminam ao sobreviver até o fim do tempo. | Definido pelo dono do projeto em 2026-12-01 (rodada do M10) |
 | 96 | Cripta atual | Decidido | A Cripta Obsidiana continua jogável como fase extra, liberada ao terminar o Bosque, até o capítulo dela existir. | Definido pelo dono do projeto em 2026-12-01 (rodada do M10) |
 | 97 | Progresso das fases | Decidido | Fases liberam em sequência (vencer libera a próxima); bônus de ouro na primeira vitória; sem estrelas. Seleção no mapa atual da tela inicial, cada fase um nó. | Definido pelo dono do projeto em 2026-12-01 (rodada do M10) |
+| 98 | Dificuldade da Cripta | Decidido | A Cripta vencida na 1ª run por um save novo (QA do M9) fica para o Balanceamento (M11); no M10 ela vira fase extra liberada só depois do Bosque. | Definido pelo dono do projeto em 2026-12-01 |
