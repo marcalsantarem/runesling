@@ -29,7 +29,6 @@ describe('botão temporário Resetar save (T-061)', () => {
     expect(h.visible('modal-reset')).toBe(false);
     expect(h.profile.data()).toMatchObject({ gold: 40, bestWave: 0, talents: { atk: 0 }, settings: { muted: true } });
     expect(h.q('menu-gold').textContent).toBe('40');
-    expect(h.q('menu-best').textContent).toBe('0/15');
     expect(h.q('menu-atk').textContent).toBe('3');
   });
 });

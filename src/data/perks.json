@@ -5,12 +5,12 @@
     "params": { "chance": 0.45, "damageRatio": 0.75, "rangePx": 155, "applyStatus": "shocked" }
   },
   "bumper_shock": {
-    "id": "bumper_shock", "name": "Sobrecarga Rúnica", "desc": "Bumper emite onda elétrica (85% ATK) e Choque.",
+    "id": "bumper_shock", "name": "Sobrecarga Rúnica", "desc": "Bumper emite descarga elétrica (85% ATK) e Choque.",
     "synergy": "lightning", "iconKey": "icon_bumper_shock", "repeatable": false, "trigger": "onBumperHit",
     "params": { "radiusPx": 92, "damageRatio": 0.85, "applyStatus": "shocked" }
   },
   "static_crit": {
-    "id": "static_crit", "name": "Voltagem Crítica", "desc": "Inimigos em Choque sofrem +35% de dano no turno.",
+    "id": "static_crit", "name": "Voltagem Crítica", "desc": "Inimigos em Choque sofrem +35% de dano até o próximo disparo.",
     "synergy": "lightning", "iconKey": "icon_static_crit", "repeatable": false, "trigger": "onDamageCalc",
     "params": { "damageMult": 1.35, "requiresStatus": "shocked" }
   },
@@ -25,7 +25,7 @@
     "params": { "damageRatio": 0.45, "radiusPx": 60, "radiusPxWithMoltenCore": 76 }
   },
   "ignite": {
-    "id": "ignite", "name": "Chama Persistente", "desc": "Inimigos atingidos queimam no fim do turno (100% ATK).",
+    "id": "ignite", "name": "Chama Persistente", "desc": "Inimigos atingidos queimam a cada 1 s (100% ATK).",
     "synergy": "fire", "iconKey": "icon_ignite", "repeatable": false, "trigger": "onTurnEnd",
     "params": { "damageRatio": 1.0, "applyStatus": "burning" }
   },
@@ -60,7 +60,7 @@
     "params": { "previewBounces": 2, "critChanceBonus": 0.20 }
   },
   "extra_orb": {
-    "id": "extra_orb", "name": "Orbe Adicional", "desc": "+1 orbe em toda tacada.",
+    "id": "extra_orb", "name": "Orbe Adicional", "desc": "+1 orbe em todo disparo.",
     "synergy": "core", "iconKey": "icon_extra_orb", "repeatable": true, "trigger": "onAcquire",
     "params": { "orbBonus": 1 }
   },

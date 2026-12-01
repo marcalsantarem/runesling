@@ -173,7 +173,7 @@
       "legendary": {
         "effectId": "hit_burn",
         "trigger": "onTurnEnd",
-        "desc": "Inimigos atingidos por orbes queimam no fim do turno (50% ATK).",
+        "desc": "Inimigos atingidos por orbes queimam a cada 1 s (50% ATK).",
         "params": {
           "damageRatio": 0.5,
           "applyStatus": "burning"
@@ -197,7 +197,7 @@
       "legendary": {
         "effectId": "launch_extra_orb",
         "trigger": "onLaunch",
-        "desc": "25% de chance de lançar +1 orbe.",
+        "desc": "25% de chance de +1 orbe no disparo.",
         "params": {
           "chance": 0.25,
           "orbBonus": 1
@@ -293,7 +293,7 @@
       "legendary": {
         "effectId": "bumper_heal",
         "trigger": "onBumperHit",
-        "desc": "Quicar num bumper cura 1 HP da barreira (até 2 por turno).",
+        "desc": "Quicar num bumper cura 1 HP da barreira (até 2 por leva de orbes).",
         "params": {
           "healHp": 1,
           "maxPerTurn": 2
@@ -317,7 +317,7 @@
       "legendary": {
         "effectId": "combo_heal",
         "trigger": "onTurnEnd",
-        "desc": "Abater 3+ inimigos no turno cura 1 HP da barreira.",
+        "desc": "Abater 3+ inimigos na mesma leva de orbes cura 1 HP da barreira.",
         "params": {
           "minKills": 3,
           "healHp": 1
@@ -341,7 +341,7 @@
       "legendary": {
         "effectId": "ceiling_heal",
         "trigger": "onCeilingHit",
-        "desc": "Quicar no teto cura 1 HP da barreira (até 1 por turno).",
+        "desc": "Quicar no teto cura 1 HP da barreira (até 1 por leva de orbes).",
         "params": {
           "healHp": 1,
           "maxPerTurn": 1
@@ -365,7 +365,7 @@
       "legendary": {
         "effectId": "turn_end_bolt_shooter",
         "trigger": "onTurnEnd",
-        "desc": "No fim do turno, um raio atinge 1 atirador (100% ATK, Choque).",
+        "desc": "A cada 4 s, um raio atinge 1 atirador (100% ATK, Choque).",
         "params": {
           "targets": 1,
           "damageRatio": 1.0,
@@ -463,7 +463,7 @@
       "legendary": {
         "effectId": "combo_gold",
         "trigger": "onTurnEnd",
-        "desc": "+1 ouro a cada 5 de combo no turno.",
+        "desc": "+1 ouro a cada 5 de combo na leva de orbes.",
         "params": {
           "goldPer": 1,
           "comboStep": 5

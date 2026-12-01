@@ -125,7 +125,6 @@ describe('Menu e Talentos na direção A', () => {
     h = await setup();
     h.bus.emit('app:ready', {});
     expect(h.q('menu-boss').getAttribute('aria-label')).toContain('Senhor Obsidiana');
-    expect(h.q('menu-best').textContent).toBe('0/15');
     const ids = ['atk', 'hp', 'balls', 'crit', 'gold'] as const;
     const affordable = () => ids.filter((id) => h?.profile.canBuy(id)).length;
     expect(affordable()).toBeGreaterThan(0);

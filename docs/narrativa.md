@@ -145,11 +145,13 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 | Mago | O herói, último aprendiz da Ordem do Selo (sem título; decisão 59) | — |
 | Funda | O cajado-forquilha que lança os orbes (nome comum) | — |
 | Orbe | Uma magia condensada lançada pela funda | — |
+| Disparo | Um lançamento da funda; tem tempo de recarga (decisões 80 e 82). Não usar "tacada" | — |
+| Leva de orbes | Os orbes de um disparo, do lançamento até voltarem todos (ou 1,5 s sem acerto) | — |
 | Barreira Rúnica | Selo que protege a superfície; o HP da base | — |
 | Runa | Magia recuperada no Draft; pertence a uma escola | `perks.json` |
 | Escola de magia | Sinergia de runas: Arcana (base), Elétrica, Ígnea, Espectral | — |
-| Choque | Marca elétrica que aumenta o dano recebido no turno | — |
-| Queimadura | Dano ígneo no fim do turno (*Chama Persistente*) | `ignite` |
+| Choque | Marca elétrica que aumenta o dano recebido até o próximo disparo | — |
+| Queimadura | Dano ígneo a cada 1 s (*Chama Persistente*) | `ignite` |
 | Clone | Cópia temporária de orbe (70% do dano) | — |
 | Visão Espectral | Runa Espectral (decisão 60) | `arcane_sight` |
 | Forja Rúnica | Talento de ATK (decisão 60) | `atk` |

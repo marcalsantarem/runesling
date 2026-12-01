@@ -115,7 +115,6 @@ function mapPaths(): SVGSVGElement {
 
 export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   const chapter = Object.values(game.chapters)[0];
-  const totalWaves = chapter?.totalWaves ?? 0;
   const bossId = chapterBoss(game);
   const miniBossId = Object.values(game.enemies).find((e) => e.isBoss && e.id !== bossId)?.id;
 
@@ -163,15 +162,6 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     412,
     132,
   );
-  const bestValue = el('b', { attrs: { 'data-ui': 'menu-best' } });
-  const plaque = at(
-    el('div', { className: 'rs-plaque', attrs: { 'data-ui': 'menu-plaque' } }, [
-      el('span', { text: t('menu.stat.bestWave'), attrs: { 'aria-hidden': 'true' } }),
-      bestValue,
-    ]),
-    278,
-    382,
-  );
   const chapterRibbon = ribbon(t('app.subtitle', { n: 'I', name: chapter ? chapterName(chapter.id) : '' }), 'rs-map-ribbon');
   const token = (id: string, x: number, y: number, size: number) => at(enemyArt(game, id, 'rs-token'), x, y, size);
   const dot = (x: number, y: number, on = false) =>
@@ -193,7 +183,6 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     at(nodeLabel('II', 'rs-node-label-left'), 30, 180),
     bossNode,
     at(chapterRibbon.node, 14, 486),
-    plaque,
   ]);
   const map = el('div', { className: 'rs-map' }, [mapBox]);
 
@@ -348,6 +337,13 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
 
   function renderTalents(data: Readonly<PlayerData>, profile: PlayerProfile): number {
     let affordable = 0;
+    // T-094: a lista é refeita a cada compra; guarda a rolagem e o talento em foco para restaurar.
+    const scroll = talentList.scrollTop;
+    const active = document.activeElement;
+    const focusedId =
+      active instanceof HTMLElement && talentList.contains(active)
+        ? active.closest<HTMLElement>('.rs-talent')?.dataset.ui
+        : undefined;
     talentList.replaceChildren(
       ...(Object.keys(game.talents) as TalentId[]).map((id) => {
         const def = game.talents[id];
@@ -379,7 +375,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
         );
         return el(
           'div',
-          { className: `rs-talent rs-talent-${id}${cost === null ? ' is-max' : ''}`, attrs: { 'data-ui': `talent-${id}` } },
+          { className: `rs-talent rs-talent-${id}${cost === null ? ' is-max' : ''}`, attrs: { 'data-ui': `talent-${id}`, tabindex: '-1' } },
           [
             el('div', { className: 'rs-talent-in' }, [
               el('span', { className: 'rs-talent-icon' }, [artIcon(def?.iconKey ?? '', 'rs-talent-dot rs-art')]),
@@ -401,6 +397,12 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
         );
       }),
     );
+    talentList.scrollTop = scroll;
+    if (focusedId) {
+      const row = talentList.querySelector<HTMLElement>(`[data-ui="${focusedId}"]`);
+      const buy = row?.querySelector<HTMLButtonElement>('button');
+      (buy && !buy.disabled ? buy : row)?.focus({ preventScroll: true });
+    }
     return affordable;
   }
 
@@ -421,9 +423,6 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     );
     soundBtn.setAttribute('aria-pressed', String(!data.settings.muted));
     controls.update(data.settings);
-    bestValue.textContent = t('menu.stat.bestWaveValue', { wave: data.bestWave, total: totalWaves });
-    plaque.setAttribute('aria-label', t('menu.bestLabel', { wave: data.bestWave, total: totalWaves }));
-    plaque.classList.toggle('is-cleared', data.cleared);
     const s = startStats(data.talents, game);
     atk.value.textContent = String(s.atk);
     hp.value.textContent = String(s.hp);
