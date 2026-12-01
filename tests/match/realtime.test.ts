@@ -5,6 +5,7 @@ import { loadGameData, type PerkId } from '../../src/data/types';
 import { Match } from '../../src/match/Match';
 import {
   addXp,
+  comboIdleSec,
   createRealtimeProgress,
   enemySpeed,
   loadRealtimeDef,
@@ -117,6 +118,19 @@ describe('Tempo real — Match', () => {
     run(m, cfg.fire.cooldownSec); // recarga do 2º disparo foi a base
     expect(m.launch(-Math.PI / 3, 10)).toBe(true);
     expect(m.state.realtime!.fireCdMax).toBeCloseTo(cfg.fire.cooldownSec * 0.5);
+  });
+
+  it('combo zera após comboIdleSec sem acerto, mesmo com a leva em curso (T-093)', () => {
+    const limit = comboIdleSec(cfg);
+    expect(limit).toBeGreaterThan(0);
+    const m = match();
+    m.state.turnCombo = 3;
+    const turn = m.state.turn;
+    run(m, limit - 0.1);
+    expect([m.state.turnCombo, m.state.turn]).toEqual([3, turn]);
+    run(m, 0.2);
+    expect([m.state.turnCombo, m.state.turn]).toEqual([0, turn + 1]); // turno a mais = a cena fecha o combo
+    expect(comboIdleSec({ ...cfg, comboIdleSec: 0 } as typeof cfg)).toBe(0);
   });
 
   it('orbes saem sozinhos ao parar; Recolher tira todos', () => {

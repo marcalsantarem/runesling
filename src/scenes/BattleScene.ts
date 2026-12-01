@@ -382,7 +382,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     for (const en of run.state.enemies) {
       let v = this.enemies.get(en.id);
       if (!v) {
-        v = new EnemyView(this, en, this.res, this.reducedMotion);
+        v = new EnemyView(this, en, this.res, this.reducedMotion, run.realtime !== null);
         this.enemies.set(en.id, v);
       } else {
         v.update(en, frames);

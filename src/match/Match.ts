@@ -11,6 +11,7 @@ import { emptyRunItems, type RunItems } from './loadout';
 import type { Arena, PhysicsConfig } from './physicsTypes';
 import {
   addXp,
+  comboIdleSec,
   createRealtimeProgress,
   fireCooldown,
   killXp,
@@ -76,6 +77,9 @@ export class Match {
   private readonly spawner: RealtimeSpawner | null = null;
   private burnAcc = 0;
   private pulseAcc = 0;
+  /** Combo por inatividade (T-093): último combo visto e segundos sem acerto. */
+  private comboSeen = 0;
+  private comboIdle = 0;
   private pendingLevels = 0;
   private arrival: RealtimeArrival = null;
 
@@ -253,8 +257,11 @@ export class Match {
     combat.processPhysics(engine);
     engine.removeSettled();
     if (hadOrbs && engine.activeCount === 0) this.endVolley();
+    this.checkComboIdle(dt, cfg);
     rt.clock += dt;
-    rt.fireCd = Math.max(0, rt.fireCd - dt);
+    // Tolerância de ponto flutuante: somar dt de 1/60 s deixa resíduo (~1e-15) e atrasava o disparo 1 frame.
+    const cd = rt.fireCd - dt;
+    rt.fireCd = cd > 1e-9 ? cd : 0;
     combat.advanceRealtime(dt, cfg.secondsPerTurn, a.launch.x, a.barrierY);
     this.burnAcc += dt;
     while (this.burnAcc >= cfg.burnTickSec) {
@@ -288,6 +295,26 @@ export class Match {
       if (s.draftOptions.length > 0) s.phase = 'draft';
     }
     this.checkDrops();
+  }
+
+  /** Tempo real: com orbes em voo, `comboIdleSec` sem acerto fecha o combo como se a leva tivesse voltado. */
+  private checkComboIdle(dt: number, cfg: RealtimeDef): void {
+    const s = this.state;
+    const limit = comboIdleSec(cfg);
+    if (s.turnCombo !== this.comboSeen) {
+      this.comboSeen = s.turnCombo;
+      this.comboIdle = 0;
+    }
+    if (limit <= 0 || s.turnCombo === 0) {
+      this.comboIdle = 0;
+      return;
+    }
+    this.comboIdle += dt;
+    if (this.comboIdle >= limit) {
+      this.endVolley();
+      this.comboSeen = 0;
+      this.comboIdle = 0;
+    }
   }
 
   /** Todos os orbes voltaram (ou Recolher): efeitos de combo e um "turno" a mais (a cena fecha o combo). */

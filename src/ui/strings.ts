@@ -164,6 +164,7 @@ const ptBR = {
   'hud.waveTotal': '/{total}',
   'hud.atk': 'ATK',
   'hud.orbs': 'ORBES',
+  'hud.orbsShot': 'POR TIRO',
   'hud.crit': 'CRIT',
   'hud.critValue': '{pct}%',
   'hud.speed.1': '1×',

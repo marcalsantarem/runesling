@@ -45,6 +45,15 @@ export function fireCooldown(cfg: RealtimeDef, cooldownMult: number): number {
   return cfg.fire.cooldownSec * cooldownMult;
 }
 
+/**
+ * Segundos sem acerto que zeram o combo com orbes ainda em voo (T-093). Lido do JSON sem tipo em
+ * `types.ts` (fora do escopo do BRF-085); ausente ou ≤ 0 = desligado (combo só fecha quando os orbes voltam).
+ */
+export function comboIdleSec(cfg: RealtimeDef): number {
+  const v = (cfg as RealtimeDef & { comboIdleSec?: number }).comboIdleSec;
+  return typeof v === 'number' && v > 0 ? v : 0;
+}
+
 /** Orbes por disparo: baseOrbs + orbes ganhos acima do início (extra_orb, storm_orb, talentos, itens). */
 export function orbsPerShot(state: RunState, data: GameData, cfg: RealtimeDef): number {
   return Math.max(1, cfg.fire.baseOrbs + state.orbs - data.rules.runStart.orbs);

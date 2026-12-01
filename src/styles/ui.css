@@ -546,8 +546,10 @@
 }
 .rs-band-top {
   top: 0;
-  height: max(var(--rs-field-y), calc(var(--rs-safe-top) + var(--rs-top-h)));
+  /* T-093: cresce para baixo se o conteúdo não couber; nunca sobe para a área segura (barra de status do iPhone). */
+  min-height: max(var(--rs-field-y), calc(var(--rs-safe-top) + var(--rs-top-h)));
   justify-content: flex-end;
+  padding-top: calc(var(--rs-safe-top) + 4px);
   padding-bottom: 8px;
   box-shadow: 0 3px 0 var(--rs-ink), inset 0 -3px 0 #4a5168, inset 0 -5px 0 var(--rs-ink), inset 0 -6px 0 rgba(254, 202, 87, .45), 0 10px 18px rgba(0, 0, 0, .6);
 }
@@ -559,6 +561,9 @@
   box-shadow: 0 -3px 0 var(--rs-ink), inset 0 3px 0 #4a5168, inset 0 5px 0 var(--rs-ink), inset 0 6px 0 rgba(254, 202, 87, .45), 0 -10px 18px rgba(0, 0, 0, .6);
 }
 .rs-band-in { width: min(100%, max(var(--rs-field-w), 360px), var(--rs-hud-max)); padding: 0 12px; display: flex; flex-direction: column; gap: 5px; }
+/* Tempo real (T-093): barra de XP logo abaixo da faixa de cima, sem ocupar altura nela. */
+.rs-band-top .rs-band-in { position: relative; }
+.rs-hud-xp { position: absolute; left: 12px; right: 12px; top: calc(100% + 13px); }
 .rs-hud-row { display: flex; align-items: center; gap: 8px; }
 .rs-hud-row .rs-ib-sq { width: 44px; height: 44px; }
 .rs-hp { position: relative; flex: 0 1 172px; min-width: 110px; height: 44px; }
@@ -676,6 +681,11 @@
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .6));
 }
 .rs-banner .rs-ribbon-text { font: 900 22px var(--rs-font-title); letter-spacing: .08em; }
+/* Chefe (T-093): chamada pequena + nome em até 2 linhas; cabe em 360 px. */
+.rs-banner.is-two { height: 72px; }
+.rs-banner.is-two .rs-ribbon-text { white-space: normal; text-align: center; line-height: 1.05; overflow: visible; }
+.rs-banner-kicker { display: block; font: 800 11px var(--rs-font-ui); letter-spacing: .18em; color: #ffd98a; }
+.rs-banner-name { display: block; margin-top: 2px; font-size: 19px; letter-spacing: .04em; overflow-wrap: anywhere; }
 .rs-banner.is-shown { animation: rs-banner-in .45s cubic-bezier(.2, 1.4, .4, 1); }
 
 /* ---------- Modais (Runas, Fim de run, Pausa, Configurações) ---------- */
