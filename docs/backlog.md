@@ -141,4 +141,5 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
 | T-091 | (BRF-084) Protótipo da partida em tempo real na Cripta, como padrão do jogo (ondas só com `?modo=ondas`): inimigos contínuos com velocidade, disparo por recarga, XP abre o Draft, ~5 min com mini-chefe e chefe; ondas intactas (decisões 80, 81 e 83) (tam. M) | M9 | AG01 + AG04 | feita (protótipo; espera o teste do dono) |
+| T-093 | (BRF-085) Ajustes do protótipo após teste no iPhone: topo sombreado (HP e ouro ilegíveis), contador do atirador com números quebrados → indicador de carga, nome do chefe cortado, HUD de orbes (tam. P) | M9 | AG01 | em andamento |
 | T-092 | Ajustes do protótipo após o teste do dono e quebra do resto do M9 em tasks (UI, save, CDR em talento/itens/runas, esconder ondas, versão, validação) (tam. P) | M9 | AG00 | a fazer (espera o teste) |
