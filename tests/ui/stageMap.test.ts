@@ -137,7 +137,7 @@ describe('dicas do Campo de treino (decisão 93)', () => {
 });
 
 describe('fim de run e aviso do chefe com a fase', () => {
-  it('vitória no Campo: título da fase, 1ª vitória +N ouro e fase liberada', async () => {
+  it('vitória no Campo: título da fase e ouro ganho com o bônus da 1ª vitória, sem linhas extras (T-117)', async () => {
     const x = await menu();
     x.click('menu-play');
     x.bus.emit('run:state', runState({ clock: 100, totalWaves: 7 }));
@@ -145,23 +145,23 @@ describe('fim de run e aviso do chefe com a fase', () => {
     const gold = loadGameData().stages.training_ground!.firstWinGold;
     x.bus.emit('run:ended', ended({ won: true, wave: 7, goldEarned: 12, items: [], timeSec: 100, bossDefeated: true }));
     expect(x.q('end-title').textContent).toBe('FASE VENCIDA');
-    expect(x.q('end-firstwin').textContent).toBe(`1ª vitória: +${gold} ouro`);
-    expect(x.q('end-unlocked').textContent).toBe('Fase liberada: Bosque das Lápides — Fase 1');
-    expect(x.visible('end-unlock')).toBe(true);
-    // Repetir a fase: sem bônus nem liberação.
+    expect(x.q('end-gold').textContent).toBe(`+${12 + gold}`);
+    expect(x.root.querySelector('[data-ui="end-unlock"], [data-ui="end-tags"]')).toBeNull();
+    expect(x.q('modal-end').textContent).not.toMatch(/banco|1ª vitória|Fase liberada/);
+    // Repetir a fase: sem bônus.
     x.click('end-again');
     await x.profile.recordRun({ wave: 7, won: true, goldEarned: 5, stageId: 'training_ground' });
     x.bus.emit('run:ended', ended({ won: true, wave: 7, goldEarned: 5, items: [] }));
-    expect(x.visible('end-unlock')).toBe(false);
+    expect(x.q('end-gold').textContent).toBe('+5');
   });
 
-  it('derrota: sem linhas de fase', async () => {
+  it('derrota: ouro sem bônus da fase', async () => {
     const x = await menu();
     x.click('menu-play');
     await x.profile.recordRun({ wave: 2, won: false, goldEarned: 1, stageId: 'training_ground' });
     x.bus.emit('run:ended', ended({ won: false, wave: 2, goldEarned: 1, items: [] }));
     expect(x.q('end-title').textContent).toBe('BARREIRA ROMPIDA');
-    expect(x.visible('end-unlock')).toBe(false);
+    expect(x.q('end-gold').textContent).toBe('+1');
   });
 
   it('aviso do chefe mostra o nome da fase; banner comum não', async () => {

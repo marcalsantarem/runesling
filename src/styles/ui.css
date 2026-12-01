@@ -934,7 +934,6 @@
 .rs-end-emblem.is-victory .rs-end-shield, .rs-end-emblem:not(.is-victory) .rs-end-pic, .rs-end-emblem:not(.is-victory) .rs-end-seal { display: none; }
 .rs-end-ribbon { width: calc(100% + 4px); height: 54px; flex: none; }
 .rs-end-ribbon .rs-ribbon-text { font-size: 17px; }
-.rs-end-sub { font-size: 14px; padding: 0 12px; }
 .rs-summary {
   position: relative;
   flex: none;
@@ -1117,30 +1116,12 @@
 .rs-record small { font: 800 9px var(--rs-font-ui); letter-spacing: .14em; color: var(--rs-label); }
 .rs-record b { font: 900 17px var(--rs-font-title); color: var(--rs-cream); text-shadow: 0 2px 0 #000; }
 .rs-record-crown { display: inline-flex; filter: drop-shadow(0 0 4px rgba(254, 202, 87, .55)); }
-/* Fim de run: tempo, nível e abates numa linha; selos de recorde e chefe vencido. */
+/* Fim de run: tempo, nível e abates numa linha. */
 .rs-summary-trio { justify-content: space-around; gap: 6px; border-top: 0 !important; }
 .rs-trio-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .rs-trio-cell small { font: 800 10px var(--rs-font-ui); letter-spacing: .12em; color: var(--rs-label); }
 .rs-summary-row .rs-trio-cell b { font-size: 24px; line-height: 1; }
-.rs-end-tags { flex: none; display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
-.rs-end-tag {
-  font: 800 11px var(--rs-font-ui);
-  letter-spacing: .14em;
-  padding: 5px 10px;
-  border-radius: 12px;
-  border: 2px solid var(--rs-ink);
-  text-shadow: 0 1px 0 #000;
-  white-space: nowrap;
-}
-.rs-end-tag-record { color: #1a1206; text-shadow: none; background: linear-gradient(#ffe7a3, var(--rs-gold)); box-shadow: 0 0 10px rgba(254, 202, 87, .5); }
-.rs-end-tag-boss { color: var(--rs-cream); background: linear-gradient(#a8323e, #6e1620); }
-/* T-108: bônus da 1ª vitória e fase liberada (2 linhas curtas sob os selos). */
-.rs-end-unlock { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; text-align: center; }
-.rs-end-unlock-gold { font: 800 13px var(--rs-font-ui); letter-spacing: .06em; color: var(--rs-gold); text-shadow: 0 1px 0 #000; }
-.rs-end-unlock-stage { font: 800 12px var(--rs-font-ui); letter-spacing: .04em; color: var(--rs-emerald); text-shadow: 0 1px 0 #000; }
 @media (max-height: 700px) {
-  .rs-modal-end.has-tags .rs-end-sub,
-  .rs-modal-end.has-unlock .rs-end-sub { display: none; }
   .rs-summary-row .rs-trio-cell b { font-size: 21px; }
 }
 @media (max-width: 370px) {

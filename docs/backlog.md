@@ -169,6 +169,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-109 | (BRF-099) Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | feita (espera imagens do dono) |
 | T-116 | (BRF-103) Drop de 1 item nas fases sem chefe; com chefe segue 1–2 (decisão 105) (tam. P) | M10 | AG01 | feita |
 | T-110 | (BRF-104 parte 1: Campo de treino) Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | em andamento (Campo; Bosque espera imagens) |
-| T-117 | (BRF-105) Fim de run compacto: tirar frase, selos de recorde/chefe e linhas de 1ª vitória/fase liberada; botão de sair visível no iPhone (pedido do dono) (tam. P) | M10 | AG02 | em andamento |
+| T-117 | (BRF-105) Fim de run compacto: tirar frase, selos de recorde/chefe e linhas de 1ª vitória/fase liberada; botão de sair visível no iPhone (pedido do dono) (tam. P) | M10 | AG02 | feita |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
 | T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |

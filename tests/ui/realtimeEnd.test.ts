@@ -37,7 +37,7 @@ describe('tempo real — UI (T-098)', () => {
     hud.destroy();
   });
 
-  it('Fim de run: tempo, nível, abates, chefe vencido e novo recorde', async () => {
+  it('Fim de run: tempo, nível e abates; sem selos (T-117)', async () => {
     h = await setup();
     h.bus.emit('app:ready', {});
     h.click('menu-play');
@@ -47,18 +47,16 @@ describe('tempo real — UI (T-098)', () => {
     expect(h.visible('end-wave')).toBe(false);
     expect([h.q('end-time').textContent, h.q('end-level').textContent, h.q('end-kills').textContent]).toEqual(['12:34', '12', '318']);
     expect(h.q('end-gold').textContent).toBe('+80');
-    expect(h.visible('end-boss')).toBe(true);
-    expect(h.visible('end-record')).toBe(true); // save vazio: qualquer tempo > 0 é recorde
+    expect(h.root.querySelector('[data-ui="end-boss"], [data-ui="end-record"], [data-ui="end-tags"]')).toBeNull();
   });
 
-  it('sem chefe e abaixo do recorde: sem selos', async () => {
+  it('derrota no tempo real: tempo formatado', async () => {
     h = await setup();
     await h.profile.recordRun({ wave: 5, won: false, goldEarned: 0, timeSec: 600, bossDefeated: false } as Parameters<typeof h.profile.recordRun>[0]);
     h.bus.emit('app:ready', {});
     h.click('menu-play');
     h.bus.emit('run:state', rt());
     h.bus.emit('run:ended', ended({ won: false, wave: 6, goldEarned: 5, items: [], timeSec: 300, level: 5, kills: 40 }));
-    expect(h.visible('end-tags')).toBe(false);
     expect(h.q('end-time').textContent).toBe('5:00');
   });
 
@@ -70,7 +68,6 @@ describe('tempo real — UI (T-098)', () => {
     h.bus.emit('run:ended', ended({ won: false, wave: 9, goldEarned: 5, items: [], timeSec: 200 }));
     expect(h.q('end-wave').textContent).toBe('9/15');
     expect(h.visible('end-time')).toBe(false);
-    expect(h.visible('end-tags')).toBe(false);
   });
 
   it('tela inicial: recorde discreto com coroa de chefe; some sem recorde', async () => {

@@ -206,7 +206,6 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     ...[0, 1, 2].map((i) => el('i', { className: `rs-shard rs-shard-${i}` })),
   ]);
   const emblem = el('div', { className: 'rs-end-emblem', attrs: { 'aria-hidden': 'true' } }, [bossPic, seal, shield]);
-  const sub = el('p', { className: 'rs-modal-sub rs-end-sub' });
   const wave = el('b', { attrs: { 'data-ui': 'end-wave' } });
   const waveRow = el('div', { className: 'rs-summary-row' }, [el('small', { text: t('end.wave') }), wave]);
   // Tempo real: tempo, nível e abates numa linha só (cabe com os itens em 360×640).
@@ -218,15 +217,7 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
   const level = cell(t('end.level'), 'end-level');
   const kills = cell(t('end.kills'), 'end-kills');
   const trioRow = el('div', { className: 'rs-summary-row rs-summary-trio' }, [time.node, level.node, kills.node]);
-  const tag = (cls: string, text: string, key: string) =>
-    el('span', { className: `rs-end-tag ${cls}`, text, attrs: { 'data-ui': key } });
-  const recordTag = tag('rs-end-tag-record', t('end.newRecord'), 'end-record');
-  const bossTag = tag('rs-end-tag-boss', t('end.boss'), 'end-boss');
-  const tags = el('div', { className: 'rs-end-tags', attrs: { 'data-ui': 'end-tags' } }, [recordTag, bossTag]);
-  // T-108: bônus da 1ª vitória e fase liberada.
-  const firstWin = el('span', { className: 'rs-end-unlock-gold', attrs: { 'data-ui': 'end-firstwin' } });
-  const unlockedLine = el('span', { className: 'rs-end-unlock-stage', attrs: { 'data-ui': 'end-unlocked' } });
-  const unlock = el('div', { className: 'rs-end-unlock', attrs: { 'data-ui': 'end-unlock', role: 'status' } }, [firstWin, unlockedLine]);
+  // T-117: sem frase, selos e linhas de 1ª vitória/fase liberada (cabe em 360×640 com área segura).
   const gold = el('b', { className: 'rs-text-gold', attrs: { 'data-ui': 'end-gold' } });
   // Itens ganhos na run (T-079, `run:ended.items`); some quando não veio nenhum.
   const endItemsRow = el('div', { className: 'rs-end-items-row' });
@@ -251,9 +242,6 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
       ]),
       emblem,
       titleRibbon.node,
-      sub,
-      tags,
-      unlock,
       el('div', { className: 'rs-summary' }, [
         ...rivets,
         el('div', { className: 'rs-summary-in' }, [
@@ -294,29 +282,18 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     emblem.classList.toggle('is-victory', r.won);
     root.classList.toggle('is-victory', r.won);
     root.classList.toggle('is-defeat', !r.won);
-    sub.textContent = r.won ? (stageWin && st ? t('end.victorySubStage', { name: st.name }) : t('end.victorySub')) : t('end.defeatSub');
+    // Ouro ganho já soma o bônus da 1ª vitória (o perfil credita os dois).
     const gold1 = r.won ? (st?.firstWinGold ?? 0) : 0;
-    const unlockedNames = r.won ? (st?.unlocked ?? []) : [];
-    firstWin.textContent = gold1 > 0 ? t('end.firstWin', { gold: gold1 }) : '';
-    unlockedLine.textContent = unlockedNames.length > 0 ? t('end.unlocked', { name: unlockedNames.join(', ') }) : '';
-    show(firstWin, gold1 > 0);
-    show(unlockedLine, unlockedNames.length > 0);
-    show(unlock, gold1 > 0 || unlockedNames.length > 0);
-    root.classList.toggle('has-unlock', gold1 > 0 || unlockedNames.length > 0);
     wave.textContent = t('end.waveValue', { wave: r.wave, total: r.totalWaves });
     const rt = r.realtime;
     show(waveRow, !rt);
     show(trioRow, !!rt);
-    show(recordTag, !!rt?.newRecord);
-    show(bossTag, !!rt?.bossDefeated);
-    show(tags, !!rt && (rt.newRecord || rt.bossDefeated));
-    root.classList.toggle('has-tags', !!rt && (rt.newRecord || rt.bossDefeated));
     if (rt) {
       time.value.textContent = formatTime(rt.timeSec);
       level.value.textContent = String(rt.level);
       kills.value.textContent = String(rt.kills);
     }
-    gold.textContent = t('end.goldValue', { gold: r.goldEarned });
+    gold.textContent = t('end.goldValue', { gold: r.goldEarned + gold1 });
     show(root, true);
   }
 
