@@ -1188,7 +1188,7 @@ Generate one square 1:1 image. the same straw training dummy head with a round w
 - Arquivo a devolver: `art-source/raw/bosses/boss_training_dummy.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 384 px
-- Situação: pendente
+- Situação: recebida
 
 **Variação A**
 
