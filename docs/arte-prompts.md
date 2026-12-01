@@ -365,7 +365,7 @@ Generate one square 1:1 image. small pile of gold coins with a gold crypt key on
 - Arquivo a devolver: `art-source/raw/icons/icon_arcane_flow.png`
 - Anexar no Gemini: `art-source/anchors/icon_anchor.png`
 - Fundo: white · tamanho final 128 px · miolo vazado
-- Situação: pendente (BRF-092: gere as 4 variações, escolha uma e devolva só a escolhida com este nome)
+- Situação: recebida (atenção no recorte: espiral e faíscas com bordas suaves sobre o branco; vãos entre as colunas com removeEnclosedBg)
 
 **Variação A**
 

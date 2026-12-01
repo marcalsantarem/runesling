@@ -150,5 +150,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-098 | (BRF-090) UI do tempo real: Fim de run com tempo/nível/abates, recorde na tela inicial, HUD sem Recolher (decisões 87, 88) (tam. M) | M9 | AG02 | feita |
 | T-099 | (BRF-091) Bíblia, glossário e GDD no tempo real; nome da runa e do talento de recarga (tam. P) | M9 | AG06 | feita (nomes em proposta) |
 | T-100 | (BRF-092) Prompt do ícone da runa de recarga para o dono gerar no Gemini e processamento (tam. P) | M9 | AG08 | feita (prompt pronto; espera a imagem do dono) |
+| T-103 | (BRF-094) Processar o ícone `icon_arcane_flow` e trocar o provisório (tam. P) | M9 | AG08 | a fazer |
 | T-101 | (BRF-093) Versão 0.10.0 (tam. P) | M9 | AG07 | feita |
 | T-102 | Validação do M9 e tag v0.10.0 (tam. P) | M9 | AG03 + AG00 | a fazer |
