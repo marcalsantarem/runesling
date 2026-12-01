@@ -6,7 +6,7 @@ import { setAvailableAssets } from '../../src/ui/dom';
 import { fuseAllPlan, gainedItems } from '../../src/ui/equipment';
 import { REVEAL_AUTO_MS } from '../../src/ui/itemReveal';
 import { isBetter, itemBonus, itemLines, itemShortBonus } from '../../src/ui/items';
-import { flush, runState, setup, type Harness } from './helpers';
+import { ended, flush, runState, setup, type Harness } from './helpers';
 
 let h: Harness;
 afterEach(() => {
@@ -262,13 +262,13 @@ describe('Itens na partida (T-088)', () => {
     expect(h.visible('run-reveal')).toBe(false);
     vi.useRealTimers();
 
-    h.bus.emit('run:ended', { won: true, wave: 15, goldEarned: 10, items: [{ itemId: 'ring_fire', rarity: 'rare' }] });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 10, items: [{ itemId: 'ring_fire', rarity: 'rare' }] }));
     expect(h.visible('end-items')).toBe(true);
     expect(h.q('end-items').textContent).toContain('Anel de Cinzas');
     expect(h.q('end-items').querySelector('.rs-icell[data-rarity="rare"]')).not.toBeNull();
 
     h.click('end-again');
-    h.bus.emit('run:ended', { won: false, wave: 2, goldEarned: 1, items: [] });
+    h.bus.emit('run:ended', ended({ won: false, wave: 2, goldEarned: 1, items: [] }));
     expect(h.visible('end-items')).toBe(false);
   });
 
@@ -312,7 +312,7 @@ describe('Itens na partida (T-088)', () => {
     expect(h.q('run-reveal-fuse').textContent).toBe('Fusão3/3');
     h.q('run-reveal').click();
     // Nova run zera a contagem da run anterior (o save do teste ainda tem só 1).
-    h.bus.emit('run:ended', { won: true, wave: 15, goldEarned: 0, items: [] });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 0, items: [] }));
     h.click('end-again');
     h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }], source: 'miniboss' });
     expect(h.q('run-reveal-fuse').textContent).toBe('Fusão2/3');
@@ -335,7 +335,7 @@ describe('Itens na partida (T-088)', () => {
     h.bus.emit('run:state', runState());
     vi.useFakeTimers();
     h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'orb_spectral', rarity: 'common' }], source: 'boss' });
-    h.bus.emit('run:ended', { won: true, wave: 15, goldEarned: 10, items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'orb_spectral', rarity: 'common' }] });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 10, items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'orb_spectral', rarity: 'common' }] }));
     expect(h.visible('run-reveal')).toBe(true);
     expect(h.visible('end-items')).toBe(false);
     expect(h.q<HTMLButtonElement>('hud-pause').disabled).toBe(true);

@@ -93,6 +93,38 @@ export function runItemsFrom(loadout: RunLoadout | null | undefined, equipped: E
   };
 }
 
+// ---------- Recarga (CDR; decisões 82 e 86; contrato `_contrato-m9-tempo-real.md`) ----------
+
+/** Piso do `cooldownMult` da run (contrato M9): a recarga nunca cai abaixo da metade. */
+export const COOLDOWN_MULT_FLOOR = 0.5;
+
+const clampCdr = (v: number | undefined): number => (v !== undefined && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+
+/** Produto de (1 − cdr) de cada fonte, com piso `COOLDOWN_MULT_FLOOR`. */
+export function cooldownMultFrom(cdrs: readonly number[]): number {
+  let m = 1;
+  for (const c of cdrs) m *= 1 - clampCdr(c);
+  return Math.max(COOLDOWN_MULT_FLOOR, m);
+}
+
+/**
+ * CDR total do loadout (talento `cdr` × Botas equipadas), já combinado por produto: 1 − (1 − talento)(1 − Botas).
+ * `talents` é o `talentBonuses(...)` (o `cdr` não entra em `mergeBonus`/`itemStatBonus`, que somam).
+ */
+export function loadoutCdr(talents: TalentBonus, loadout: RunLoadout | null | undefined): number {
+  return 1 - (1 - clampCdr(talents.cdr)) * (1 - clampCdr(loadout?.stats.cdr));
+}
+
+/** `cooldownMult` inicial da run: talento e Botas, com piso. */
+export function runCooldownMult(talents: TalentBonus, loadout: RunLoadout | null | undefined): number {
+  return cooldownMultFrom([loadoutCdr(talents, loadout)]);
+}
+
+/** Novo `cooldownMult` ao pegar a runa `arcane_flow` (× (1 − params.cdr)), com piso. */
+export function cooldownMultAfterArcaneFlow(current: number, data: GameData): number {
+  return Math.max(COOLDOWN_MULT_FLOOR, current * (1 - clampCdr(data.perks.arcane_flow.params.cdr)));
+}
+
 /** Parâmetro numérico de um Lendário (0 se ausente ou não numérico). */
 export function num(p: LegendaryParams, key: string): number {
   const v = p[key];

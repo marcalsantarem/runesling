@@ -100,4 +100,12 @@ export function runState(over: Partial<RunState> = {}): RunState {
   };
 }
 
+/** `run:ended` completo (contrato M9): campos do tempo real com padrão neutro. */
+export function ended(
+  p: Pick<GameEvents['run:ended'], 'won' | 'wave' | 'goldEarned' | 'items'> &
+    Partial<{ timeSec: number; level: number; kills: number; bossDefeated: boolean }>,
+): GameEvents['run:ended'] {
+  return { timeSec: 0, level: 1, kills: 0, bossDefeated: false, ...p } as GameEvents['run:ended'];
+}
+
 export const flush = () => new Promise<void>((r) => setTimeout(r, 0));

@@ -27,11 +27,31 @@ describe('dados do jogo (GDD §7.3)', () => {
     expect(e.boss_obsidian?.shoot).toEqual({ cooldown: 2, damage: 2 });
   });
 
-  it('tem as 15 runas; só as de núcleo são repetíveis', () => {
+  it('tem as 16 runas; só as de núcleo (Arcana) são repetíveis', () => {
     expect(Object.keys(data.perks).sort()).toEqual([...PERK_IDS].sort());
     const rep = Object.values(data.perks).filter((p) => p.repeatable).map((p) => p.id).sort();
-    expect(rep).toEqual(['bastion_heal', 'extra_orb', 'power_surge']);
+    expect(rep).toEqual(['arcane_flow', 'bastion_heal', 'extra_orb', 'power_surge']);
+    for (const id of rep) expect(data.perks[id as keyof typeof data.perks].synergy).toBe('core');
     expect(data.perks.chain_lightning.params.chance).toBe(0.45);
+  });
+
+  it('CDR: runa arcane_flow −10% por vez e talento cdr 5 × −4% (decisões 82 e 86)', () => {
+    const r = data.perks.arcane_flow;
+    expect(r).toMatchObject({ synergy: 'core', repeatable: true, trigger: 'onAcquire', params: { cdr: 0.1 } });
+    expect(r.iconKey).toMatch(/^icon_[a-z0-9_]+$/);
+    expect(data.talents.cdr).toMatchObject({ maxLevel: 5, baseCost: 40, costStep: 30, effect: { stat: 'cdr', perLevel: 0.04 } });
+  });
+
+  it('validação recusa cdr inválido na runa e no talento', () => {
+    const raw = rawGameData();
+    const broken: GameData = {
+      ...raw,
+      perks: { ...raw.perks, arcane_flow: { ...raw.perks.arcane_flow, params: { cdr: 1.2 } } },
+      talents: { ...raw.talents, cdr: { ...raw.talents.cdr!, maxLevel: 30 } },
+    };
+    const errs = validateGameData(broken).join('\n');
+    expect(errs).toMatch(/arcane_flow.params.cdr/);
+    expect(errs).toMatch(/talents.cdr: cdr total/);
   });
 
   it('capítulo 1 referencia arena, chefes e ondas de draft', () => {

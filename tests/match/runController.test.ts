@@ -162,7 +162,9 @@ describe('RunController — fluxo pelo bus', () => {
     }
     expect(run.state.phase).toBe('lost');
     await run.ended;
-    expect(records).toEqual([{ wave: run.state.wave, won: false, goldEarned: finalGold(run.state, data) }]);
+    expect(records).toEqual([
+      { wave: run.state.wave, won: false, goldEarned: finalGold(run.state, data), timeSec: 0, level: 1, kills: run.state.kills, bossDefeated: false },
+    ]);
     expect(log['run:ended']).toEqual([{ ...records[0]!, items: [] }]);
     expect(log['run:state']!.at(-1)!.phase).toBe('ended');
     run.recall();
@@ -178,7 +180,9 @@ describe('RunController — fluxo pelo bus', () => {
     run.frame();
     expect(run.state.phase).toBe('won');
     await run.ended;
-    expect(records).toEqual([{ wave: 15, won: true, goldEarned: data.rules.victoryGoldBonus }]);
+    expect(records).toEqual([
+      { wave: 15, won: true, goldEarned: data.rules.victoryGoldBonus, timeSec: 0, level: 1, kills: run.state.kills, bossDefeated: true },
+    ]);
     expect(run.match.itemDrops.length).toBeGreaterThanOrEqual(1); // drop do chefe (T-078)
     expect(log['run:ended']).toEqual([{ ...records[0]!, items: run.match.itemDrops }]);
   });

@@ -20,6 +20,9 @@ const ptBR = {
   'menu.stat.crit': 'CRIT',
   'menu.startStats': 'Atributos iniciais',
   'menu.boss': 'Chefe: {name}',
+  'menu.record': 'RECORDE',
+  'menu.recordAria': 'Recorde: {time} sobrevividos',
+  'menu.recordBossAria': 'Recorde: {time} sobrevividos. Chefe da Cripta já vencido',
   'menu.tabBadgeLabel': '{count} talentos disponíveis para comprar',
 
   'settings.label': 'Configurações',
@@ -79,6 +82,7 @@ const ptBR = {
   'items.stat.schoolDamage.fire': '+{v}% dano ígneo',
   'items.stat.schoolDamage.spectral': '+{v}% dano espectral',
   'items.stat.shotBlockChance': '{v}% de anular tiros',
+  'items.stat.cdr': '−{v}% de recarga',
   'items.short.schoolDamage.lightning': '+{v}% elétrico',
   'items.short.schoolDamage.fire': '+{v}% ígneo',
   'items.short.schoolDamage.spectral': '+{v}% espectral',
@@ -91,6 +95,8 @@ const ptBR = {
   'items.sum.schoolDamage.fire': 'ÍGNEO',
   'items.sum.schoolDamage.spectral': 'ESPECTRAL',
   'items.sum.shotBlockChance': 'ANULAR',
+  'items.sum.cdr': 'RECARGA',
+  'items.sumCdr': '−{v}%',
   'items.sumValue': '+{v}',
   'items.sumPct': '+{v}%',
   'items.sumLabel': '{label} {value}',
@@ -110,6 +116,7 @@ const ptBR = {
   'items.row.goldMult': 'Ouro',
   'items.row.schoolDamage': 'Dano',
   'items.row.shotBlockChance': 'Anular',
+  'items.row.cdr': 'Recarga',
   'items.row.rune': 'Runa inicial',
   'items.row.legend': 'Efeito',
   'items.row.school': 'Escola',
@@ -206,6 +213,12 @@ const ptBR = {
   'end.defeatSub': 'Fortaleça seus talentos e tente de novo.',
   'end.wave': 'ONDA ALCANÇADA',
   'end.waveValue': '{wave}/{total}',
+  'end.time': 'TEMPO',
+  'end.timeValue': '{m}:{ss}',
+  'end.level': 'NÍVEL',
+  'end.kills': 'ABATES',
+  'end.boss': 'CHEFE VENCIDO',
+  'end.newRecord': 'NOVO RECORDE',
   'end.gold': 'OURO GANHO',
   'end.goldValue': '+{gold}',
   'end.items': 'ITENS GANHOS',
@@ -298,4 +311,10 @@ export function itemName(id: string, rarity: ItemRarity): string {
 
 export function itemLegendaryDesc(id: string): string {
   return loadGameData().items.items[id]?.legendary.desc ?? '';
+}
+
+/** Tempo em m:ss (T-098): Fim de run e recorde da tela inicial. */
+export function formatTime(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return t('end.timeValue', { m: Math.floor(s / 60), ss: String(s % 60).padStart(2, '0') });
 }

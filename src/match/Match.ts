@@ -3,7 +3,7 @@
  * Fluxo: aim → launch() → flight (step() por frame; recall()) → fim de turno → próxima onda / draft / won / lost.
  * Buffer de eventos do combate: válido até a próxima chamada de launch/step/recall/pickPerk.
  */
-import { CombatResolver, type TurnOutcome } from '../core/CombatResolver';
+import { CombatResolver, type RealtimeTimers, type TurnOutcome } from '../core/CombatResolver';
 import { PhysicsEngine } from '../core/PhysicsEngine';
 import type { ArenaDef, ChapterDef, DropSource, GameData, PerkId, RealtimeDef } from '../data/types';
 import { rollDrop, type ItemRef } from '../meta/items';
@@ -17,7 +17,9 @@ import {
   killXp,
   orbsPerShot,
   RealtimeSpawner,
+  realtimeTiming,
   type RealtimeArrival,
+  type RealtimeTiming,
 } from './realtime';
 import type { RandomSource } from './rng';
 import { createRunState, hasPerk, type RunState, type TalentBonus } from './RunState';
@@ -57,6 +59,8 @@ const FRAME_SEC = 1 / 60;
 export interface MatchOptions {
   /** Modo tempo real (T-091, `?modo=tempo`): sem turnos, sem ondas de draft. Omitido = modo por ondas. */
   realtime?: RealtimeDef;
+  /** `cooldownMult` inicial (talento `cdr` + Botas, `runCooldownMult`); omitido = 1. */
+  cooldownMult?: number;
 }
 
 export class Match {
@@ -75,8 +79,16 @@ export class Match {
   /** Tempo real (T-091); null no modo por ondas. */
   readonly realtime: RealtimeDef | null;
   private readonly spawner: RealtimeSpawner | null = null;
+  /** Tempos próprios do tempo real (T-097). */
+  private readonly timing: RealtimeTiming | null = null;
+  private readonly timers: RealtimeTimers | null = null;
   private burnAcc = 0;
-  private pulseAcc = 0;
+  private stormAcc = 0;
+  private healAcc = 0;
+  /** Tiro guardado: mira solta durante a recarga dispara quando ela acaba (1 na fila, o último vale). */
+  private queued = false;
+  private queuedAngle = 0;
+  private queuedPower = 0;
   /** Combo por inatividade (T-093): último combo visto e segundos sem acerto. */
   private comboSeen = 0;
   private comboIdle = 0;
@@ -99,6 +111,7 @@ export class Match {
     this.arenaDef = arenaDef;
     this.rng = rng;
     this.state = createRunState(data, bonus);
+    if (opts.cooldownMult !== undefined) this.state.cooldownMult = opts.cooldownMult;
     const arena: Arena = {
       bumpers: arenaDef.bumpers.map((c) => ({ x: c.x, y: c.y, r: c.r })),
       pillars: arenaDef.pillars.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })),
@@ -113,6 +126,9 @@ export class Match {
     if (this.realtime) {
       this.state.realtime = createRealtimeProgress(this.realtime);
       this.spawner = new RealtimeSpawner(data, chapter, this.realtime);
+      this.timing = realtimeTiming(this.realtime);
+      this.timers = { secondsPerTurn: this.realtime.secondsPerTurn, shooterSec: this.timing.shooterSec, summonSec: this.timing.summonSec };
+      this.combat.enableRealtime(this.timing.burnTicks, this.timing.shockSec);
       return;
     }
     spawnWave(this.state, data, chapter, 1, rng);
@@ -124,7 +140,15 @@ export class Match {
     return s.phase === 'aim' && (s.realtime === null || s.realtime.fireCd <= 0);
   }
 
-  /** Dispara os orbes (ângulo/potência já travados por aim.ts). */
+  /** Tempo real: há um tiro guardado esperando a recarga. */
+  get hasQueuedShot(): boolean {
+    return this.queued;
+  }
+
+  /**
+   * Dispara os orbes (ângulo/potência já travados por aim.ts). Tempo real: durante a recarga o tiro é
+   * guardado (1 na fila, substitui o anterior) e sai quando a recarga acaba; devolve true se disparou ou guardou.
+   */
   launch(angle: number, power: number): boolean {
     if (this.realtime) return this.fire(angle, power, this.realtime);
     if (this.state.phase !== 'aim') return false;
@@ -189,15 +213,9 @@ export class Match {
     return false;
   }
 
-  /** Botão Recolher: remove todos os orbes e encerra o turno (tempo real: encerra a leva de orbes). */
+  /** Botão Recolher: remove todos os orbes e encerra o turno. Só no modo por ondas (decisão 88). */
   recall(): void {
-    if (this.realtime) {
-      if (this.state.phase !== 'aim' || this.engine.activeCount === 0) return;
-      this.combat.clearEvents();
-      this.engine.recall();
-      this.endVolley();
-      return;
-    }
+    if (this.realtime) return;
     if (this.state.phase !== 'flight') return;
     this.combat.clearEvents();
     this.engine.recall();
@@ -232,7 +250,14 @@ export class Match {
   private fire(angle: number, power: number, cfg: RealtimeDef): boolean {
     const s = this.state;
     const rt = s.realtime!;
-    if (!this.canFire()) return false;
+    if (s.phase !== 'aim') return false;
+    if (rt.fireCd > 0) {
+      this.queued = true;
+      this.queuedAngle = angle;
+      this.queuedPower = power;
+      return true;
+    }
+    this.queued = false;
     const a = this.arenaDef.launch;
     const n = orbsPerShot(s, this.data, cfg) + this.combat.launchBonusOrbs();
     const first = this.engine.launchAppend(a.x, a.y, angle, power, n, this.data.rules.launch.multishotSpreadRad);
@@ -262,16 +287,23 @@ export class Match {
     // Tolerância de ponto flutuante: somar dt de 1/60 s deixa resíduo (~1e-15) e atrasava o disparo 1 frame.
     const cd = rt.fireCd - dt;
     rt.fireCd = cd > 1e-9 ? cd : 0;
-    combat.advanceRealtime(dt, cfg.secondsPerTurn, a.launch.x, a.barrierY);
+    if (this.queued && rt.fireCd <= 0) this.fire(this.queuedAngle, this.queuedPower, cfg);
+    const tm = this.timing!;
+    combat.advanceRealtime(dt, this.timers!, a.launch.x, a.barrierY);
     this.burnAcc += dt;
     while (this.burnAcc >= cfg.burnTickSec) {
       this.burnAcc -= cfg.burnTickSec;
       combat.burnTick();
     }
-    this.pulseAcc += dt;
-    while (this.pulseAcc >= cfg.secondsPerTurn) {
-      this.pulseAcc -= cfg.secondsPerTurn;
-      combat.turnPulse(a.launch.x, a.barrierY);
+    this.stormAcc += dt;
+    while (this.stormAcc >= tm.stormCloakSec) {
+      this.stormAcc -= tm.stormCloakSec;
+      combat.stormCloakPulse(a.launch.x, a.barrierY);
+    }
+    this.healAcc += dt;
+    while (this.healAcc >= tm.healerSec) {
+      this.healAcc -= tm.healerSec;
+      combat.healerPulse();
     }
     const arrival = this.spawner!.update(s, this.rng);
     if (arrival) this.arrival = arrival;
@@ -289,6 +321,7 @@ export class Match {
       engine.recall();
     }
     if (phase === 'lost') engine.recall();
+    if (phase === 'lost' || (s.phase as RunState['phase']) === 'won') this.queued = false;
     if (s.phase === 'aim' && this.pendingLevels > 0) {
       this.pendingLevels--;
       s.draftOptions = rollDraft(s, this.data, this.chapter, this.rng);

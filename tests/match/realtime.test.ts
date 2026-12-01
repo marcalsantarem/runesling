@@ -105,7 +105,6 @@ describe('Tempo real — Match', () => {
     const m = match();
     expect(m.launch(-Math.PI / 2, 10)).toBe(true);
     expect(m.engine.activeCount).toBe(1);
-    expect(m.launch(-Math.PI / 2, 10)).toBe(false);
     run(m, cfg.fire.cooldownSec - 0.05);
     expect(m.canFire()).toBe(false);
     run(m, 0.1);
@@ -118,6 +117,23 @@ describe('Tempo real — Match', () => {
     run(m, cfg.fire.cooldownSec); // recarga do 2º disparo foi a base
     expect(m.launch(-Math.PI / 3, 10)).toBe(true);
     expect(m.state.realtime!.fireCdMax).toBeCloseTo(cfg.fire.cooldownSec * 0.5);
+  });
+
+  it('soltar a mira na recarga guarda o tiro (1 na fila, vale o último) e ele sai quando a recarga acaba', () => {
+    const m = match();
+    m.launch(-Math.PI / 2, 10);
+    const n = m.engine.activeCount;
+    expect(m.launch(-Math.PI / 3, 10)).toBe(true); // guardado
+    expect(m.launch(-Math.PI / 4, 10)).toBe(true); // substitui
+    expect(m.hasQueuedShot).toBe(true);
+    expect(m.engine.activeCount).toBe(n);
+    run(m, cfg.fire.cooldownSec - 0.05);
+    expect(m.hasQueuedShot).toBe(true);
+    const before = m.engine.activeCount;
+    run(m, 0.1);
+    expect(m.hasQueuedShot).toBe(false);
+    expect(m.engine.activeCount).toBe(before + 1); // só 1 tiro saiu
+    expect(m.state.realtime!.fireCd).toBeGreaterThan(0); // recarga recomeçou
   });
 
   it('combo zera após comboIdleSec sem acerto, mesmo com a leva em curso (T-093)', () => {
@@ -133,7 +149,7 @@ describe('Tempo real — Match', () => {
     expect(comboIdleSec({ ...cfg, comboIdleSec: 0 } as typeof cfg)).toBe(0);
   });
 
-  it('orbes saem sozinhos ao parar; Recolher tira todos', () => {
+  it('orbes saem sozinhos ao parar; Recolher não existe no tempo real (decisão 88)', () => {
     const m = match();
     m.launch(-Math.PI / 2, 10);
     run(m, 15);
@@ -142,8 +158,8 @@ describe('Tempo real — Match', () => {
     expect(turns).toBeGreaterThan(0); // leva encerrada
     m.launch(-Math.PI / 2, 10);
     m.recall();
-    expect(m.engine.activeCount).toBe(0);
-    expect(m.state.turn).toBe(turns + 1);
+    expect(m.engine.activeCount).toBe(1);
+    expect(m.state.turn).toBe(turns);
   });
 
   it('abate dá XP (ouro do tipo); barra cheia pausa no Draft; escolher volta ao jogo', () => {

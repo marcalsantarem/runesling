@@ -54,6 +54,51 @@ export function comboIdleSec(cfg: RealtimeDef): number {
   return typeof v === 'number' && v > 0 ? v : 0;
 }
 
+/** Campos do T-097 lidos do JSON sem tipo em `types.ts` (fora do escopo do BRF-089). */
+interface RealtimeExtras {
+  burnTicks?: number;
+  shockSec?: number;
+  timers?: { stormCloakSec?: number; healerSec?: number; shooterSec?: number; summonSec?: number };
+  dropRevealHoldSec?: number;
+}
+
+/** Tempos do tempo real resolvidos (T-097). Sem o campo no JSON: o comportamento antigo (1 tick, ciclos em secondsPerTurn). */
+export interface RealtimeTiming {
+  /** Ticks de queimadura por aplicação (um a cada burnTickSec). */
+  burnTicks: number;
+  /** Duração do Choque (s). */
+  shockSec: number;
+  /** Pulso da Capa de Tormenta (turn_end_bolt_shooter), s. */
+  stormCloakSec: number;
+  /** Pulso de cura do Clérigo, s. */
+  healerSec: number;
+  /** Ciclo do tiro de atirador, s. */
+  shooterSec: number;
+  /** Ciclo de invocação, s. */
+  summonSec: number;
+  /** Pausa máxima da revelação de drop se a UI não avisar o fechamento (s reais). */
+  dropRevealHoldSec: number;
+}
+
+function pos(v: number | undefined, fallback: number): number {
+  return typeof v === 'number' && v > 0 ? v : fallback;
+}
+
+export function realtimeTiming(cfg: RealtimeDef): RealtimeTiming {
+  const x = cfg as RealtimeDef & RealtimeExtras;
+  const t = x.timers ?? {};
+  const turn = cfg.secondsPerTurn;
+  return {
+    burnTicks: Math.max(1, Math.round(pos(x.burnTicks, 1))),
+    shockSec: pos(x.shockSec, cfg.fire.cooldownSec),
+    stormCloakSec: pos(t.stormCloakSec, turn),
+    healerSec: pos(t.healerSec, turn),
+    shooterSec: pos(t.shooterSec, turn),
+    summonSec: pos(t.summonSec, turn),
+    dropRevealHoldSec: pos(x.dropRevealHoldSec, 0),
+  };
+}
+
 /** Orbes por disparo: baseOrbs + orbes ganhos acima do início (extra_orb, storm_orb, talentos, itens). */
 export function orbsPerShot(state: RunState, data: GameData, cfg: RealtimeDef): number {
   return Math.max(1, cfg.fire.baseOrbs + state.orbs - data.rules.runStart.orbs);

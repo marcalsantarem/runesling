@@ -5,7 +5,7 @@ import { itemCell, itemDef, rarityName, tint } from './items';
 import { artIcon, atlasFrame, el, icon, ICONS, plate, ribbon, show } from './dom';
 import type { PlayerSettings } from '../meta/profile';
 import { createSettingsControls, type SettingsHandlers } from './settings';
-import { itemName, perkDesc, perkName, synergyName, t } from './strings';
+import { formatTime, itemName, perkDesc, perkName, synergyName, t } from './strings';
 
 export interface ModalView {
   readonly root: HTMLElement;
@@ -156,8 +156,27 @@ function endItem(game: GameData, ref: ItemDrop): HTMLElement {
   );
 }
 
+/** Resumo do tempo real (T-098, decisão 87): ausente no modo por ondas, que mostra a onda alcançada. */
+export interface EndRealtime {
+  timeSec: number;
+  level: number;
+  kills: number;
+  bossDefeated: boolean;
+  /** `timeSec` passou o melhor tempo salvo antes da run. */
+  newRecord: boolean;
+}
+
+export interface EndOpen {
+  won: boolean;
+  wave: number;
+  totalWaves: number;
+  goldEarned: number;
+  items?: readonly ItemDrop[];
+  realtime?: EndRealtime;
+}
+
 export interface EndView extends ModalView {
-  open(r: { won: boolean; wave: number; totalWaves: number; goldEarned: number; items?: readonly ItemDrop[] }): void;
+  open(r: EndOpen): void;
 }
 
 export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameData): EndView {
@@ -176,6 +195,21 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
   const emblem = el('div', { className: 'rs-end-emblem', attrs: { 'aria-hidden': 'true' } }, [bossPic, seal, shield]);
   const sub = el('p', { className: 'rs-modal-sub rs-end-sub' });
   const wave = el('b', { attrs: { 'data-ui': 'end-wave' } });
+  const waveRow = el('div', { className: 'rs-summary-row' }, [el('small', { text: t('end.wave') }), wave]);
+  // Tempo real: tempo, nível e abates numa linha só (cabe com os itens em 360×640).
+  const cell = (label: string, key: string) => {
+    const value = el('b', { attrs: { 'data-ui': key } });
+    return { node: el('div', { className: 'rs-trio-cell' }, [el('small', { text: label }), value]), value };
+  };
+  const time = cell(t('end.time'), 'end-time');
+  const level = cell(t('end.level'), 'end-level');
+  const kills = cell(t('end.kills'), 'end-kills');
+  const trioRow = el('div', { className: 'rs-summary-row rs-summary-trio' }, [time.node, level.node, kills.node]);
+  const tag = (cls: string, text: string, key: string) =>
+    el('span', { className: `rs-end-tag ${cls}`, text, attrs: { 'data-ui': key } });
+  const recordTag = tag('rs-end-tag-record', t('end.newRecord'), 'end-record');
+  const bossTag = tag('rs-end-tag-boss', t('end.boss'), 'end-boss');
+  const tags = el('div', { className: 'rs-end-tags', attrs: { 'data-ui': 'end-tags' } }, [recordTag, bossTag]);
   const gold = el('b', { className: 'rs-text-gold', attrs: { 'data-ui': 'end-gold' } });
   // Itens ganhos na run (T-079, `run:ended.items`); some quando não veio nenhum.
   const endItemsRow = el('div', { className: 'rs-end-items-row' });
@@ -201,10 +235,12 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
       emblem,
       titleRibbon.node,
       sub,
+      tags,
       el('div', { className: 'rs-summary' }, [
         ...rivets,
         el('div', { className: 'rs-summary-in' }, [
-          el('div', { className: 'rs-summary-row' }, [el('small', { text: t('end.wave') }), wave]),
+          waveRow,
+          trioRow,
           el('div', { className: 'rs-summary-row' }, [
             el('small', { text: t('end.gold') }),
             el('span', { className: 'rs-gold-value' }, [icon(ICONS.coin, 34, 'ui_icon_coin'), gold]),
@@ -221,7 +257,7 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
   );
   root.classList.add('rs-modal-end');
 
-  function open(r: { won: boolean; wave: number; totalWaves: number; goldEarned: number; items?: readonly ItemDrop[] }): void {
+  function open(r: EndOpen): void {
     const items = r.items ?? [];
     const data = game ?? loadGameData();
     endItemsRow.replaceChildren(...items.map((i) => endItem(data, i)));
@@ -235,6 +271,18 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     root.classList.toggle('is-defeat', !r.won);
     sub.textContent = r.won ? t('end.victorySub') : t('end.defeatSub');
     wave.textContent = t('end.waveValue', { wave: r.wave, total: r.totalWaves });
+    const rt = r.realtime;
+    show(waveRow, !rt);
+    show(trioRow, !!rt);
+    show(recordTag, !!rt?.newRecord);
+    show(bossTag, !!rt?.bossDefeated);
+    show(tags, !!rt && (rt.newRecord || rt.bossDefeated));
+    root.classList.toggle('has-tags', !!rt && (rt.newRecord || rt.bossDefeated));
+    if (rt) {
+      time.value.textContent = formatTime(rt.timeSec);
+      level.value.textContent = String(rt.level);
+      kills.value.textContent = String(rt.kills);
+    }
     gold.textContent = t('end.goldValue', { gold: r.goldEarned });
     show(root, true);
   }

@@ -7,7 +7,7 @@ import { aimAngle, aimConfigFromRules, type Aim, type AimConfig } from '../match
 import { Rng } from '../match/rng';
 import { RunController } from '../match/RunController';
 import { loadRealtimeDef } from '../match/realtime';
-import { itemStatBonus, mergeBonus, runItemsFrom } from '../match/loadout';
+import { itemStatBonus, mergeBonus, runCooldownMult, runItemsFrom } from '../match/loadout';
 import { talentBonuses } from '../match/RunState';
 import { BATTLE_SCENE, WORLD_HEIGHT, WORLD_WIDTH } from './BootScene';
 import type { FxTargets } from './fx/FxDirector';
@@ -149,6 +149,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
       recordRun: (r) => (profile ? profile.recordRun(r) : Promise.resolve()),
       addItems: (items) => (profile ? profile.addItems(items) : Promise.resolve()),
       realtime: matchModeFrom(window.location.search) === 'realtime' ? loadRealtimeDef() : undefined,
+      cooldownMult: runCooldownMult(talents, loadout),
     });
     this.run = run;
     this.lastTurn = run.state.turn;

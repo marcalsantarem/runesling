@@ -7,7 +7,7 @@ import type { PlayerData, PlayerProfile, TalentId } from '../meta/profile';
 import { createEquipment } from './equipment';
 import { createSettingsControls, type SettingsHandlers } from './settings';
 import { artIcon, atlasFrame, el, icon, iconButton, ICONS, plate, ribbon, show } from './dom';
-import { chapterName, enemyName, t, talentDesc, talentName } from './strings';
+import { chapterName, enemyName, formatTime, t, talentDesc, talentName } from './strings';
 
 // TEMP T-061: remover antes do M7. Flag única do botão "Resetar save" da tela inicial.
 export const TEMP_RESET_SAVE = true;
@@ -35,19 +35,22 @@ export interface StartStats {
   goldMult: number;
 }
 
-const STAT_FIELD: Record<TalentStat, keyof StartStats> = {
+// `cdr` (M9) não entra nos atributos de início mostrados (multiplica a recarga, não soma).
+const STAT_FIELD: Record<TalentStat, keyof StartStats | null> = {
   atk: 'atk',
   maxHp: 'hp',
   orbs: 'orbs',
   critChance: 'critChance',
   goldMult: 'goldMult',
+  cdr: null,
 };
 
 /** Atributos de início da run com os talentos (só exibição; a partida calcula os seus). */
 export function startStats(talents: Readonly<Record<string, number>>, game: GameData): StartStats {
   const s: StartStats = { ...game.rules.runStart };
   for (const [id, def] of Object.entries(game.talents)) {
-    s[STAT_FIELD[def.effect.stat]] += (talents[id] ?? 0) * def.effect.perLevel;
+    const field = STAT_FIELD[def.effect.stat];
+    if (field) s[field] += (talents[id] ?? 0) * def.effect.perLevel;
   }
   return s;
 }
@@ -113,6 +116,13 @@ function mapPaths(): SVGSVGElement {
   return svg;
 }
 
+/** Recorde do perfil (contrato M9): melhor tempo e chefe vencido; saves sem os campos → 0 e `false`. */
+export function readRecord(data: Readonly<PlayerData> | null): { bestTimeSec: number; bossDefeated: boolean } {
+  const r = (data ?? {}) as Partial<{ bestTimeSec: unknown; bossDefeated: unknown }>;
+  const best = typeof r.bestTimeSec === 'number' && Number.isFinite(r.bestTimeSec) ? Math.max(0, Math.floor(r.bestTimeSec)) : 0;
+  return { bestTimeSec: best, bossDefeated: r.bossDefeated === true };
+}
+
 export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   const chapter = Object.values(game.chapters)[0];
   const bossId = chapterBoss(game);
@@ -132,6 +142,15 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   // ---------- Tela inicial: mapa ----------
   const gold = goldPill('menu-gold');
   const logo = el('div', { className: 'rs-logo', text: t('app.title') });
+  // Recorde (T-098, decisão 87): melhor tempo e coroa de chefe vencido; some sem recorde.
+  const recordTime = el('b', { attrs: { 'data-ui': 'menu-record-time' } });
+  const recordCrown = el('span', { className: 'rs-record-crown', attrs: { 'data-ui': 'menu-record-boss' } }, [icon(ICONS.crown, 18)]);
+  const record = el('div', { className: 'rs-record', attrs: { 'data-ui': 'menu-record', role: 'img' } }, [
+    el('small', { text: t('menu.record'), attrs: { 'aria-hidden': 'true' } }),
+    recordTime,
+    recordCrown,
+  ]);
+  show(record, false);
 
   const lockedNode = (x: number, y: number, size: number, silhouette: string | undefined) =>
     at(
@@ -251,7 +270,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   ]);
 
   const playPanel = el('div', { className: 'rs-panel rs-panel-play', attrs: { 'data-ui': 'tab-play' } }, [
-    el('div', { className: 'rs-menu-top' }, [gold.node]),
+    el('div', { className: 'rs-menu-top' }, [gold.node, record]),
     logo,
     map,
     foot,
@@ -414,8 +433,14 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
       gold.value.textContent = t('common.empty');
       talentsGold.value.textContent = t('common.empty');
       show(talentsDot, false);
+      show(record, false);
       return;
     }
+    const rec = readRecord(data);
+    show(record, rec.bestTimeSec > 0);
+    show(recordCrown, rec.bossDefeated);
+    recordTime.textContent = formatTime(rec.bestTimeSec);
+    record.setAttribute('aria-label', t(rec.bossDefeated ? 'menu.recordBossAria' : 'menu.recordAria', { time: formatTime(rec.bestTimeSec) }));
     gold.value.textContent = String(data.gold);
     talentsGold.value.textContent = String(data.gold);
     soundBtn.replaceChildren(

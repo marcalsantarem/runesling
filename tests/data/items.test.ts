@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_SCHOOLS, ITEM_SLOTS, loadGameData, rawGameData, validateItems, type GameData } from '../../src/data/types';
+import { ITEM_SCHOOLS, ITEM_SLOTS, loadGameData, rawGameData, validateItems, type GameData, type ItemRarity } from '../../src/data/types';
+import { itemValue } from '../../src/meta/items';
 
 describe('catálogo de itens (GDD §5.2; decisões 62–69)', () => {
   const data = loadGameData();
@@ -15,7 +16,7 @@ describe('catálogo de itens (GDD §5.2; decisões 62–69)', () => {
   });
 
   it('Comum vale cerca de 1–2 níveis de talento (decisão 69)', () => {
-    const per: Record<string, number> = { atk: 1, maxHp: 2, critChance: 0.05, goldMult: 0.15 };
+    const per: Record<string, number> = { atk: 1, maxHp: 2, critChance: 0.05, goldMult: 0.15, cdr: 0.04 };
     for (const it of items) {
       const lvl = per[it.stat];
       if (lvl === undefined) continue;
@@ -32,6 +33,33 @@ describe('catálogo de itens (GDD §5.2; decisões 62–69)', () => {
       count[it.epicRune] = (count[it.epicRune] ?? 0) + 1;
     }
     expect(Math.max(...Object.values(count))).toBeLessThanOrEqual(2);
+  });
+
+  it('Botas: CDR crescente por raridade, mantendo runa do Épico e efeito do Lendário (decisão 86)', () => {
+    const exp = { common: 0.04, uncommon: 0.06, rare: 0.09, epic: 0.12, legendary: 0.15 };
+    const runes = { boots_lightning: 'chain_lightning', boots_fire: 'supernova', boots_spectral: 'wall_clone' } as const;
+    const effects = { boots_lightning: 'shock_kill_gold', boots_fire: 'combo_gold', boots_spectral: 'bounce_kill_gold' } as const;
+    for (const id of Object.keys(runes) as (keyof typeof runes)[]) {
+      const it = data.items.items[id]!;
+      expect(it.stat).toBe('cdr');
+      expect(it.values).toEqual(exp);
+      for (const [r, v] of Object.entries(exp)) expect(itemValue(it, r as ItemRarity)).toBe(v);
+      expect(it.epicRune).toBe(runes[id]);
+      expect(it.legendary.effectId).toBe(effects[id]);
+    }
+    // os outros itens seguem a decisão 66 (Épico/Lendário = Raro)
+    const staff = data.items.items.staff_fire!;
+    expect(staff.values.epic).toBeUndefined();
+    expect(itemValue(staff, 'legendary')).toBe(staff.values.rare);
+  });
+
+  it('valida epic/legendary próprios: juntos, crescentes e cdr < 1', () => {
+    const raw = rawGameData();
+    const b = raw.items.items.boots_fire!;
+    const mk = (values: typeof b.values): GameData => ({ ...raw, items: { ...raw.items, items: { ...raw.items.items, boots_fire: { ...b, values } } } });
+    expect(validateItems(mk({ common: 0.04, uncommon: 0.06, rare: 0.09, epic: 0.12 })).join()).toMatch(/epic\/legendary/);
+    expect(validateItems(mk({ common: 0.04, uncommon: 0.06, rare: 0.09, epic: 0.08, legendary: 0.15 })).join()).toMatch(/epic\/legendary/);
+    expect(validateItems(mk({ common: 0.4, uncommon: 0.6, rare: 0.9, epic: 1.2, legendary: 1.5 })).join()).toMatch(/cdr devem ser < 1/);
   });
 
   it('nomes da narrativa §12: base e Lendário (T-076)', () => {

@@ -173,6 +173,8 @@ export const ICONS = {
     '<path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   chest:
     '<path fill="#8a5a2b" d="M3 10h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path fill="#b07438" d="M3 10a9 5 0 0 1 18 0z"/><path fill="none" stroke="var(--rs-gold)" stroke-width="1.8" d="M3 10h18M7 6.2V21M17 6.2V21"/><rect x="10" y="11.5" width="4" height="4.5" rx="1" fill="var(--rs-gold)" stroke="#3a2606" stroke-width="1"/>',
+  crown:
+    '<path fill="var(--rs-gold)" stroke="#3a2606" stroke-width="1.2" stroke-linejoin="round" d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 10H4.8z"/><rect x="4.8" y="18" width="14.4" height="2.6" rx=".8" fill="var(--rs-gold-dark)" stroke="#3a2606" stroke-width="1"/>',
   skull:
     '<path fill="currentColor" d="M12 2C7 2 3.5 5.6 3.5 10.2c0 2.7 1.2 4.6 3 5.8V19a1 1 0 0 0 1 1h1.5v-2h1.5v2h3v-2h1.5v2h1.5a1 1 0 0 0 1-1v-3c1.8-1.2 3-3.1 3-5.8C20.5 5.6 17 2 12 2zm-3.5 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm7 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>',
 } as const;

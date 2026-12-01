@@ -6,7 +6,7 @@
 import type { ChapterDef, EnemyBehavior, GameData, ItemSchool, PerkId, PerkParamsById } from '../data/types';
 import type { PhysicsEngine } from './PhysicsEngine';
 import type { RandomSource } from '../match/rng';
-import { emptyRunItems, num, str, type LegendaryEffectId, type LegendaryParams, type RunItems } from '../match/loadout';
+import { cooldownMultAfterArcaneFlow, emptyRunItems, num, str, type LegendaryEffectId, type LegendaryParams, type RunItems } from '../match/loadout';
 import { addEnemy, hasPerk, type EnemyState, type RunState } from '../match/RunState';
 
 export type CombatEventType =
@@ -57,6 +57,16 @@ function makeEvent(): CombatEvent {
 
 const INITIAL_EVENTS = 128;
 
+/** Tempos do tempo real usados por `advanceRealtime` (de `realtime.json`). */
+export interface RealtimeTimers {
+  /** Só o movimento: velocidade = advancePx / secondsPerTurn. */
+  readonly secondsPerTurn: number;
+  /** Ciclo completo do tiro de atirador (s). */
+  readonly shooterSec: number;
+  /** Ciclo completo da invocação (s). */
+  readonly summonSec: number;
+}
+
 export class CombatResolver {
   readonly state: RunState;
   private readonly data: GameData;
@@ -80,6 +90,8 @@ export class CombatResolver {
   private curHits = 0;
   private bumperHeals = 0;
   private ceilingHeals = 0;
+  /** Tempo real (T-097): duração da queimadura (ticks) e do Choque (s). null = modo por ondas. */
+  private rtStatus: { burnTicks: number; shockSec: number } | null = null;
 
   constructor(state: RunState, data: GameData, chapter: ChapterDef, rng: RandomSource, items: RunItems = emptyRunItems()) {
     this.state = state;
@@ -192,6 +204,9 @@ export class CombatResolver {
         break;
       case 'power_surge':
         s.atk += this.params('power_surge').atkBonus;
+        break;
+      case 'arcane_flow':
+        s.cooldownMult = cooldownMultAfterArcaneFlow(s.cooldownMult, this.data);
         break;
       case 'bastion_heal': {
         const p = this.params('bastion_heal');
@@ -309,7 +324,7 @@ export class CombatResolver {
     for (let i = 0; i < n; i++) {
       const en = list[i]!;
       if (en.hp > 0 && Math.hypot(en.x - x, en.y - y) < p.radiusPx + en.r) {
-        en.shocked = true;
+        this.shock(en);
         this.applyDamage(en, this.state.atk * p.damageRatio * this.schoolMult('lightning'), 'shock');
       }
     }
@@ -354,9 +369,9 @@ export class CombatResolver {
     const hits = this.curHits;
     s.turnCombo++;
     if (s.turnCombo > s.bestCombo) s.bestCombo = s.turnCombo;
-    if (hasPerk(s, 'ignite') || lg.hit_burn) en.burning = true;
+    if (hasPerk(s, 'ignite') || lg.hit_burn) this.ignite(en);
     const fs = lg.first_hit_shock;
-    if (fs && hits < num(fs, 'hitsPerOrb')) en.shocked = true;
+    if (fs && hits < num(fs, 'hitsPerOrb')) this.shock(en);
 
     if (hasPerk(s, 'fire_splash')) {
       const p = this.params('fire_splash');
@@ -381,7 +396,7 @@ export class CombatResolver {
         for (let i = 0; i < list.length; i++) {
           const o = list[i]!;
           if (o === en || o.hp <= 0 || Math.hypot(o.x - en.x, o.y - en.y) >= p.rangePx) continue;
-          o.shocked = true;
+          this.shock(o);
           const c = this.emit('chain', en.x, en.y);
           c.enemyId = o.id;
           c.x2 = o.x;
@@ -411,7 +426,7 @@ export class CombatResolver {
 
   /** Raio de item (kill_bolt, turn_end_bolt_shooter): feixe de (x, y) até o alvo, Choque e dano. */
   private itemBolt(x: number, y: number, target: EnemyState, p: LegendaryParams): void {
-    if (str(p, 'applyStatus') === 'shocked') target.shocked = true;
+    if (str(p, 'applyStatus') === 'shocked') this.shock(target);
     const c = this.emit('chain', x, y);
     c.enemyId = target.id;
     c.x2 = target.x;
@@ -608,7 +623,22 @@ export class CombatResolver {
     if (chl && this.state.turnKills >= num(chl, 'minKills')) this.healBarrier(num(chl, 'healHp'));
   }
 
-  /** Ignite + hit_burn: dano nos que queimam; depois apaga a queimadura. */
+  /** Aplica Choque (tempo real: renova `shockSec`). */
+  private shock(en: EnemyState): void {
+    en.shocked = true;
+    if (this.rtStatus) en.shockLeft = this.rtStatus.shockSec;
+  }
+
+  /** Aplica queimadura (tempo real: renova `burnTicks`). */
+  private ignite(en: EnemyState): void {
+    en.burning = true;
+    if (this.rtStatus) en.burnLeft = this.rtStatus.burnTicks;
+  }
+
+  /**
+   * Ignite + hit_burn: dano nos que queimam. Por ondas a queimadura apaga depois do tick;
+   * no tempo real dura `burnTicks` ticks (renovada a cada acerto de orbe).
+   */
   private burnPass(): void {
     const s = this.state;
     const list = s.enemies;
@@ -622,7 +652,12 @@ export class CombatResolver {
         if (en.burning && en.hp > 0) this.applyDamage(en, s.atk * burnRatio, 'ignite');
       }
     }
-    for (const en of list) en.burning = false;
+    const rt = this.rtStatus !== null;
+    for (const en of list) {
+      if (!en.burning) continue;
+      en.burnLeft = rt ? Math.max(0, en.burnLeft - 1) : 0;
+      en.burning = en.burnLeft > 0;
+    }
   }
 
   private boltShooterPass(launchX: number, barrierY: number): void {
@@ -704,11 +739,20 @@ export class CombatResolver {
     list.length = w;
   }
 
-  // ---------- Tempo real (T-091, `?modo=tempo`) ----------
-  /** Novo disparo: Choque some (vale até o próximo lançamento), ghost_ball no orbe `orbIndex` do disparo, Eco do Teto. */
+  // ---------- Tempo real (T-091, `?modo=tempo`; T-097) ----------
+  /**
+   * Liga o tempo real: queimadura por `burnTicks` ticks e Choque por `shockSec` segundos.
+   * Gatilhos `onTurnEnd` (ignite, hit_burn, turn_end_bolt_shooter, combo_gold, combo_heal) mantêm o nome
+   * no JSON/código; no tempo real disparam por tempo (tick de queimadura, pulso da Capa de Tormenta) ou no
+   * fim da leva de orbes (`endVolley`), não num fim de turno.
+   */
+  enableRealtime(burnTicks: number, shockSec: number): void {
+    this.rtStatus = { burnTicks, shockSec };
+  }
+
+  /** Novo disparo: ghost_ball no orbe `orbIndex` do disparo, Eco do Teto. O Choque não some (dura `shockSec`). */
   beginShot(engine: PhysicsEngine, firstIndex: number): void {
     const s = this.state;
-    for (const en of s.enemies) en.shocked = false;
     if (hasPerk(s, 'ghost_ball')) {
       const i = firstIndex + this.params('ghost_ball').orbIndex;
       if (i < engine.activeCount) engine.getBall(i).pierce = true;
@@ -719,7 +763,7 @@ export class CombatResolver {
     } else engine.setWallClone(null);
   }
 
-  /** Todos os orbes voltaram: efeitos de "fim de turno" do combo (combo_gold, combo_heal) e zera o combo. */
+  /** Leva de orbes fechada (voltaram, ou `comboIdleSec` sem acerto): combo_gold, combo_heal e zera o combo. */
   endVolley(): void {
     const s = this.state;
     this.comboGold();
@@ -738,32 +782,43 @@ export class CombatResolver {
     this.processDeaths();
   }
 
-  /** Pulso de turno (a cada secondsPerTurn): cura do Clérigo e raio no atirador. */
-  turnPulse(launchX: number, barrierY: number): void {
+  /** Pulso da Capa de Tormenta (turn_end_bolt_shooter), a cada `timers.stormCloakSec`. */
+  stormCloakPulse(launchX: number, barrierY: number): void {
     this.boltShooterPass(launchX, barrierY);
     this.processDeaths();
+  }
+
+  /** Pulso de cura dos Clérigos, a cada `timers.healerSec`. */
+  healerPulse(): void {
     this.healerPass();
   }
 
   /**
-   * Avança `dt` segundos: invocações e tiros com recarga em turnos (dt / secondsPerTurn),
+   * Avança `dt` segundos: Choque expira, invocações (ciclo de `summonSec`) e tiros (ciclo de `shooterSec`),
    * movimento contínuo (advancePx / secondsPerTurn px/s) e a barreira. Derrota se a Barreira zerar.
+   * `shootCd`/`summonCd` seguem na unidade do JSON (cooldown); cada unidade vale ciclo / cooldown segundos.
    */
-  advanceRealtime(dt: number, secondsPerTurn: number, launchX: number, barrierY: number, rng: RandomSource = this.rng): void {
+  advanceRealtime(dt: number, t: RealtimeTimers, launchX: number, barrierY: number, rng: RandomSource = this.rng): void {
     const s = this.state;
     const list = s.enemies;
     const W = this.data.rules.world.width;
     const L = this.chapter.spawnLayout;
-    const turns = dt / secondsPerTurn;
     const startCount = list.length;
     let summoned = 0;
     for (let i = 0; i < startCount; i++) {
       const en = list[i]!;
       if (en.hp <= 0) continue;
+      if (en.shocked && en.shockLeft > 0) {
+        en.shockLeft -= dt;
+        if (en.shockLeft <= 1e-9) {
+          en.shockLeft = 0;
+          en.shocked = false;
+        }
+      }
       const sm = en.def.summon;
       if (sm) {
-        en.summonCd -= turns;
-        if (en.summonCd <= 0 && startCount + summoned < sm.maxArenaCount) {
+        en.summonCd -= (dt * sm.cooldown) / t.summonSec;
+        if (en.summonCd <= 1e-9 && startCount + summoned < sm.maxArenaCount) {
           en.summonCd = sm.cooldown;
           const dx = rng.next() > 0.5 ? sm.offsetXPx : -sm.offsetXPx;
           const sx = Math.max(L.minX, Math.min(Math.min(L.maxX, W), en.x + dx));
@@ -771,11 +826,11 @@ export class CombatResolver {
           summoned++;
         }
       }
-      en.y += (en.def.advancePx / secondsPerTurn) * dt;
+      en.y += (en.def.advancePx / t.secondsPerTurn) * dt;
       const sh = en.def.shoot;
       if (sh) {
-        en.shootCd -= turns;
-        if (en.shootCd <= 0) {
+        en.shootCd -= (dt * sh.cooldown) / t.shooterSec;
+        if (en.shootCd <= 1e-9) {
           en.shootCd = sh.cooldown;
           this.fireShot(en, sh.damage, launchX, barrierY, rng);
         }

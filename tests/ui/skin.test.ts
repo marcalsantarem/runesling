@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadGameData } from '../../src/data/types';
+import type { TalentId } from '../../src/meta/profile';
 import { synergySeal } from '../../src/ui/modals';
 import { applySkin, availablePieces, mountSkin, piecePath, pieceVar, UI_PIECES } from '../../src/ui/skin';
-import { flush, runState, setup, type Harness } from './helpers';
+import { ended, flush, runState, setup, type Harness } from './helpers';
 
 let h: Harness | undefined;
 afterEach(() => {
@@ -125,7 +126,8 @@ describe('Menu e Talentos na direção A', () => {
     h = await setup();
     h.bus.emit('app:ready', {});
     expect(h.q('menu-boss').getAttribute('aria-label')).toContain('Senhor Obsidiana');
-    const ids = ['atk', 'hp', 'balls', 'crit', 'gold'] as const;
+    // M9: inclui o talento `cdr` (AG04); a lista vem dos dados.
+    const ids = Object.keys(loadGameData().talents) as TalentId[];
     const affordable = () => ids.filter((id) => h?.profile.canBuy(id)).length;
     expect(affordable()).toBeGreaterThan(0);
     expect(h.q('nav-talents-badge').textContent).toBe(String(affordable()));
@@ -186,11 +188,11 @@ describe('Partida na direção A', () => {
     h.click('menu-play');
     h.bus.emit('run:banner', { text: 'ONDA 6/15' });
     expect(h.q('hud-banner').querySelector('.rs-ribbon-text')?.textContent).toBe('ONDA 6/15');
-    h.bus.emit('run:ended', { won: true, wave: 15, goldEarned: 10, items: [] });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 10, items: [] }));
     const rib = h.q('end-title').parentElement;
     expect(rib?.classList.contains('is-victory')).toBe(true);
     h.click('end-again');
-    h.bus.emit('run:ended', { won: false, wave: 3, goldEarned: 1, items: [] });
+    h.bus.emit('run:ended', ended({ won: false, wave: 3, goldEarned: 1, items: [] }));
     expect(rib?.classList.contains('is-defeat')).toBe(true);
   });
 });

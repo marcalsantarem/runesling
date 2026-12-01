@@ -111,12 +111,18 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     className: 'rs-btn-speed',
     attrs: { 'data-ui': 'hud-speed' },
   });
+  // Recolher só no modo por ondas, sempre visível e desativado fora do voo (BRF-049); some no tempo real (decisão 88).
+  const recallSlot = el('div', { className: 'rs-recall-slot' }, [recallBtn]);
   const bottom = el('div', { className: 'rs-hud-row rs-hud-foot' }, [
     el('div', { className: 'rs-foot-stats' }, [atk.node, orbs.node, crit.node]),
     speedBtn,
-    // Recolher sempre visível; desativado fora do voo (BRF-049).
-    el('div', { className: 'rs-recall-slot' }, [recallBtn]),
+    recallSlot,
   ]);
+  /** Tempo real (T-098): sem Recolher; a barra de baixo redistribui o espaço (CSS `.is-realtime`). */
+  const setRealtime = (on: boolean): void => {
+    root.classList.toggle('is-realtime', on);
+    show(recallSlot, !on);
+  };
   const bottomBand = el('div', { className: 'rs-band rs-band-bottom' }, [el('div', { className: 'rs-band-in' }, [bottom])]);
 
   const bannerText = el('span', { className: 'rs-ribbon-text' });
@@ -183,12 +189,14 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
       xpFill.style.width = `${Math.max(0, Math.min(1, xp / next)) * 100}%`;
       xpRow.setAttribute('aria-label', t('hud.xpAria', { level, xp, next }));
       showXp(true);
+      setRealtime(true);
     } else {
       waveLabel.textContent = t('hud.waveLabel');
       waveNum.textContent = String(s.wave);
       waveTotal.textContent = t('hud.waveTotal', { total: s.totalWaves });
       waveText.setAttribute('aria-label', t('hud.wave', { wave: s.wave, total: s.totalWaves }));
       showXp(false);
+      setRealtime(false);
     }
     goldText.textContent = String(s.gold);
     atk.value.textContent = String(s.atk);
@@ -240,6 +248,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     orbs.label.textContent = t('hud.orbs');
     waveText.removeAttribute('aria-label');
     showXp(false);
+    setRealtime(false);
     xpFill.style.width = '0';
     setSpeed(speed);
     recallBtn.disabled = true;

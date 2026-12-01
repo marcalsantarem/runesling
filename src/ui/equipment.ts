@@ -33,6 +33,7 @@ const SUM_ORDER = [
   'schoolDamage.lightning',
   'schoolDamage.spectral',
   'shotBlockChance',
+  'cdr',
 ] as const;
 type SumKey = (typeof SUM_ORDER)[number];
 
@@ -44,6 +45,7 @@ function sumKey(it: ItemDef): SumKey {
 function statValue(it: ItemDef, rarity: ItemRarity): string {
   const v = itemValue(it, rarity);
   if (it.stat === 'schoolDamage') return itemShortBonus(it, rarity);
+  if (it.stat === 'cdr') return t('items.sumCdr', { v: pct(v) });
   return it.stat === 'atk' || it.stat === 'maxHp' ? t('items.sumValue', { v }) : t('items.sumPct', { v: pct(v) });
 }
 
@@ -466,7 +468,12 @@ export function createEquipment(game: GameData, onBack: () => void): EquipmentVi
     }
     const stats = SUM_ORDER.filter((k) => totals.has(k)).map((k) => {
       const v = totals.get(k) ?? 0;
-      const value = k === 'atk' || k === 'maxHp' ? t('items.sumValue', { v }) : t('items.sumPct', { v: pct(v) });
+      const value =
+        k === 'atk' || k === 'maxHp'
+          ? t('items.sumValue', { v })
+          : k === 'cdr'
+            ? t('items.sumCdr', { v: pct(v) })
+            : t('items.sumPct', { v: pct(v) });
       const label = t(`items.sum.${k}`);
       return el('span', { attrs: { 'aria-label': t('items.sumLabel', { label, value }) } }, [
         el('small', { text: label, attrs: { 'aria-hidden': 'true' } }),

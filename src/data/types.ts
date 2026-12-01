@@ -83,13 +83,15 @@ export interface PerkParamsById {
   extra_orb: { orbBonus: number };
   power_surge: { atkBonus: number };
   bastion_heal: { healHp: number; maxHpBonus: number };
+  /** Decisão 86: fração de recarga reduzida por vez (multiplica `cooldownMult` por 1 − cdr). */
+  arcane_flow: { cdr: number };
 }
 export type PerkId = keyof PerkParamsById;
 export const PERK_IDS: readonly PerkId[] = [
   'chain_lightning', 'bumper_shock', 'static_crit', 'storm_orb',
   'fire_splash', 'ignite', 'supernova', 'molten_core',
   'ghost_ball', 'ricochet_crit', 'wall_clone', 'arcane_sight',
-  'extra_orb', 'power_surge', 'bastion_heal',
+  'extra_orb', 'power_surge', 'bastion_heal', 'arcane_flow',
 ];
 
 export interface PerkDef<K extends PerkId = PerkId> {
@@ -106,7 +108,8 @@ export interface PerkDef<K extends PerkId = PerkId> {
 export type PerkTable = { readonly [K in PerkId]: PerkDef<K> };
 
 // ---------- Talentos (GDD §5.1) ----------
-export type TalentStat = 'atk' | 'maxHp' | 'orbs' | 'critChance' | 'goldMult';
+/** `cdr`: fração de redução da recarga do disparo (decisão 82); entra em `cooldownMult` por produto, não soma (ver `match/loadout.ts`). */
+export type TalentStat = 'atk' | 'maxHp' | 'orbs' | 'critChance' | 'goldMult' | 'cdr';
 export interface TalentDef {
   readonly id: string;
   readonly name: string;
@@ -133,9 +136,10 @@ export type DropSource = 'miniboss' | 'boss' | 'chest';
  * Stat do espaço. atk/maxHp/critChance/goldMult somam como os talentos.
  * schoolDamage: +fração no dano dos efeitos das runas da escola do item.
  * shotBlockChance: chance de anular um tiro de atirador na barreira.
+ * cdr: fração de redução da recarga do disparo (Botas; decisão 86).
  */
-export type ItemStat = 'atk' | 'maxHp' | 'critChance' | 'goldMult' | 'schoolDamage' | 'shotBlockChance';
-export const ITEM_STATS: readonly ItemStat[] = ['atk', 'maxHp', 'critChance', 'goldMult', 'schoolDamage', 'shotBlockChance'];
+export type ItemStat = 'atk' | 'maxHp' | 'critChance' | 'goldMult' | 'schoolDamage' | 'shotBlockChance' | 'cdr';
+export const ITEM_STATS: readonly ItemStat[] = ['atk', 'maxHp', 'critChance', 'goldMult', 'schoolDamage', 'shotBlockChance', 'cdr'];
 
 export interface ItemLegendaryDef {
   /** Efeito único; a lógica é do AG01 (T-077 lista os ids). */
@@ -154,7 +158,11 @@ export interface ItemDef {
   readonly school: ItemSchool;
   readonly iconKey: string;
   readonly stat: ItemStat;
-  readonly values: { readonly [R in ItemValueRarity]: number };
+  /**
+   * Número por raridade. `epic`/`legendary` são opcionais: sem eles, valem o do Raro (decisão 66);
+   * com eles, crescem por raridade (Botas de CDR, decisão 86).
+   */
+  readonly values: { readonly [R in ItemValueRarity]: number } & { readonly epic?: number; readonly legendary?: number };
   /** Runa da escola ativa desde o início da run (Épico e Lendário). */
   readonly epicRune: PerkId;
   /** Efeito do Lendário (soma ao número e à runa do Épico). */
@@ -343,6 +351,9 @@ export function validateGameData(data: GameData): string[] {
     if (!PERK_TRIGGERS.includes(perk.trigger)) errs.push(`${p}: gatilho inválido "${perk.trigger}"`);
     if (typeof perk.repeatable !== 'boolean') errs.push(`${p}.repeatable deve ser boolean`);
     if (!perk.name || !perk.desc) errs.push(`${p}: name/desc vazios`);
+    if (key === 'arcane_flow' && !(isPosNum((perk.params as { cdr?: number }).cdr) && (perk.params as { cdr: number }).cdr < 1)) {
+      errs.push(`${p}.params.cdr deve estar em (0, 1)`);
+    }
     for (const [k, v] of Object.entries(perk.params ?? {})) {
       if (typeof v === 'number' ? !Number.isFinite(v) : typeof v !== 'string') errs.push(`${p}.params.${k} inválido`);
     }
@@ -355,6 +366,7 @@ export function validateGameData(data: GameData): string[] {
     if (!Number.isInteger(t.maxLevel) || t.maxLevel < 1) errs.push(`${p}.maxLevel inválido`);
     if (!isPosNum(t.baseCost) || !(isNum(t.costStep) && t.costStep >= 0)) errs.push(`${p}: custos inválidos`);
     if (!isPosNum(t.effect?.perLevel)) errs.push(`${p}.effect.perLevel inválido`);
+    else if (t.effect.stat === 'cdr' && t.effect.perLevel * t.maxLevel >= 1) errs.push(`${p}: cdr total deve ser < 1`);
   }
 
   // Arenas
@@ -446,7 +458,10 @@ export function validateItems(data: GameData): string[] {
     const v = it.values;
     if (!(isPosNum(v?.common) && isPosNum(v.uncommon) && isPosNum(v.rare) && v.common < v.uncommon && v.uncommon < v.rare)) {
       errs.push(`${p}.values devem ser > 0 e crescentes`);
+    } else if ((v.epic !== undefined || v.legendary !== undefined) && !(isPosNum(v.epic) && isPosNum(v.legendary) && v.rare < v.epic && v.epic < v.legendary)) {
+      errs.push(`${p}.values epic/legendary devem vir juntos e crescentes`);
     }
+    if (it.stat === 'cdr' && Object.values(v ?? {}).some((x) => !(isNum(x) && x < 1))) errs.push(`${p}.values de cdr devem ser < 1`);
     const rune = data.perks[it.epicRune];
     if (!rune) errs.push(`${p}.epicRune "${it.epicRune}" inexistente`);
     else if (rune.synergy !== it.school) errs.push(`${p}.epicRune "${it.epicRune}" não é da escola ${it.school}`);

@@ -73,5 +73,10 @@
     "id": "bastion_heal", "name": "Selo Restaurador", "desc": "Recupera 5 HP da barreira e +2 HP Máx.",
     "synergy": "core", "iconKey": "icon_bastion_heal", "repeatable": true, "trigger": "onAcquire",
     "params": { "healHp": 5, "maxHpBonus": 2 }
+  },
+  "arcane_flow": {
+    "id": "arcane_flow", "name": "Fluxo Arcano", "desc": "−10% de recarga do disparo nesta expedição.",
+    "synergy": "core", "iconKey": "icon_storm_orb", "repeatable": true, "trigger": "onAcquire",
+    "params": { "cdr": 0.1 }
   }
 }

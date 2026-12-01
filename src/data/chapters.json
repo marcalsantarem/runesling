@@ -15,7 +15,7 @@
       "chain_lightning", "bumper_shock", "static_crit", "storm_orb",
       "fire_splash", "ignite", "supernova", "molten_core",
       "ghost_ball", "ricochet_crit", "wall_clone", "arcane_sight",
-      "extra_orb", "power_surge", "bastion_heal"
+      "extra_orb", "power_surge", "bastion_heal", "arcane_flow"
     ],
     "fixedSpawns": {
       "7": ["miniboss_iron"],

@@ -35,7 +35,9 @@ describe('PlayerProfile', () => {
       gold: STARTING_GOLD,
       bestWave: 0,
       cleared: false,
-      talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0 },
+      bestTimeSec: 0,
+      bossDefeated: false,
+      talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0, cdr: 0 },
       settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
     });
@@ -88,6 +90,55 @@ describe('PlayerProfile', () => {
     expect(p.data().cleared).toBe(true);
   });
 
+  it('recordRun guarda o melhor tempo (inteiro) e a marca de chefe vencido (decisão 87)', async () => {
+    const storage = new MemoryStorage();
+    const p = await load(storage);
+    await p.recordRun({ wave: 3, won: false, goldEarned: 0, timeSec: 125.9, bossDefeated: false });
+    expect(p.data()).toMatchObject({ bestTimeSec: 125, bossDefeated: false });
+    await p.recordRun({ wave: 2, won: false, goldEarned: 0, timeSec: 60, bossDefeated: true });
+    expect(p.data()).toMatchObject({ bestTimeSec: 125, bossDefeated: true });
+    await p.recordRun({ wave: 9, won: true, goldEarned: 0, timeSec: 300, bossDefeated: false });
+    expect(p.data()).toMatchObject({ bestTimeSec: 300, bossDefeated: true, cleared: true });
+    // modo por ondas (sem timeSec/bossDefeated): recorde intacto
+    await p.recordRun({ wave: 1, won: false, goldEarned: 0 });
+    expect(p.data()).toMatchObject({ bestTimeSec: 300, bossDefeated: true });
+    expect((await load(storage)).data()).toMatchObject({ bestTimeSec: 300, bossDefeated: true });
+    await expect(p.recordRun({ wave: 1, won: false, goldEarned: 0, timeSec: -1 })).rejects.toThrow(RangeError);
+    await expect(p.recordRun({ wave: 1, won: false, goldEarned: 0, timeSec: NaN })).rejects.toThrow(RangeError);
+  });
+
+  it('save antigo sem recorde por tempo carrega com 0 e false, sem perder o resto', async () => {
+    const storage = new MemoryStorage();
+    storage.items.set(KEY, {
+      version: PROFILE_SAVE_VERSION,
+      savedAt: 0,
+      data: { gold: 321, bestWave: 12, cleared: true, talents: { atk: 3 }, settings: { muted: true }, items: emptyItems() },
+    });
+    const p = await load(storage);
+    expect(p.data()).toMatchObject({ gold: 321, bestWave: 12, cleared: true, bestTimeSec: 0, bossDefeated: false, talents: { atk: 3, cdr: 0 } });
+    storage.items.set(KEY, { version: PROFILE_SAVE_VERSION, savedAt: 0, data: { gold: 1, bestTimeSec: 9.5, bossDefeated: 'sim' } });
+    expect((await load(storage)).data()).toMatchObject({ bestTimeSec: 0, bossDefeated: false });
+  });
+
+  it('reset zera o recorde por tempo e a marca de chefe', async () => {
+    const p = await load(new MemoryStorage());
+    await p.recordRun({ wave: 1, won: false, goldEarned: 0, timeSec: 200, bossDefeated: true });
+    await p.reset();
+    expect(p.data()).toMatchObject({ bestTimeSec: 0, bossDefeated: false });
+  });
+
+  it('talento cdr: 5 níveis, custo 40 + 30·L (GDD §5.1; decisão 82)', async () => {
+    const p = await load(new MemoryStorage());
+    await p.recordRun({ wave: 1, won: false, goldEarned: 10_000 });
+    const costs: number[] = [];
+    while (p.talentCost('cdr') !== null) {
+      costs.push(p.talentCost('cdr')!);
+      expect(await p.buyTalent('cdr')).toBe(true);
+    }
+    expect(costs).toEqual([40, 70, 100, 130, 160]);
+    expect(p.talentLevel('cdr')).toBe(5);
+  });
+
   it('recordRun rejeita valores inválidos', async () => {
     const p = await load(new MemoryStorage());
     await expect(p.recordRun({ wave: -1, won: false, goldEarned: 0 })).rejects.toThrow(RangeError);
@@ -127,7 +178,9 @@ describe('PlayerProfile', () => {
       gold: 40,
       bestWave: 0,
       cleared: false,
-      talents: { atk: 10, hp: 0, balls: 0, crit: 2, gold: 0 },
+      bestTimeSec: 0,
+      bossDefeated: false,
+      talents: { atk: 10, hp: 0, balls: 0, crit: 2, gold: 0, cdr: 0 },
       settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
     });
@@ -175,7 +228,9 @@ describe('PlayerProfile', () => {
       gold: STARTING_GOLD,
       bestWave: 0,
       cleared: false,
-      talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0 },
+      bestTimeSec: 0,
+      bossDefeated: false,
+      talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0, cdr: 0 },
       settings: { muted: true, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
     };

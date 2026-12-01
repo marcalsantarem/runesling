@@ -50,8 +50,15 @@ export function emptyItems(): ItemsState {
   return { inventory: [], equipped };
 }
 
-/** Número do stat na raridade: Épico e Lendário usam o do Raro (decisão 66). */
+/**
+ * Número do stat na raridade: Épico e Lendário usam o do Raro (decisão 66), salvo quando o item
+ * traz número próprio para eles (Botas de CDR, decisão 86).
+ */
 export function itemValue(item: ItemDef, rarity: ItemRarity): number {
+  if (rarity === 'epic' || rarity === 'legendary') {
+    const own = item.values[rarity];
+    if (own !== undefined) return own;
+  }
   const r: ItemValueRarity = rarity === 'common' || rarity === 'uncommon' ? rarity : 'rare';
   return item.values[r];
 }

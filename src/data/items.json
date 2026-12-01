@@ -429,11 +429,13 @@
       "slot": "boots",
       "school": "lightning",
       "iconKey": "item_boots_lightning",
-      "stat": "goldMult",
+      "stat": "cdr",
       "values": {
-        "common": 0.15,
-        "uncommon": 0.22,
-        "rare": 0.3
+        "common": 0.04,
+        "uncommon": 0.06,
+        "rare": 0.09,
+        "epic": 0.12,
+        "legendary": 0.15
       },
       "epicRune": "chain_lightning",
       "legendary": {
@@ -453,11 +455,13 @@
       "slot": "boots",
       "school": "fire",
       "iconKey": "item_boots_fire",
-      "stat": "goldMult",
+      "stat": "cdr",
       "values": {
-        "common": 0.15,
-        "uncommon": 0.22,
-        "rare": 0.3
+        "common": 0.04,
+        "uncommon": 0.06,
+        "rare": 0.09,
+        "epic": 0.12,
+        "legendary": 0.15
       },
       "epicRune": "supernova",
       "legendary": {
@@ -477,11 +481,13 @@
       "slot": "boots",
       "school": "spectral",
       "iconKey": "item_boots_spectral",
-      "stat": "goldMult",
+      "stat": "cdr",
       "values": {
-        "common": 0.15,
-        "uncommon": 0.22,
-        "rare": 0.3
+        "common": 0.04,
+        "uncommon": 0.06,
+        "rare": 0.09,
+        "epic": 0.12,
+        "legendary": 0.15
       },
       "epicRune": "wall_clone",
       "legendary": {

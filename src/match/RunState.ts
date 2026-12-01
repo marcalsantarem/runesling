@@ -11,10 +11,14 @@ export interface EnemyState extends EnemyShape {
   readonly def: EnemyDef;
   hp: number;
   maxHp: number;
-  /** Choque (bumper_shock/chain_lightning): vale até o próximo lançamento. */
+  /** Choque (bumper_shock/chain_lightning): por ondas vale até o próximo lançamento; no tempo real, `shockLeft` segundos. */
   shocked: boolean;
-  /** Atingido por orbe com ignite: queima no fim do turno. */
+  /** Tempo real: segundos de Choque restantes (0 fora do tempo real). */
+  shockLeft: number;
+  /** Atingido por orbe com ignite: queima no fim do turno (tempo real: por `burnLeft` ticks). */
   burning: boolean;
+  /** Tempo real: ticks de queimadura restantes (0 fora do tempo real). */
+  burnLeft: number;
   shootCd: number;
   summonCd: number;
   /** Morte já resolvida (sai da lista ao fim da passada). */
@@ -138,7 +142,9 @@ export function addEnemy(state: RunState, data: GameData, typeId: string, x: num
     hp,
     maxHp: hp,
     shocked: false,
+    shockLeft: 0,
     burning: false,
+    burnLeft: 0,
     shootCd: def.shoot?.cooldown ?? 0,
     summonCd: def.summon?.cooldown ?? 0,
     dead: false,

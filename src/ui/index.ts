@@ -22,11 +22,19 @@ import { el, show } from './dom';
 import { createHud } from './hud';
 import { createItemReveal, REVEAL_AUTO_MS } from './itemReveal';
 import { watchLayout } from './layout';
-import { createMenu } from './menu';
+import { createMenu, readRecord } from './menu';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
 import type { SettingsHandlers } from './settings';
 
 export type Screen = 'boot' | 'menu' | 'run';
+
+/** Campos do `run:ended` no tempo real (contrato M9). */
+interface RunEndedRealtime {
+  timeSec: number;
+  level: number;
+  kills: number;
+  bossDefeated: boolean;
+}
 
 /** O que a UI usa do áudio (T-046); injetável nos testes. */
 export type UiAudio = Pick<AudioEngine, 'attachUnlock' | 'play' | 'setVolume' | 'setMuted'>;
@@ -58,6 +66,10 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   let screen: Screen = 'boot';
   let lastState: RunState | null = null;
   let appReady = false;
+  /** Melhor tempo salvo antes da run (T-098): o perfil grava o novo recorde no mesmo `run:ended`. */
+  let bestBefore = 0;
+  /** Revelação do drop aberta na partida, aguardando fechar para emitir `ui:dropClosed`. */
+  let dropClosePending = false;
 
   const sfx = options.audio ?? defaultAudio;
   const detachUnlock = sfx.attachUnlock();
@@ -219,6 +231,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   function startRun(): void {
     if (!data) return;
     lastState = null;
+    bestBefore = readRecord(data).bestTimeSec;
     runGot.clear();
     hud.reset(data.settings.runSpeed);
     setScreen('run');
@@ -251,13 +264,37 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       refreshPause();
     }),
     bus.on('run:itemDrop', ({ items, source }) => {
-      if (screen === 'run') reveal.open(items, { source, equipped: data?.items.equipped ?? null, autoMs: REVEAL_AUTO_MS, owned: ownedInRun });
-    }),
-    bus.on('run:ended', ({ won, wave, goldEarned, items }) => {
       if (screen !== 'run') return;
+      reveal.open(items, { source, equipped: data?.items.equipped ?? null, autoMs: REVEAL_AUTO_MS, owned: ownedInRun });
+      // Contrato AG01 (BRF-090): a simulação espera a revelação fechar (toque ou tempo). Um aviso por revelação,
+      // só na partida (sair para o menu não avisa; baú/Fundir do menu usam outra revelação).
+      if (!dropClosePending && reveal.visible) {
+        dropClosePending = true;
+        reveal.afterClose(() => {
+          dropClosePending = false;
+          if (screen === 'run') bus.emit('ui:dropClosed', {});
+        });
+      }
+    }),
+    bus.on('run:ended', (ev) => {
+      if (screen !== 'run') return;
+      const { won, wave, goldEarned, items } = ev;
       draft.hide();
       pause.hide();
       const payload: EndPayload = { won, wave, goldEarned, items, totalWaves: lastState?.totalWaves ?? defaultTotal };
+      // Contrato M9: campos do tempo real (opcionais aqui para aceitar o evento antigo). Só com relógio no `run:state`.
+      const rt = ev as GameEvents['run:ended'] & Partial<RunEndedRealtime>;
+      const realtime = lastState?.clock !== undefined;
+      if (realtime) {
+        const timeSec = Math.max(0, Math.floor(rt.timeSec ?? lastState?.clock ?? 0));
+        payload.realtime = {
+          timeSec,
+          level: rt.level ?? lastState?.level ?? 1,
+          kills: rt.kills ?? 0,
+          bossDefeated: rt.bossDefeated ?? false,
+          newRecord: timeSec > bestBefore,
+        };
+      }
       if (reveal.visible) {
         pendingEnd = { payload, won };
         refreshPause();

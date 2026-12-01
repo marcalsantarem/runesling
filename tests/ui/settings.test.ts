@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PROFILE_SAVE_VERSION } from '../../src/meta/profile';
-import { flush, MemoryStorage, setup, type Harness } from './helpers';
+import { ended, flush, MemoryStorage, setup, type Harness } from './helpers';
 
 let h: Harness;
 afterEach(() => {
@@ -63,9 +63,9 @@ describe('sons da UI (T-046)', () => {
   it('Fim de run: victory ou defeat', async () => {
     await inRun();
     h.audio.played.length = 0;
-    h.bus.emit('run:ended', { won: true, wave: 15, goldEarned: 10, items: [] });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 10, items: [] }));
     h.click('end-again');
-    h.bus.emit('run:ended', { won: false, wave: 3, goldEarned: 1, items: [] });
+    h.bus.emit('run:ended', ended({ won: false, wave: 3, goldEarned: 1, items: [] }));
     expect(h.audio.played).toEqual(['victory', 'ui_tap', 'defeat']);
   });
 
