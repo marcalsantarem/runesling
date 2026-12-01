@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/EventBus';
 import type { GameEvents } from '../../src/core/events';
 import { loadGameData, PERK_IDS } from '../../src/data/types';
-import type { RunResult } from '../../src/meta/profile';
+import { getProfile, PlayerProfile, resetProfileForTests, type RunResult } from '../../src/meta/profile';
+import type { SaveStorage } from '../../src/core/SaveManager';
 import { aimConfigFromRules } from '../../src/match/aim';
 import { Rng } from '../../src/match/rng';
 import { HudTracker, RunController, toUiRunState, uiPhase, waveBanner } from '../../src/match/RunController';
@@ -190,5 +191,77 @@ describe('RunController — fluxo pelo bus', () => {
     expect(run.launch(-1.2, 10)).toBe(false);
     run.toggleSpeed();
     expect(log['run:state']!.length).toBe(n);
+  });
+});
+
+class MemoryStorage implements SaveStorage {
+  readonly items = new Map<string, unknown>();
+  async getItem<T>(key: string): Promise<T | null> {
+    return (this.items.has(key) ? structuredClone(this.items.get(key)) : null) as T | null;
+  }
+  async setItem<T>(key: string, value: T): Promise<T> {
+    this.items.set(key, structuredClone(value));
+    return value;
+  }
+  async removeItem(key: string): Promise<void> {
+    this.items.delete(key);
+  }
+}
+
+describe('RunController — velocidade salva no perfil (T-090)', () => {
+  afterEach(() => resetProfileForTests());
+
+  function makeRun(bus: EventBus<GameEvents>, profile?: PlayerProfile | null): RunController {
+    return new RunController({
+      data,
+      chapterId: 'chapter_1',
+      rng: new Rng(7),
+      bus,
+      recordRun: async () => {},
+      ...(profile === undefined ? {} : { profile }),
+    });
+  }
+
+  it('sem perfil começa em 1× e não grava', () => {
+    const bus = new EventBus<GameEvents>();
+    const run = makeRun(bus, null);
+    expect(run.speed).toBe(1);
+    bus.emit('ui:toggleSpeed', {});
+    expect(run.speed).toBe(2);
+  });
+
+  it('alternar grava no perfil e a próxima run começa na velocidade salva', async () => {
+    const storage = new MemoryStorage();
+    const profile = await PlayerProfile.load({ storage, key: 'test.speed' });
+    const bus = new EventBus<GameEvents>();
+    const states: GameEvents['run:state'][] = [];
+    bus.on('run:state', (s) => states.push(s));
+    const first = makeRun(bus, profile);
+    expect(first.speed).toBe(1);
+    bus.emit('ui:toggleSpeed', {});
+    expect(profile.data().settings.runSpeed).toBe(2);
+    first.dispose();
+    await Promise.resolve();
+    expect((await PlayerProfile.load({ storage, key: 'test.speed' })).data().settings.runSpeed).toBe(2);
+
+    states.length = 0;
+    const second = makeRun(bus, profile);
+    expect(second.speed).toBe(2);
+    expect(states[0]?.speed).toBe(2); // 1º run:state já na salva
+    second.toggleSpeed();
+    expect(profile.data().settings.runSpeed).toBe(1);
+    second.dispose();
+  });
+
+  it('sem `profile` usa o perfil único já carregado', async () => {
+    const storage = new MemoryStorage();
+    resetProfileForTests({ storage, key: 'test.speed' });
+    const p = await getProfile();
+    await p.updateSettings({ runSpeed: 2 });
+    const run = makeRun(new EventBus<GameEvents>());
+    expect(run.speed).toBe(2);
+    run.toggleSpeed();
+    expect(p.data().settings.runSpeed).toBe(1);
+    run.dispose();
   });
 });

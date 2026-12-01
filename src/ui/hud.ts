@@ -1,5 +1,5 @@
 /** HUD da partida: faixa superior (HP, onda, ouro, pausa), faixa de runas, barra inferior e banner. */
-import type { RunState } from '../core/events';
+import type { RunSpeed, RunState } from '../core/events';
 import type { GameData, PerkId } from '../data/types';
 import { artIcon, el, icon, iconButton, ICONS, plate, setPlateLabel, show } from './dom';
 import { pct } from './menu';
@@ -14,7 +14,8 @@ export interface HudHandlers {
 export interface HudView {
   readonly root: HTMLElement;
   update(state: RunState): void;
-  reset(): void;
+  /** Limpa para uma nova run; `speed` = velocidade salva no perfil (T-090), padrão 1×. */
+  reset(speed?: RunSpeed): void;
   banner(text: string): void;
   setPauseEnabled(enabled: boolean): void;
   destroy(): void;
@@ -153,10 +154,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     atk.value.textContent = String(s.atk);
     orbs.value.textContent = String(s.orbs);
     crit.value.textContent = t('hud.critValue', { pct: pct(s.crit) });
-    const speedText = t(`hud.speed.${s.speed}`);
-    setPlateLabel(speedBtn, speedText);
-    speedBtn.setAttribute('aria-label', t('hud.speedLabel', { speed: speedText }));
-    speedBtn.classList.toggle('is-on', s.speed === 2);
+    setSpeed(s.speed);
     recallBtn.disabled = s.phase !== 'flight';
     renderRunes(s.perks);
   }
@@ -176,15 +174,20 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     bannerTimer = setTimeout(hideBanner, BANNER_MS);
   }
 
-  function reset(): void {
+  function setSpeed(speed: RunSpeed): void {
+    const speedText = t(`hud.speed.${speed}`);
+    setPlateLabel(speedBtn, speedText);
+    speedBtn.setAttribute('aria-label', t('hud.speedLabel', { speed: speedText }));
+    speedBtn.classList.toggle('is-on', speed === 2);
+  }
+
+  function reset(speed: RunSpeed = 1): void {
     hideBanner();
     lastPerks = '';
     hpFill.style.width = '100%';
     for (const n of [hpText, waveNum, waveTotal, goldText, atk.value, orbs.value, crit.value]) n.textContent = '';
     waveText.removeAttribute('aria-label');
-    setPlateLabel(speedBtn, t('hud.speed.1'));
-    speedBtn.setAttribute('aria-label', t('hud.speedLabel', { speed: t('hud.speed.1') }));
-    speedBtn.classList.remove('is-on');
+    setSpeed(speed);
     recallBtn.disabled = true;
     // Limpa a faixa antes de redesenhar: sem isso o atalho de renderRunes manteria as runas da run anterior.
     strip.replaceChildren();

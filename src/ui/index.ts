@@ -194,7 +194,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   function startRun(): void {
     if (!data) return;
     lastState = null;
-    hud.reset();
+    hud.reset(data.settings.runSpeed);
     setScreen('run');
     bus.emit('ui:startRun', {});
   }

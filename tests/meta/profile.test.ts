@@ -5,6 +5,7 @@ import {
   PROFILE_SAVE_VERSION,
   STARTING_GOLD,
   getProfile,
+  loadedProfile,
   effectiveReducedMotion,
   resetProfileForTests,
 } from '../../src/meta/profile';
@@ -35,7 +36,7 @@ describe('PlayerProfile', () => {
       bestWave: 0,
       cleared: false,
       talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0 },
-      settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system' },
+      settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
     });
     expect(STARTING_GOLD).toBe(40);
@@ -127,7 +128,7 @@ describe('PlayerProfile', () => {
       bestWave: 0,
       cleared: false,
       talents: { atk: 10, hp: 0, balls: 0, crit: 2, gold: 0 },
-      settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system' },
+      settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
     });
   });
@@ -175,7 +176,7 @@ describe('PlayerProfile', () => {
       bestWave: 0,
       cleared: false,
       talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0 },
-      settings: { muted: true, sfxVolume: 0.8, reducedMotion: 'system' },
+      settings: { muted: true, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
     };
     expect(p.data()).toEqual(expected);
@@ -187,20 +188,20 @@ describe('PlayerProfile', () => {
   it('save antigo (só muted) migra para volume 0.8 e movimento do sistema (T-049)', async () => {
     const storage = new MemoryStorage();
     storage.items.set(KEY, { version: PROFILE_SAVE_VERSION, savedAt: 0, data: { gold: 70, settings: { muted: true } } });
-    expect((await load(storage)).data().settings).toEqual({ muted: true, sfxVolume: 0.8, reducedMotion: 'system' });
+    expect((await load(storage)).data().settings).toEqual({ muted: true, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 });
     storage.items.set(KEY, {
       version: PROFILE_SAVE_VERSION,
       savedAt: 0,
       data: { settings: { muted: false, sfxVolume: 3, reducedMotion: 'talvez' } },
     });
-    expect((await load(storage)).data().settings).toEqual({ muted: false, sfxVolume: 0.8, reducedMotion: 'system' });
+    expect((await load(storage)).data().settings).toEqual({ muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 });
   });
 
   it('volume e movimento reduzido gravam, com volume limitado a 0–1 (T-049)', async () => {
     const storage = new MemoryStorage();
     const p = await load(storage);
     await p.updateSettings({ sfxVolume: 0.35, reducedMotion: 'on' });
-    expect((await load(storage)).data().settings).toEqual({ muted: false, sfxVolume: 0.35, reducedMotion: 'on' });
+    expect((await load(storage)).data().settings).toEqual({ muted: false, sfxVolume: 0.35, reducedMotion: 'on', runSpeed: 1 });
     await p.updateSettings({ sfxVolume: 4 });
     expect(p.data().settings.sfxVolume).toBe(1);
     await p.updateSettings({ sfxVolume: Number.NaN });
@@ -257,5 +258,34 @@ describe('PlayerProfile', () => {
     expect(again.data().items.equipped.staff).toEqual({ itemId: 'staff_fire', rarity: 'epic' });
     expect(await again.unequipItem('staff')).toBe(true);
     expect(await again.unequipItem('staff')).toBe(false);
+  });
+
+  it('velocidade da run: padrão 1, save antigo/inválido → 1, grava, ignora inválida e sobrevive ao reset (T-090)', async () => {
+    const storage = new MemoryStorage();
+    storage.items.set(KEY, { version: PROFILE_SAVE_VERSION, savedAt: 0, data: { gold: 70, settings: { muted: true, sfxVolume: 0.5 } } });
+    expect((await load(storage)).data().settings.runSpeed).toBe(1);
+    storage.items.set(KEY, { version: PROFILE_SAVE_VERSION, savedAt: 0, data: { settings: { runSpeed: 3 } } });
+    expect((await load(storage)).data().settings.runSpeed).toBe(1);
+    const p = await load(new MemoryStorage());
+    expect(p.data().settings.runSpeed).toBe(1);
+    await p.updateSettings({ runSpeed: 2 });
+    await p.updateSettings({ runSpeed: 7 as never });
+    expect(p.data().settings.runSpeed).toBe(2);
+    const s2 = new MemoryStorage();
+    const q = await load(s2);
+    await q.updateSettings({ runSpeed: 2 });
+    expect((await load(s2)).data().settings).toMatchObject({ muted: false, runSpeed: 2 });
+    await q.reset();
+    expect((await load(s2)).data().settings.runSpeed).toBe(2);
+    expect(PROFILE_SAVE_VERSION).toBe(2);
+  });
+
+  it('loadedProfile: null até o singleton carregar; o reset limpa (T-090)', async () => {
+    resetProfileForTests({ storage: new MemoryStorage(), key: KEY });
+    expect(loadedProfile()).toBeNull();
+    const p = await getProfile();
+    expect(loadedProfile()).toBe(p);
+    resetProfileForTests();
+    expect(loadedProfile()).toBeNull();
   });
 });

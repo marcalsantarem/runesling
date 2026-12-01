@@ -1,5 +1,6 @@
 /** Perfil persistente do jogador: banco de ouro, progresso, talentos (GDD §5.1) e ajustes. */
 import { SaveManager, type SaveStorage } from '../core/SaveManager';
+import type { RunSpeed } from '../core/events';
 import { loadGameData, type GameData } from '../data/types';
 import type talentsJson from '../data/talents.json';
 import type { ItemRarity, ItemSlot } from '../data/types';
@@ -19,9 +20,18 @@ export interface PlayerSettings {
   /** Volume dos efeitos, 0–1 (decisão 42). */
   readonly sfxVolume: number;
   readonly reducedMotion: ReducedMotionPref;
+  /** Última velocidade usada na partida (1 = 1×, 2 = 1,5×); a próxima run começa nela (T-090). */
+  readonly runSpeed: RunSpeed;
 }
 
-export const DEFAULT_SETTINGS: PlayerSettings = Object.freeze<PlayerSettings>({ muted: false, sfxVolume: 0.8, reducedMotion: 'system' });
+export const DEFAULT_SETTINGS: PlayerSettings = Object.freeze<PlayerSettings>({
+  muted: false,
+  sfxVolume: 0.8,
+  reducedMotion: 'system',
+  runSpeed: 1,
+});
+
+const isRunSpeed = (v: unknown): v is RunSpeed => v === 1 || v === 2;
 
 /** Movimento reduzido efetivo: `on`, ou `system` com `prefers-reduced-motion` do sistema. */
 export function effectiveReducedMotion(pref: ReducedMotionPref, systemPrefers: boolean): boolean {
@@ -114,6 +124,7 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
       reducedMotion: REDUCED_MOTION_PREFS.includes(settingsRaw.reducedMotion as ReducedMotionPref)
         ? (settingsRaw.reducedMotion as ReducedMotionPref)
         : base.settings.reducedMotion,
+      runSpeed: isRunSpeed(settingsRaw.runSpeed) ? settingsRaw.runSpeed : base.settings.runSpeed,
     },
     items: sanitizeItems(r.items, data),
   };
@@ -249,13 +260,14 @@ export class PlayerProfile {
       else delete p.sfxVolume;
     }
     if (p.reducedMotion !== undefined && !REDUCED_MOTION_PREFS.includes(p.reducedMotion)) delete p.reducedMotion;
+    if (p.runSpeed !== undefined && !isRunSpeed(p.runSpeed)) delete p.runSpeed;
     partial = p;
     await this.commit({ ...this.state, settings: { ...this.state.settings, ...partial } });
   }
 
   /**
    * Volta ao estado inicial (ouro inicial, talentos e itens zerados, melhor onda 0, capítulo não conquistado)
-   * e grava no save. Mantém as configurações (som, volume, movimento). Usado pelo botão temporário da T-061.
+   * e grava no save. Mantém as configurações (som, volume, movimento, velocidade). Usado pelo botão temporário da T-061.
    */
   async reset(): Promise<void> {
     await this.commit({ ...defaults(this.game), settings: { ...this.state.settings } });
@@ -290,11 +302,22 @@ export class PlayerProfile {
 }
 
 let instance: Promise<PlayerProfile> | null = null;
+let loaded: PlayerProfile | null = null;
+let generation = 0;
+
+/** Carrega e, ao resolver, guarda o perfil para acesso síncrono (se nenhum reset veio depois). */
+function startLoad(options?: ProfileOptions): Promise<PlayerProfile> {
+  const gen = generation;
+  return PlayerProfile.load(options).then((profile) => {
+    if (gen === generation) loaded = profile;
+    return profile;
+  });
+}
 
 /** Perfil único do jogo, carregado na primeira chamada. */
 export function getProfile(): Promise<PlayerProfile> {
   if (!instance) {
-    instance = PlayerProfile.load().catch((e: unknown) => {
+    instance = startLoad().catch((e: unknown) => {
       instance = null;
       throw e;
     });
@@ -302,7 +325,14 @@ export function getProfile(): Promise<PlayerProfile> {
   return instance;
 }
 
+/** O perfil único, se já carregou (senão null). Usado pela run para a velocidade salva (T-090). */
+export function loadedProfile(): PlayerProfile | null {
+  return loaded;
+}
+
 /** Só para testes: troca o storage do singleton (ou limpa com undefined). */
 export function resetProfileForTests(options?: ProfileOptions): void {
-  instance = options ? PlayerProfile.load(options) : null;
+  generation++;
+  loaded = null;
+  instance = options ? startLoad(options) : null;
 }

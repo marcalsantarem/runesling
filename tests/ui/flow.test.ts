@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BANNER_MS } from '../../src/ui/hud';
 import { DRAFT_PICK_MS } from '../../src/ui/modals';
-import { flush, runState, setup, type Harness } from './helpers';
+import { flush, MemoryStorage, runState, setup, type Harness } from './helpers';
 
 let h: Harness;
 afterEach(() => {
@@ -198,5 +198,22 @@ describe('fluxo de telas', () => {
     h.ui.destroy();
     expect(h.root.childElementCount).toBe(0);
     h.bus.emit('run:state', runState());
+  });
+
+  it('HUD começa na velocidade salva; nova partida não volta para 1× (T-090)', async () => {
+    const storage = new MemoryStorage();
+    storage.items.set('test.ui', { version: 2, savedAt: 0, data: { settings: { runSpeed: 2 } } });
+    h = await setup({ storage });
+    h.bus.emit('app:ready', {});
+    h.click('menu-play');
+    expect(h.q('hud-speed').textContent).toBe('1,5×');
+    expect(h.q('hud-speed').classList.contains('is-on')).toBe(true);
+    h.bus.emit('run:state', runState({ speed: 1 }));
+    expect(h.q('hud-speed').textContent).toBe('1×');
+    await h.profile.updateSettings({ runSpeed: 1 });
+    h.click('hud-pause');
+    h.click('pause-quit');
+    h.click('menu-play');
+    expect(h.q('hud-speed').textContent).toBe('1×');
   });
 });

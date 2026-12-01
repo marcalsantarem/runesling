@@ -6,7 +6,7 @@
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents, ItemDrop, RunPhase as UiPhase, RunSpeed, RunState as UiRunState } from '../core/events';
 import type { ChapterDef, GameData } from '../data/types';
-import type { RunResult } from '../meta/profile';
+import { loadedProfile, type PlayerProfile, type RunResult } from '../meta/profile';
 import { t } from '../ui/strings';
 import type { RunItems } from './loadout';
 import { Match } from './Match';
@@ -107,7 +107,15 @@ export interface RunControllerOptions {
   recordRun: (result: RunResult) => Promise<void>;
   /** Soma os drops da run ao inventário (ex.: `profile.addItems`); chamado junto com `recordRun`. */
   addItems?: (items: ItemDrop[]) => Promise<void>;
+  /**
+   * Onde ler/gravar a velocidade (T-090): a run começa em `settings.runSpeed` e grava ao alternar.
+   * Omitido → o perfil único, se já carregou; null → sem perfil (começa em 1×, não grava).
+   */
+  profile?: SpeedProfile | null;
 }
+
+/** O que a run usa do perfil para a velocidade salva. */
+export type SpeedProfile = Pick<PlayerProfile, 'data' | 'updateSettings'>;
 
 export class RunController {
   readonly match: Match;
@@ -118,6 +126,7 @@ export class RunController {
   private readonly bus: EventBus<GameEvents>;
   private readonly recordRun: (result: RunResult) => Promise<void>;
   private readonly addItems: ((items: ItemDrop[]) => Promise<void>) | undefined;
+  private readonly profile: SpeedProfile | null;
   private readonly hud = new HudTracker();
   private readonly offs: (() => void)[] = [];
   private lastWave = 0;
@@ -132,6 +141,8 @@ export class RunController {
     this.bus = opts.bus;
     this.recordRun = opts.recordRun;
     this.addItems = opts.addItems;
+    this.profile = opts.profile === undefined ? loadedProfile() : opts.profile;
+    this.speed = this.profile?.data().settings.runSpeed === 2 ? 2 : 1;
     this.chapter = opts.data.chapters[opts.chapterId]!;
     this.match = new Match(opts.data, opts.chapterId, opts.rng, opts.bonus ?? {}, opts.items);
     const bus = opts.bus;
@@ -185,6 +196,9 @@ export class RunController {
   toggleSpeed(): void {
     if (this.disposed) return;
     this.speed = this.speed === 1 ? 2 : 1;
+    void this.profile?.updateSettings({ runSpeed: this.speed }).catch((e: unknown) => {
+      console.warn('[run] falha ao gravar a velocidade', e);
+    });
     this.sync();
   }
 
