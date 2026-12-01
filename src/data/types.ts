@@ -7,6 +7,7 @@ import perksJson from './perks.json';
 import talentsJson from './talents.json';
 import arenasJson from './arenas.json';
 import chaptersJson from './chapters.json';
+import stagesJson from './stages.json';
 import rulesJson from './rules.json';
 import itemsJson from './items.json';
 
@@ -197,8 +198,20 @@ export interface ArenaDef {
   readonly rings: readonly Circle[];
 }
 
-// ---------- Capítulo (GDD §3.1, §7.3) ----------
-export interface ChapterDef {
+// ---------- Fases e capítulos (GDD §3.1, §7.3; decisões 92, 93, 96, 97) ----------
+/** Tipo de fase: avulsa de treino, fase de capítulo ou extra fora de capítulo (Cripta, decisão 96). */
+export type StageKind = 'training' | 'chapter' | 'extra';
+export const STAGE_KINDS: readonly StageKind[] = ['training', 'chapter', 'extra'];
+
+/** Tempos da fase no tempo real (substituem os de `realtime.json`). null = sem miniboss/chefe (decisão 95). */
+export interface StageTiming {
+  readonly durationSec: number;
+  readonly minibossAtSec: number | null;
+  readonly bossAtSec: number | null;
+}
+
+/** Conteúdo de uma run (o que antes era o "capítulo"; decisão 92). */
+export interface StageContentDef {
   readonly id: string;
   readonly name: string;
   readonly theme: { readonly floorTile: string; readonly torchColor: string; readonly ambientDustColor: string };
@@ -226,6 +239,39 @@ export interface ChapterDef {
     readonly fixedSpawnPos: { readonly [enemyId: string]: Point };
   };
 }
+
+/** Fase = uma run. Liberação em sequência por `unlockAfter` (decisão 97). */
+export interface StageDef extends StageContentDef {
+  readonly kind: StageKind;
+  /** Capítulo a que pertence (null = avulsa/extra). */
+  readonly chapterId: string | null;
+  /** Fase que, vencida, libera esta (null = liberada desde o início). */
+  readonly unlockAfter: string | null;
+  /** Ouro pago só na 1ª vitória (decisão 97). */
+  readonly firstWinGold: number;
+  readonly timing: StageTiming;
+  /** Números provisórios, a definir na task indicada (ex.: "T-106"). */
+  readonly placeholder?: string;
+}
+
+/** Capítulo = grupo ordenado de fases (decisão 92). */
+export interface CampaignChapterDef {
+  readonly id: string;
+  /** Número exibido ("Capítulo 1"). */
+  readonly number: number;
+  readonly name: string;
+  readonly stageIds: readonly string[];
+}
+
+/**
+ * @deprecated Formato antigo do "capítulo" (= conteúdo de uma fase). Use `StageDef`/`StageContentDef`.
+ * Mantido enquanto `src/match/` e `src/ui/` não migram (contrato M10 de fases).
+ */
+export type ChapterDef = StageContentDef;
+
+/** Id da fase que o jogo abre hoje pelo alias `chapters.chapter_1` (decisão 96). */
+export const LEGACY_CHAPTER_ID = 'chapter_1';
+export const LEGACY_STAGE_ID = 'crypt_obsidian';
 
 // ---------- Regras globais da run ----------
 export interface RulesDef {
@@ -270,6 +316,11 @@ export interface GameData {
   readonly perks: PerkTable;
   readonly talents: { readonly [id: string]: TalentDef };
   readonly arenas: { readonly [id: string]: ArenaDef };
+  /** Fases (cada uma é uma run). */
+  readonly stages: { readonly [id: string]: StageDef };
+  /** Capítulos (grupos de fases), na ordem da campanha. */
+  readonly campaignChapters: { readonly [id: string]: CampaignChapterDef };
+  /** @deprecated Alias: `chapter_1` = fase `crypt_obsidian` com id "chapter_1". Some quando AG01/AG02 migrarem. */
   readonly chapters: { readonly [id: string]: ChapterDef };
   readonly rules: RulesDef;
   readonly items: ItemsData;
@@ -277,12 +328,16 @@ export interface GameData {
 
 /** Dados crus importados (tipagem aplicada aqui; checagem em runtime por validateGameData). */
 export function rawGameData(): GameData {
+  const stages = stagesJson as unknown as GameData['stages'];
+  const crypt = stages[LEGACY_STAGE_ID];
   return {
     enemies: enemiesJson as unknown as GameData['enemies'],
     perks: perksJson as unknown as PerkTable,
     talents: talentsJson as unknown as GameData['talents'],
     arenas: arenasJson as unknown as GameData['arenas'],
-    chapters: chaptersJson as unknown as GameData['chapters'],
+    stages,
+    campaignChapters: chaptersJson as unknown as GameData['campaignChapters'],
+    chapters: crypt ? { [LEGACY_CHAPTER_ID]: { ...crypt, id: LEGACY_CHAPTER_ID } } : {},
     rules: rulesJson as unknown as RulesDef,
     items: itemsJson as unknown as ItemsData,
   };
@@ -382,9 +437,14 @@ export function validateGameData(data: GameData): string[] {
     }
   }
 
-  // Capítulos
-  for (const [key, c] of Object.entries(data.chapters)) {
-    const p = `chapters.${key}`;
+  // Fases (e o alias antigo `chapters`)
+  errs.push(...validateStages(data));
+  const contents: [string, StageContentDef][] = [
+    ...Object.entries(data.stages ?? {}).map(([k, c]) => [`stages.${k}`, c] as [string, StageContentDef]),
+    ...Object.entries(data.chapters ?? {}).map(([k, c]) => [`chapters.${k}`, c] as [string, StageContentDef]),
+  ];
+  for (const [p, c] of contents) {
+    const key = p.slice(p.indexOf('.') + 1);
     if (c.id !== key) errs.push(`${p}: id "${c.id}" difere da chave`);
     if (!data.arenas[c.arenaId]) errs.push(`${p}.arenaId "${c.arenaId}" inexistente`);
     const inRange = (w: number) => Number.isInteger(w) && w >= 1 && w <= c.totalWaves;
@@ -417,6 +477,56 @@ export function validateGameData(data: GameData): string[] {
 
   return errs;
 }
+
+/** Confere fases e capítulos: tipos, liberação em sequência sem ciclo, ouro da 1ª vitória e tempos. */
+export function validateStages(data: GameData): string[] {
+  const errs: string[] = [];
+  const stages = data.stages ?? {};
+  const chapters = data.campaignChapters ?? {};
+  const inChapter = new Map<string, string>();
+  const numbers = new Set<number>();
+  for (const [key, ch] of Object.entries(chapters)) {
+    const p = `campaignChapters.${key}`;
+    if (ch.id !== key) errs.push(`${p}: id "${ch.id}" difere da chave`);
+    if (!ch.name) errs.push(`${p}: name vazio`);
+    if (!Number.isInteger(ch.number) || ch.number < 1 || numbers.has(ch.number)) errs.push(`${p}.number inválido ou repetido`);
+    numbers.add(ch.number);
+    if (!Array.isArray(ch.stageIds) || ch.stageIds.length === 0) errs.push(`${p}.stageIds vazio`);
+    for (const id of ch.stageIds ?? []) {
+      if (!stages[id]) errs.push(`${p}.stageIds: "${id}" inexistente`);
+      else if (inChapter.has(id)) errs.push(`${p}.stageIds: "${id}" já está em ${inChapter.get(id)}`);
+      inChapter.set(id, key);
+    }
+  }
+  for (const [key, s] of Object.entries(stages)) {
+    const p = `stages.${key}`;
+    if (!STAGE_KINDS.includes(s.kind)) errs.push(`${p}.kind inválido "${s.kind}"`);
+    if ((s.kind === 'chapter') !== (s.chapterId !== null)) errs.push(`${p}: só fase "chapter" tem chapterId`);
+    if (s.chapterId !== null && inChapter.get(key) !== s.chapterId) errs.push(`${p}.chapterId "${s.chapterId}" não lista esta fase`);
+    if (s.chapterId === null && inChapter.has(key)) errs.push(`${p}: listada em ${inChapter.get(key)} sem chapterId`);
+    if (s.unlockAfter !== null && !stages[s.unlockAfter]) errs.push(`${p}.unlockAfter "${s.unlockAfter}" inexistente`);
+    if (s.unlockAfter === key) errs.push(`${p}.unlockAfter aponta para si`);
+    if (!isNonNegIntV(s.firstWinGold)) errs.push(`${p}.firstWinGold inválido`);
+    const t = s.timing;
+    if (!t || !isPosNum(t.durationSec)) errs.push(`${p}.timing.durationSec inválido`);
+    else {
+      for (const k of ['minibossAtSec', 'bossAtSec'] as const) {
+        const v = t[k];
+        if (v !== null && !(isPosNum(v) && v <= t.durationSec)) errs.push(`${p}.timing.${k} fora de (0, durationSec]`);
+      }
+    }
+    // Cadeia de liberação sem ciclo.
+    const seen = new Set<string>([key]);
+    for (let cur = s.unlockAfter; cur !== null && stages[cur]; cur = stages[cur]!.unlockAfter) {
+      if (seen.has(cur)) { errs.push(`${p}.unlockAfter: ciclo na liberação`); break; }
+      seen.add(cur);
+    }
+  }
+  if (!stages[LEGACY_STAGE_ID]) errs.push(`stages: falta "${LEGACY_STAGE_ID}" (alias ${LEGACY_CHAPTER_ID})`);
+  return errs;
+}
+
+const isNonNegIntV = (v: unknown): boolean => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
 const isHex = (v: unknown): boolean => typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v);
 

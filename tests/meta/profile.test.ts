@@ -40,6 +40,8 @@ describe('PlayerProfile', () => {
       talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0, cdr: 0 },
       settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
+      stages: {},
+      selectedStageId: 'training_ground',
     });
     expect(STARTING_GOLD).toBe(40);
     expect(Object.isFrozen(p.data())).toBe(true);
@@ -183,6 +185,8 @@ describe('PlayerProfile', () => {
       talents: { atk: 10, hp: 0, balls: 0, crit: 2, gold: 0, cdr: 0 },
       settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
+      stages: {},
+      selectedStageId: 'training_ground',
     });
   });
 
@@ -233,6 +237,8 @@ describe('PlayerProfile', () => {
       talents: { atk: 0, hp: 0, balls: 0, crit: 0, gold: 0, cdr: 0 },
       settings: { muted: true, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
+      stages: {},
+      selectedStageId: 'training_ground',
     };
     expect(p.data()).toEqual(expected);
     expect(Object.isFrozen(p.data())).toBe(true);
