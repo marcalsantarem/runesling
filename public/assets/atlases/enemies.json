@@ -20,47 +20,27 @@
         "h": 384
       }
     },
-    "enemy_bomb": {
+    "boss_training_dummy": {
       "frame": {
         "x": 392,
         "y": 2,
-        "w": 256,
-        "h": 256
+        "w": 384,
+        "h": 384
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 256,
-        "h": 256
+        "w": 384,
+        "h": 384
       },
       "sourceSize": {
-        "w": 256,
-        "h": 256
+        "w": 384,
+        "h": 384
       }
     },
-    "enemy_goblin": {
-      "frame": {
-        "x": 654,
-        "y": 2,
-        "w": 256,
-        "h": 256
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 256
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 256
-      }
-    },
-    "enemy_healer": {
+    "enemy_bomb": {
       "frame": {
         "x": 2,
         "y": 392,
@@ -80,7 +60,7 @@
         "h": 256
       }
     },
-    "enemy_mini": {
+    "enemy_goblin": {
       "frame": {
         "x": 2,
         "y": 654,
@@ -100,10 +80,50 @@
         "h": 256
       }
     },
+    "enemy_healer": {
+      "frame": {
+        "x": 264,
+        "y": 392,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_mini": {
+      "frame": {
+        "x": 264,
+        "y": 654,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
     "enemy_shield": {
       "frame": {
-        "x": 392,
-        "y": 264,
+        "x": 526,
+        "y": 392,
         "w": 256,
         "h": 256
       },
@@ -122,8 +142,8 @@
     },
     "enemy_shooter": {
       "frame": {
-        "x": 654,
-        "y": 264,
+        "x": 526,
+        "y": 654,
         "w": 256,
         "h": 256
       },
@@ -142,8 +162,48 @@
     },
     "enemy_splitter": {
       "frame": {
-        "x": 264,
-        "y": 526,
+        "x": 782,
+        "y": 2,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_training_dummy": {
+      "frame": {
+        "x": 788,
+        "y": 264,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_training_dummy_shield": {
+      "frame": {
+        "x": 1044,
+        "y": 2,
         "w": 256,
         "h": 256
       },
@@ -162,7 +222,7 @@
     },
     "miniboss_iron": {
       "frame": {
-        "x": 526,
+        "x": 788,
         "y": 526,
         "w": 384,
         "h": 384
@@ -182,8 +242,8 @@
     },
     "obstacle_bumper_rune": {
       "frame": {
-        "x": 264,
-        "y": 788,
+        "x": 1050,
+        "y": 264,
         "w": 192,
         "h": 192
       },
@@ -202,8 +262,8 @@
     },
     "obstacle_pillar_obsidian": {
       "frame": {
-        "x": 916,
-        "y": 2,
+        "x": 1178,
+        "y": 462,
         "w": 192,
         "h": 192
       },
@@ -222,8 +282,8 @@
     },
     "obstacle_ring_multiplier": {
       "frame": {
-        "x": 916,
-        "y": 200,
+        "x": 1248,
+        "y": 264,
         "w": 192,
         "h": 192
       },
