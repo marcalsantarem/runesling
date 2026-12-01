@@ -76,7 +76,7 @@
   },
   "arcane_flow": {
     "id": "arcane_flow", "name": "Fluxo Arcano", "desc": "−10% de recarga do disparo nesta expedição.",
-    "synergy": "core", "iconKey": "icon_storm_orb", "repeatable": true, "trigger": "onAcquire",
+    "synergy": "core", "iconKey": "icon_arcane_flow", "repeatable": true, "trigger": "onAcquire",
     "params": { "cdr": 0.1 }
   }
 }
