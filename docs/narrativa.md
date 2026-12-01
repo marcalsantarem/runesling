@@ -12,7 +12,7 @@
 - No fundo do mundo há uma escadaria de masmorras: Cripta, Forja e Santuário. Lá embaixo, algo antigo está acordando.
 - Entre a escadaria e o mundo da superfície existe só uma linha de luz: a **Barreira Rúnica**, o selo que a antiga **Ordem do Selo** ergueu.
 - A Ordem do Selo acabou. Sobrou um mago, uma funda de runas e uma barreira rachada.
-- As criaturas sobem em ondas até a Barreira. O mago lança magias (orbes) para segurá-las, onda após onda.
+- As criaturas sobem sem parar até a Barreira. O mago lança magias (orbes) para segurá-las até o chefe do andar cair.
 
 **Tom:** fantasia sombria, com humor seco. O mundo é perigoso e decadente. O humor vem dos monstros (burros, vaidosos ou mal pagos) e do cansaço do mago, nunca da morte em si.
 - *"Os goblins não sabem o que é a Barreira. Sabem que ela brilha, e para um goblin tudo o que brilha é comida."*
@@ -29,6 +29,7 @@
 - **A funda:** um cajado em forma de forquilha que tensiona magia. "Funda" é nome comum (de *sling*) e não depende do título recusado; nome próprio do cajado fica para o M8 (§11). Puxar e soltar é o gesto do jogador (GDD §2).
 - **Os orbes:** cada orbe é uma magia condensada, uma porção da vontade do mago, que ricocheteia até se apagar. "Quantidade de orbes" é quantas magias ele sustenta ao mesmo tempo; "ATK" é quanta força cabe em cada uma.
 - **A Barreira (HP da base):** é feita de runas e se gasta quando um monstro a toca ou acerta. *Selo Restaurador* (`bastion_heal`) e *Barreira Rúnica* (talento) a reescrevem.
+- **Mão Ligeira** (talento `cdr`) **[proposta]**: redução de recarga do disparo (decisões 82 e 86). *"Todo aprendiz da Ordem treinava recarregar a funda de olhos fechados. Este aqui treinou também de olhos abertos."*
 - **Como orienta conteúdo:** talentos e equipamentos são treino ou herança da Ordem do Selo; runas do draft são conhecimento recuperado durante a expedição.
 
 ---
@@ -37,10 +38,11 @@
 
 Cada sinergia de runas é uma escola (decisão 50). Cada escola tem um **eixo mecânico** próprio, e essa separação é a regra mais importante para não sobrepor runas.
 
-### 3.0 Arcana (base) — `extra_orb`, `power_surge`, `bastion_heal`
+### 3.0 Arcana (base) — `extra_orb`, `power_surge`, `bastion_heal`, `arcane_flow`
 - **Origem:** a primeira lição da Ordem do Selo, magia sem elemento.
 - **Filosofia:** "Mais, mais forte, mais tempo."
 - **Regra de ouro:** só números puros (orbes, ATK, HP), sem gatilho de evento, sem elemento e repetível. Se a runa tem condição ou efeito visual próprio, ela não é Arcana.
+- **Fluxo Arcano** (`arcane_flow`) **[proposta]**: runa repetível de redução de recarga (decisão 86). *"A primeira lição da Ordem: a magia não acaba, só demora a voltar. A segunda: faça ela demorar menos."*
 - Nome conforme GDD §4 e decisão 58. "Arcana" fica só com esta escola (decisão 60): a runa `arcane_sight` (Espectral) se chama *Visão Espectral* e o talento `atk` se chama *Forja Rúnica*. Nome novo não usa "Arcana" fora da base.
 
 ### 3.1 Elétrica (ciano) — `chain_lightning`, `bumper_shock`, `static_crit`, `storm_orb`
@@ -51,7 +53,7 @@ Cada sinergia de runas é uma escola (decisão 50). Cada escola tem um **eixo me
 ### 3.2 Ígnea (laranja/magma) — `fire_splash`, `ignite`, `supernova`, `molten_core`
 - **Origem:** o magma da **Forja Abissal**, roubado pela Ordem do Selo e domado nas runas.
 - **Filosofia:** "O que cai queima o vizinho." Força bruta e consequência.
-- **Regra de ouro:** dano **em área** ao redor do impacto ou da morte, ou dano **ao longo do tempo** (queimar no fim do turno). Pode dar ATK bruto. Não salta entre alvos nem mexe na trajetória.
+- **Regra de ouro:** dano **em área** ao redor do impacto ou da morte, ou dano **ao longo do tempo** (queimar a cada segundo). Pode dar ATK bruto. Não salta entre alvos nem mexe na trajetória.
 
 ### 3.3 Espectral (violeta) — `ghost_ball`, `ricochet_crit`, `wall_clone`, `arcane_sight` (*Visão Espectral*)
 - **Origem:** os mortos do **Santuário Espectral**. A Ordem do Selo aprendeu com os fantasmas que o caminho atravessa paredes e se repete.
@@ -61,7 +63,7 @@ Cada sinergia de runas é uma escola (decisão 50). Cada escola tem um **eixo me
 ### 3.4 Como nasce uma escola nova
 1. Precisa de um **eixo mecânico livre** que as quatro escolas não cobrem (ex.: tempo e lentidão, terreno, sacrifício de HP).
 2. Precisa de uma **origem num lugar** do mundo, de preferência o capítulo que a apresenta, e de uma **cor livre** na paleta *Obsidian Arcane* (GDD §6).
-3. Começa com **4 runas**, como as outras: uma de impacto/morte, uma de turno, uma de cálculo de dano e uma de aquisição (`onAcquire`).
+3. Começa com **4 runas**, como as outras: uma de impacto/morte, uma de tempo (efeito periódico), uma de cálculo de dano e uma de aquisição (`onAcquire`).
 4. Tem filosofia de uma frase e regra de ouro com um "não faz" explícito.
 - Exemplo **[proposta]**: *Escola Glacial* (tempo e lentidão), nascida das *Paredes Destrutíveis* de gelo (GDD §3.4). Ficaria para capítulos 4+ (decisão 51).
 - Magias novas de uma escola existente seguem a regra de ouro dela; se não couberem, viram escola nova (decisão 50).
@@ -78,9 +80,24 @@ Cada sinergia de runas é uma escola (decisão 50). Cada escola tem um **eixo me
 
 ---
 
-## 5. Capítulos 1 a 3
+## 5. Campanha e andares
 
-Descida em três andares. Cada capítulo **planta** uma pista do próximo.
+### Sequência da campanha (decisão 79)
+Esqueleto apenas; o detalhe de cada capítulo é do M10.
+
+| Cap. | Nome | Papel no mundo |
+| :--- | :--- | :--- |
+| 0 | Campo de treino | Onde o mago aprende a funda antes de descer. |
+| 1 | Bosque das Lápides | Cemitério-floresta sobre a cripta (§9). |
+| 2 | Entrada da Cripta | Onde o bosque vira pedra e os mortos da Ordem começam. |
+| 3 | Cripta Arcana | A cripta atual (`chapter_1`), do Senhor Obsidiana. |
+| 4 | Covil | Abaixo da cripta; detalhes no M10 ou depois. |
+
+- Cada capítulo libera ao vencer o chefe do anterior. O M10 começa pelos caps. 0, 1 e 2.
+- **Futuros (decisão 78):** Forja Abissal e Santuário Espectral. A lore abaixo continua valendo como guia, mas o número de capítulo deles fica em aberto.
+- Os títulos "Capítulo I/II/III" abaixo são da ordem antiga e serão renumerados no M10.
+
+Descida em andares. Cada capítulo **planta** uma pista do próximo.
 
 ### Capítulo I — Cripta Obsidiana (`chapter_1`)
 - **Lugar:** o túmulo da Ordem do Selo, logo abaixo da Barreira. Azul-marinho e ouro, obsidiana e runas que ainda acendem. Bumpers, Pilar de Obsidiana e Anel 2×.
@@ -158,14 +175,24 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 | Bumper Rúnico | Para-raios antigo da Ordem do Selo que acelera o orbe | — |
 | Pilar de Obsidiana | Bloco de escuridão solidificada na arena | — |
 | Anel Multiplicador | Portal da Ordem do Selo que duplica um orbe | — |
-| Relíquia | Equipamento herdado da Ordem do Selo; recompensa da onda 7 | — |
+| Relíquia | Equipamento herdado da Ordem do Selo; cai do mini-chefe (~2:30) e do chefe (5:00) | — |
 | Eco | A memória guardada numa relíquia; base da fusão | — |
-| Expedição / run | Uma descida de 15 ondas num capítulo | — |
+| Expedição / run | Uma descida de ~5 min num capítulo, medida por tempo; vence quem derrota o chefe (decisão 80) | — |
+| Experiência (XP) | Ganha a cada abate; a barra cheia abre o Draft (decisão 81) | — |
+| Draft | Escolha de 1 entre 3 runas ao subir de nível | — |
+| Recarga | Tempo até o próximo disparo; reduzida por CDR | — |
+| Fluxo Arcano | Runa Arcana repetível de recarga **[proposta]** | `arcane_flow` |
+| Mão Ligeira | Talento de recarga **[proposta]** | `cdr` |
+| Modo por ondas | Modo antigo por ondas e turnos, guardado para o futuro (decisão 77) | — |
 | Ordem do Selo | A ordem extinta de magos que ergueu a Barreira (decisão 59) | — |
 | O Inimigo Selado | O inimigo maior, selado sob as masmorras (decisão 59) | — |
-| Cripta Obsidiana | Capítulo I | `chapter_1` |
-| Forja Abissal | Capítulo II | — |
-| Santuário Espectral | Capítulo III | — |
+| Campo de treino | Capítulo 0 (decisão 79) | — |
+| Bosque das Lápides | Capítulo 1 | — |
+| Entrada da Cripta | Capítulo 2 | — |
+| Cripta Obsidiana / Cripta Arcana | Capítulo 3 (nome na decisão 79: "Cripta Arcana") | `chapter_1` |
+| Covil | Capítulo 4 | — |
+| Forja Abissal | Capítulo futuro (decisão 78) | — |
+| Santuário Espectral | Capítulo futuro (decisão 78) | — |
 | Inimigos e runas | Usar os nomes e ids de §6 e de `perks.json` | — |
 
 ---
@@ -182,14 +209,15 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 | `slime_big` | Gosma Grande | Gosma que comeu outras gosmas e se arrependeu. | Divisor: ao morrer gera 2 `slime` (pré-`splitter`). |
 | `mushroom` | Cogumelo Esporento | Fungo das lápides que estoura quando é incomodado, e ele é incomodado com facilidade. | Explosivo fraco: esporos em raio pequeno (pré-`bomb`, ensina reação em cadeia). |
 | `boar` | Javali de Casca | Javali com uma crosta de pedra na testa; só sabe atacar de frente, e é melhor nisso. | Escudo frontal (pré-`shield`, ensina tabela). |
-| `goblin_slinger` | Goblin Fundeiro | Goblin que viu o mago usar uma funda e copiou; mira mal, mas tenta muito. | Atirador com contador de 3 turnos e 1 de dano (pré-`shooter`). |
+| `goblin_slinger` | Goblin Fundeiro | Goblin que viu o mago usar uma funda e copiou; mira mal, mas tenta muito. | Atirador com recarga longa e 1 de dano (pré-`shooter`). |
 | `moss_sprite` | Duende do Musgo | Espírito do bosque que cura qualquer coisa que pareça uma planta, e de longe tudo parece. | Curandeiro fraco, cura menor que o `healer` (pré-`healer`). |
-| `wolf` | Lobo Cinzento | Lobo faminto que segue o cheiro da magia até a Barreira. | **Corredor** (papel aprovado, decisão 57): avança mais por turno, HP baixo. |
+| `wolf` | Lobo Cinzento | Lobo faminto que segue o cheiro da magia até a Barreira. | **Corredor** (papel aprovado, decisão 57): mais rápido que os outros, HP baixo. |
 | `miniboss_slime` | Rei Gosma | Gosma Grande que comeu uma coroa e agora se acha rei. | Mini-chefe de treino: divide-se e convoca `slime`. |
 
 **Entrada gradual dos inimigos do Capítulo 1:** cada inimigo atual aparece **depois** do seu par de treino (ex.: `goblin` após `slime`, `shield` após `boar`, `bomb` após `mushroom`, `splitter` após `slime_big`, `shooter` após `goblin_slinger`, `healer` após `moss_sprite`). No máximo um papel novo por fase.
 
-### Estrutura escolhida: Opção B — Capítulo 1 em fases (decisão 56)
+### Estrutura antiga: Opção B — Capítulo 1 em fases (decisão 56; **revista pela decisão 79**)
+> Substituída: as "fases" viraram capítulos próprios (Bosque das Lápides e Entrada da Cripta), depois do Campo de treino. Fica só como histórico.
 - A Cripta ganha 3 fases (runs separadas de 4 a 6 min): **Fase 1 Bosque** (só inimigos novos), **Fase 2 Entrada da Cripta** (mistura, inimigos atuais entrando), **Fase 3 Cripta** (o capítulo atual).
 - Mantém capítulo, chefes, paleta e o mesmo arco (descer até o Senhor Obsidiana). Exige "fases" no schema de `chapters.json` e na seleção de capítulo.
 - **Nota:** os detalhes mudam no marco de criação de capítulos.
@@ -233,7 +261,7 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 
 ## 11. Nomes escolhidos (decisões 55, 59 e 60)
 
-Ordem do Selo (a ordem de magos) · o mago, sem título (o herói) · o Inimigo Selado (o inimigo maior) · Visão Espectral (`arcane_sight`) · Forja Rúnica (talento `atk`). Recusados: "Ordem da Funda", "Funda-Runas" e "A Fome Abaixo". O nome próprio do cajado, se o dono quiser, fica para o M8 junto dos lendários.
+Ordem do Selo (a ordem de magos) · o mago, sem título (o herói) · o Inimigo Selado (o inimigo maior) · Visão Espectral (`arcane_sight`) · Forja Rúnica (talento `atk`). Propostos no M9: Fluxo Arcano (`arcane_flow`) e Mão Ligeira (talento `cdr`). Recusados: "Ordem da Funda", "Funda-Runas" e "A Fome Abaixo". O nome próprio do cajado, se o dono quiser, fica para o M8 junto dos lendários.
 
 ---
 
