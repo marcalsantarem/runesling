@@ -14,7 +14,7 @@ Marcos pequenos; cada um vira uma versão com PR e tag. Fases do GDD (§9.1) ent
 | M7 | v0.8.0 | Lore básica | Mini história de contexto: fases, bosses e base para os equipamentos futuros |
 | M8 | v0.9.0 | Retenção | Equipamentos e fusão |
 | M9 | v0.10.0 | Tempo real e experiência | Campanha por tempo: inimigos contínuos, disparo por recarga, XP abre o Draft, chefe no fim; aplicado à Cripta (decisões 77–83) |
-| M10 | v0.11.0 | Nova campanha (caps. 0–2) | Campo de treino, Bosque das Lápides e Entrada da Cripta; desbloqueio por chefe (decisão 79) |
+| M10 | v0.11.0 | Bosque das Lápides | Campo de treino e Capítulo 1 com 10 fases; capítulos agrupam fases (decisões 92–97) |
 | M11 | v0.12.0 | Balanceamento | Balanceamento da campanha (bot) |
 | M12 | v1.0.0 | MVP Web | Build < 4 MB, publicação web |
 | M13 | v1.1.0 | Dungeon infinita | Modo sem fim (pode usar as ondas guardadas, decisão 77) |
