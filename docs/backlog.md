@@ -131,6 +131,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-081 | (BRF-075) Processar os ícones enviados pelo dono e trocar os provisórios (tam. P) | M8 | AG08 | feita (boots_spectral com manchinhas quase invisíveis no calcanhar) |
 | T-082 | (BRF-076) Versão 0.9.0 (tam. P) | M8 | AG07 | feita |
 | T-087 | (BRF-077) Mockups da nova UI de itens: 3 direções (Archero, Diablo/RPG, usabilidade) para Equipamentos, caixas de item e revelação de drop (decisões 71–73) (tam. M) | M8 | AG02 | feita (espera escolha do dono) |
-| T-088 | (BRF-078) Implementar a nova UI de itens: direção C com moldura da A e drop da B (decisão 74) (tam. M) | M8 | AG02 | a fazer |
+| T-088 | (BRF-078) Implementar a nova UI de itens: direção C com moldura da A e drop da B (decisões 74–75) (tam. M) | M8 | AG02 | em andamento |
 | T-083 | Validação do M8 e tag v0.9.0 (tam. P) | M8 | AG03 + AG00 | a fazer |
 
