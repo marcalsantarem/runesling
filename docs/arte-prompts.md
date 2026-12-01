@@ -1219,7 +1219,7 @@ Generate one square 1:1 image. old master training dummy bust, patched and re-st
 - Arquivo a devolver: `art-source/raw/tiles/floor_forest.png`
 - Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
 - Fundo: nenhum · tamanho final 512 px
-- Situação: pendente
+- Situação: recebida (conferir a emenda das bordas no processamento)
 
 ```text
 Generate one square 1:1 image. dark cemetery forest ground, damp black earth with patches of moss, scattered dead leaves and small cracked old stone slabs sunken flush into the soil, cold dark green and charcoal palette (#141C16 to #070A08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
