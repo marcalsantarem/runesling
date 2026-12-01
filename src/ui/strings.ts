@@ -155,6 +155,7 @@ const ptBR = {
   'reveal.tapRun': 'VAI PARA O INVENTÁRIO · TOQUE PARA SEGUIR',
   'reveal.tapMenu': 'TOQUE PARA CONTINUAR',
   'reveal.count': '{i}/{n}',
+  'reveal.fuse': 'Fusão',
   'reveal.label': '{title}: {name}, {rarity}. {bonus}',
 
   'hud.hp': '{hp}/{max}',

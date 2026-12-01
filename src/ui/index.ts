@@ -17,6 +17,7 @@ import {
   type PlayerSettings,
   type ReducedMotionPref,
 } from '../meta/profile';
+import { countOf, type ItemRef } from '../meta/items';
 import { el, show } from './dom';
 import { createHud } from './hud';
 import { createItemReveal, REVEAL_AUTO_MS } from './itemReveal';
@@ -171,11 +172,35 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   void mountSkin(container);
 
   function refreshPause(): void {
-    hud.setPauseEnabled(!draft.visible && !end.visible && !pause.visible);
+    hud.setPauseEnabled(!draft.visible && !end.visible && !pause.visible && !pendingEnd);
+  }
+
+  // Fim de run espera a revelação do drop do chefe fechar (T-089): os dois eventos chegam juntos.
+  type EndPayload = Parameters<typeof end.open>[0];
+  let pendingEnd: { payload: EndPayload; won: boolean } | null = null;
+  function openEnd(payload: EndPayload, won: boolean): void {
+    end.open(payload);
+    sfx.play(won ? 'victory' : 'defeat');
+    refreshPause();
+  }
+  function flushPendingEnd(): void {
+    const p = pendingEnd;
+    pendingEnd = null;
+    if (p && screen === 'run') openEnd(p.payload, p.won);
+  }
+
+  // Itens ganhos nesta run (só vão para o save no fim): contam na linha "Fusão n/3" da revelação.
+  const runGot = new Map<string, number>();
+  function ownedInRun(ref: ItemRef): number {
+    const k = `${ref.itemId}:${ref.rarity}`;
+    const got = (runGot.get(k) ?? 0) + 1;
+    runGot.set(k, got);
+    return (data ? countOf(data.items, ref.itemId, ref.rarity) : 0) + got;
   }
 
   function setScreen(next: Screen): void {
     screen = next;
+    pendingEnd = null;
     container.setAttribute('data-screen', next);
     show(menu.root, next === 'menu');
     show(hud.root, next === 'run');
@@ -194,6 +219,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   function startRun(): void {
     if (!data) return;
     lastState = null;
+    runGot.clear();
     hud.reset(data.settings.runSpeed);
     setScreen('run');
     bus.emit('ui:startRun', {});
@@ -225,15 +251,18 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       refreshPause();
     }),
     bus.on('run:itemDrop', ({ items, source }) => {
-      if (screen === 'run') reveal.open(items, { source, equipped: data?.items.equipped ?? null, autoMs: REVEAL_AUTO_MS });
+      if (screen === 'run') reveal.open(items, { source, equipped: data?.items.equipped ?? null, autoMs: REVEAL_AUTO_MS, owned: ownedInRun });
     }),
     bus.on('run:ended', ({ won, wave, goldEarned, items }) => {
       if (screen !== 'run') return;
       draft.hide();
       pause.hide();
-      end.open({ won, wave, goldEarned, items, totalWaves: lastState?.totalWaves ?? defaultTotal });
-      sfx.play(won ? 'victory' : 'defeat');
-      refreshPause();
+      const payload: EndPayload = { won, wave, goldEarned, items, totalWaves: lastState?.totalWaves ?? defaultTotal };
+      if (reveal.visible) {
+        pendingEnd = { payload, won };
+        refreshPause();
+        reveal.afterClose(flushPendingEnd);
+      } else openEnd(payload, won);
     }),
   ];
 
@@ -265,6 +294,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     screen: () => screen,
     destroy: () => {
       destroyed = true;
+      pendingEnd = null;
       for (const off of offs) off();
       offProfile?.();
       container.removeEventListener('click', onClickSfx, true);

@@ -1,7 +1,7 @@
 /**
  * Revelação de item (T-088, decisões 73 e 74): ícone grande na célula de ferro da direção A, coluna de
  * luz no chão na cor da raridade (direção B) e textos da direção C (raridade, nome, bônus, runa, efeito
- * do Lendário e "melhor que o equipado"). Serve ao drop na partida (`run:itemDrop`), ao Fundir e ao baú.
+ * do Lendário, "Fusão ◆◇◇ n/3" e "melhor que o equipado"). Serve ao drop na partida (`run:itemDrop`), ao Fundir e ao baú.
  * Toque segue para o próximo item (ou fecha); na partida também segue sozinha depois de `autoMs`.
  * "Reduzir movimento": as animações caem pela regra global de `data-reduced-motion` e as faíscas somem.
  */
@@ -19,6 +19,11 @@ export interface RevealOptions {
   equipped?: Equipped | null;
   /** Segue sozinha depois deste tempo (ms); sem ele, só no toque. */
   autoMs?: number;
+  /**
+   * Quantos iguais (mesmo item e raridade) o jogador tem no inventário contando o que acabou de chegar,
+   * para a linha "Fusão n/3" (T-089). Chamada uma vez por item, na ordem, quando ele entra na fila.
+   */
+  owned?: (ref: ItemRef) => number;
 }
 
 export interface ItemRevealView {
@@ -28,6 +33,8 @@ export interface ItemRevealView {
   /** Próximo item (ou fecha no último). */
   next(): void;
   hide(): void;
+  /** Roda `cb` uma vez quando a revelação fechar (na hora, se já estiver fechada). */
+  afterClose(cb: () => void): void;
   readonly visible: boolean;
 }
 
@@ -37,12 +44,16 @@ export const REVEAL_AUTO_MS = 3200;
 interface Entry {
   ref: ItemRef;
   opts: RevealOptions;
+  /** Iguais no inventário com este (linha de fusão); undefined = sem a linha. */
+  have: number | undefined;
 }
 
 const MOTES = [18, 30, 42, 56, 68, 80];
 
 export function createItemReveal(game: GameData, key: string): ItemRevealView {
   const queue: Entry[] = [];
+  const closeCbs: (() => void)[] = [];
+  const fuseCount = game.items.rules.fuseCount;
   let index = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -68,7 +79,7 @@ export function createItemReveal(game: GameData, key: string): ItemRevealView {
     clearTimer();
     const entry = queue[index];
     if (!entry) return;
-    const { ref, opts } = entry;
+    const { ref, opts, have } = entry;
     const it = itemDef(game, ref.itemId);
     const legendary = ref.rarity === 'legendary';
     const name = itemName(ref.itemId, ref.rarity);
@@ -80,6 +91,20 @@ export function createItemReveal(game: GameData, key: string): ItemRevealView {
     if (it) info.push(el('p', { className: 'rs-reveal-sub', text: t('reveal.sub', { slot: t(`items.slot.${it.slot}`), school: synergyName(it.school) }) }));
     if (it && (rarity === 'epic' || legendary)) info.push(el('p', { className: 'rs-reveal-rune', text: t('items.startRune', { name: perkName(it.epicRune) }) }));
     if (it && legendary) info.push(el('p', { className: 'rs-reveal-legend', text: itemLegendaryDesc(it.id) }));
+    if (it && !legendary && have !== undefined) {
+      const n = Math.min(have, fuseCount);
+      info.push(
+        el('p', { className: `rs-reveal-fuse${have >= fuseCount ? ' is-ready' : ''}`, attrs: { 'data-ui': `${key}-fuse` } }, [
+          el('span', { text: t('reveal.fuse') }),
+          el(
+            'span',
+            { className: 'rs-pips', attrs: { 'aria-hidden': 'true' } },
+            Array.from({ length: fuseCount }, (_, i) => el('s', { className: i < n ? 'on' : '' })),
+          ),
+          el('span', { text: t('items.fuseHave', { have: n, n: fuseCount }) }),
+        ]),
+      );
+    }
     if (it && opts.equipped !== undefined && opts.equipped !== null) {
       const eq = opts.equipped[it.slot];
       if (isBetter(ref, eq)) {
@@ -141,6 +166,7 @@ export function createItemReveal(game: GameData, key: string): ItemRevealView {
     index = 0;
     content.replaceChildren();
     show(root, false);
+    for (const cb of closeCbs.splice(0)) cb();
   }
 
   function next(): void {
@@ -153,7 +179,7 @@ export function createItemReveal(game: GameData, key: string): ItemRevealView {
   function open(items: readonly ItemRef[], opts: RevealOptions): void {
     if (items.length === 0) return;
     const wasOpen = !root.hidden && queue.length > 0;
-    queue.push(...items.map((ref) => ({ ref, opts })));
+    queue.push(...items.map((ref) => ({ ref, opts, have: opts.owned?.(ref) })));
     if (wasOpen) {
       // Atualiza o contador "n/N" sem reiniciar o item da vez.
       const count = content.querySelector('.rs-reveal-count');
@@ -171,6 +197,10 @@ export function createItemReveal(game: GameData, key: string): ItemRevealView {
     open,
     next,
     hide,
+    afterClose(cb) {
+      if (root.hidden) cb();
+      else closeCbs.push(cb);
+    },
     get visible() {
       return !root.hidden;
     },
