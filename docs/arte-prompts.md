@@ -1155,7 +1155,7 @@ Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`. Inimigos e ch
 - Arquivo a devolver: `art-source/raw/tiles/floor_training.png`
 - Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
 - Fundo: nenhum · tamanho final 512 px
-- Situação: pendente
+- Situação: recebida (emenda das bordas não é perfeita: tratar no processamento, ex.: deslocar e mesclar as bordas)
 
 ```text
 Generate one square 1:1 image. trimmed dark green training yard grass at dusk with a few worn flat grey flagstones flush with the ground and faint pale chalk rune circles barely visible, muted moss green and slate palette (#22301F to #0D140C, chalk lines #8A9A86 at very low contrast). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
