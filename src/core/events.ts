@@ -28,6 +28,11 @@ export interface RunState {
   gold: number;
   speed: RunSpeed;
   phase: RunPhase;
+  /** Tempo real (T-091): segundos de jogo, nível e barra de XP. Ausentes no modo por ondas. */
+  clock?: number;
+  level?: number;
+  xp?: number;
+  xpNext?: number;
 }
 
 /**

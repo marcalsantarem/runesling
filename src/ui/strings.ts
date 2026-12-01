@@ -176,6 +176,11 @@ const ptBR = {
   'hud.runeStack': '×{count}',
   'hud.goldLabel': 'Ouro da run',
   'hud.hpLabel': 'HP da barreira',
+  'hud.clockLabel': 'TEMPO',
+  'hud.clock': '{m}:{ss}',
+  'hud.clockAria': 'Tempo {m}:{ss}',
+  'hud.level': 'NV {level}',
+  'hud.xpAria': 'Nível {level}, experiência {xp}/{next}',
 
   'run.bannerWave': 'ONDA {wave}/{total}',
   'run.bannerBoss': 'CHEFE FINAL: {name}',
