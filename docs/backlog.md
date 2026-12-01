@@ -165,7 +165,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-106 | (BRF-098) Proposta numérica das 11 fases (Campo + Bosque 1–10): inimigos, velocidade, ritmo, duração, chefes 5 e 10, ouro; para o dono aprovar fase a fase (decisão 94) (tam. M) | M10 | AG04 | em andamento |
 | T-107 | Inimigos novos no tempo real: Gosma, Cogumelo, Javali, Gosma Grande, Coveiro Oco, Rei Gosma, bonecos de treino e Boneco-Mestre (decisões 100 e 101) (tam. M) | M10 | AG01 | a fazer (depois da T-106) |
 | T-108 | UI: fases como nós no mapa da tela inicial, capítulo, bloqueio em sequência, dicas da 1ª vez no Campo de treino, bônus da 1ª vitória no Fim de run (tam. M) | M10 | AG02 | a fazer (depois da T-105) |
-| T-109 | (BRF-099) Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | em andamento |
+| T-109 | (BRF-099) Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | feita (espera imagens do dono) |
 | T-110 | Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | a fazer (espera imagens) |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
 | T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |

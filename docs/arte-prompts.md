@@ -1127,3 +1127,206 @@ Generate one square 1:1 image. one pair of boots seen from the side, the right b
 ### 4.3 Moldura de raridade
 
 Não precisa de imagem: a célula do item já tem aro em CSS (`box-shadow` com `--rs-rarity`, cores da decisão 70) sobre o fundo escuro. Uma peça de ferro tingida por CSS exigiria máscara ou filtro e brigaria com esse aro; nenhum prompt aqui.
+
+## 5. Bosque das Lápides e Campo de treino (M10, T-109)
+
+> Seção escrita à mão (BRF-099). O `prompts-md.mjs` ainda não a gera: ao rodar o script, estas chaves caem na seção 2 (sem as variações A–D dos chefes, que ficam em `variantPrompts` no manifesto).
+
+Medalhões no estilo da Cripta: anexe `art-source/anchors/medallion_anchor.png` em todos os inimigos e chefes. Chefes: gere as 4 variações (A–D), escolha uma e devolva só a escolhida com o nome indicado; nada sai do aro (sem chifres). Chãos: anexe `art-source/raw/tiles/floor_crypt.png` como referência de estilo; sem recorte, 512 px, tileable.
+
+**Ordem para gerar** (ordem do jogo):
+
+1. `floor_training`
+2. `enemy_training_dummy`
+3. `enemy_training_dummy_shield`
+4. `boss_training_dummy` (4 variações)
+5. `floor_forest`
+6. `enemy_slime`
+7. `enemy_mushroom`
+8. `boss_gravedigger` (4 variações)
+9. `enemy_boar`
+10. `enemy_slime_big`
+11. `miniboss_slime` (4 variações)
+
+Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`. Inimigos e chefes entram no atlas `enemies` (frame = chave); chãos vão para `public/assets/tiles/<chave>.webp` (o código ainda carrega só `floor_crypt`).
+
+### 5.1 `floor_training`
+
+- Arquivo a devolver: `art-source/raw/tiles/floor_training.png`
+- Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
+- Fundo: nenhum · tamanho final 512 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. trimmed dark green training yard grass at dusk with a few worn flat grey flagstones flush with the ground and faint pale chalk rune circles barely visible, muted moss green and slate palette (#22301F to #0D140C, chalk lines #8A9A86 at very low contrast). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
+```
+
+### 5.2 `enemy_training_dummy`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_training_dummy.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. funny straw training dummy head, stitched burlap sack face (#C9A66B to #5A4020), straw tufts poking out of the seams, a wooden post collar, two painted chalk rune eyes glowing soft gold (#FECA57), slightly grumpy expression. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.3 `enemy_training_dummy_shield`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_training_dummy_shield.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. the same straw training dummy head with a round wooden barrel lid nailed on the front like a shield, dark oak planks with an iron band (#7A5A3A to #2A1C10), a cyan chalk rune painted on the lid (#00CEC9), gold rune eyes (#FECA57) peeking over the lid, confused look. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.4 `boss_training_dummy`
+
+- Arquivo a devolver: `art-source/raw/bosses/boss_training_dummy.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 384 px
+- Situação: pendente
+
+**Variação A**
+
+```text
+Generate one square 1:1 image. old master training dummy bust, patched and re-stitched burlap face (#D8B878 to #5A4020), a faded crimson Order sash across the chest (#8F1D2C), a small wooden teacher pointer stick held proudly, bright gold rune eyes (#FECA57), smug instructor expression, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação B**
+
+```text
+Generate one square 1:1 image. old master training dummy bust, patched and re-stitched burlap face (#D8B878 to #5A4020), a faded crimson Order sash across the chest (#8F1D2C), a small wooden teacher pointer stick held proudly, bright gold rune eyes (#FECA57), smug instructor expression, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: more patches and tufts of straw, a tiny worn instructor cap, eyebrows painted in chalk. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação C**
+
+```text
+Generate one square 1:1 image. old master training dummy bust, patched and re-stitched burlap face (#D8B878 to #5A4020), a faded crimson Order sash across the chest (#8F1D2C), a small wooden teacher pointer stick held proudly, bright gold rune eyes (#FECA57), smug instructor expression, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: a wooden practice sword instead of the pointer, one eye a stitched cross, prouder pose. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação D**
+
+```text
+Generate one square 1:1 image. old master training dummy bust, patched and re-stitched burlap face (#D8B878 to #5A4020), a faded crimson Order sash across the chest (#8F1D2C), a small wooden teacher pointer stick held proudly, bright gold rune eyes (#FECA57), smug instructor expression, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold face, pointer stick crossing the chest diagonally. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.5 `floor_forest`
+
+- Arquivo a devolver: `art-source/raw/tiles/floor_forest.png`
+- Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
+- Fundo: nenhum · tamanho final 512 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. dark cemetery forest ground, damp black earth with patches of moss, scattered dead leaves and small cracked old stone slabs sunken flush into the soil, cold dark green and charcoal palette (#141C16 to #070A08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
+```
+
+### 5.6 `enemy_slime`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_slime.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. round moss-green jelly slime blob, glossy translucent gel body (#7BC74D to #1F4A1A), a few bits of moss and a lost coin floating inside, pale lime rim highlights (#C8F08F), two glowing amber eyes (#FECA57), simple cute but hungry face. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.7 `enemy_mushroom`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_mushroom.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. grumpy toadstool mushroom creature head, wide magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), puffs of spores leaking from under the cap, glowing hot orange eyes (#FFB86B) on the stem, about to burst. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.8 `boss_gravedigger`
+
+- Arquivo a devolver: `art-source/raw/bosses/boss_gravedigger.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 384 px
+- Situação: pendente
+
+**Variação A**
+
+```text
+Generate one square 1:1 image. hollow gravedigger bust, tattered earth-brown hooded cloak (#6B5B4B to #1E1812), a gaunt hollow face lost in shadow, an old iron shovel held across the chest, a small cracked tombstone behind his shoulder, glowing crimson eyes (#FF5E57), gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação B**
+
+```text
+Generate one square 1:1 image. hollow gravedigger bust, tattered earth-brown hooded cloak (#6B5B4B to #1E1812), a gaunt hollow face lost in shadow, an old iron shovel held across the chest, a small cracked tombstone behind his shoulder, glowing crimson eyes (#FF5E57), gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: the shovel planted upright beside him, the hood torn, grave dirt falling from his sleeves. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação C**
+
+```text
+Generate one square 1:1 image. hollow gravedigger bust, tattered earth-brown hooded cloak (#6B5B4B to #1E1812), a gaunt hollow face lost in shadow, an old iron shovel held across the chest, a small cracked tombstone behind his shoulder, glowing crimson eyes (#FF5E57), gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: a lantern hanging from the shovel handle with a dim violet flame (#9C6BFF), deeper shadows. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação D**
+
+```text
+Generate one square 1:1 image. hollow gravedigger bust, tattered earth-brown hooded cloak (#6B5B4B to #1E1812), a gaunt hollow face lost in shadow, an old iron shovel held across the chest, a small cracked tombstone behind his shoulder, glowing crimson eyes (#FF5E57), gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold hood silhouette, shovel blade as the main shape. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.9 `enemy_boar`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_boar.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. angry wild boar head front view, dark brown bristles (#8A6A4A to #2B1C12), a thick grey stone crust armor plate on the forehead (#9AA3B5 to #3B4157), curved ivory tusks (#E8DCC0), glowing cyan eyes (#00CEC9), charging stare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.10 `enemy_slime_big`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_slime_big.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: pendente
+
+```text
+Generate one square 1:1 image. big fat moss-green jelly slime, darker deeper gel body (#5FA83A to #143312), two small slime silhouettes visible floating inside it, pale lime rim highlights (#C8F08F), small glowing violet cores (#9C6BFF), glowing amber eyes (#FECA57), regretful face. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.11 `miniboss_slime`
+
+- Arquivo a devolver: `art-source/raw/bosses/miniboss_slime.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 384 px
+- Situação: pendente
+
+**Variação A**
+
+```text
+Generate one square 1:1 image. huge royal moss-green jelly slime king (#7BC74D to #1F4A1A), a crooked old gold crown sunk in the top of the gel (#FECA57 to #B87B14) with one crimson gem (#FF5E57), small slimes bubbling inside, glowing amber eyes (#FFF3B0), smug royal face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação B**
+
+```text
+Generate one square 1:1 image. huge royal moss-green jelly slime king (#7BC74D to #1F4A1A), a crooked old gold crown sunk in the top of the gel (#FECA57 to #B87B14) with one crimson gem (#FF5E57), small slimes bubbling inside, glowing amber eyes (#FFF3B0), smug royal face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: the crown tilted and too small, drips of gel running down the face, a tiny cape of moss. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação C**
+
+```text
+Generate one square 1:1 image. huge royal moss-green jelly slime king (#7BC74D to #1F4A1A), a crooked old gold crown sunk in the top of the gel (#FECA57 to #B87B14) with one crimson gem (#FF5E57), small slimes bubbling inside, glowing amber eyes (#FFF3B0), smug royal face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: the gel more translucent showing a sunken old Order seal ring inside, heavier gold crown. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação D**
+
+```text
+Generate one square 1:1 image. huge royal moss-green jelly slime king (#7BC74D to #1F4A1A), a crooked old gold crown sunk in the top of the gel (#FECA57 to #B87B14) with one crimson gem (#FF5E57), small slimes bubbling inside, glowing amber eyes (#FFF3B0), smug royal face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold round blob, crown as the main accent. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```

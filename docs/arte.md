@@ -39,3 +39,8 @@ Fonte: GDD §6.1 e §8; decisões 29–32. Prompts prontos: [`arte-prompts.md`](
 - Fundo: Elétrica em `magenta`, Ígnea e Espectral em `white`; anel e amuleto em `white` usam `removeEnclosedBg` (miolo vazado).
 - Recorte fino por item (T-081, no manifesto): `enclosedMinArea` (bolsão mínimo do `removeEnclosedBg`; 12 px nos itens em `white`, menos `item_staff_spectral`), `despill` (px de contorno sem vazamento de magenta; 12 nos itens em `magenta`) e `eraseHaze` `{ dist, top, open }` (apaga névoa clara ligada ao fundo da fração `top` para baixo e os fiapos que sobram; só `item_boots_spectral`).
 - Pipeline: `art-source/raw/items/` → `public/assets/icons/item_<id>.webp`, fora dos atlases (só HTML). Moldura de raridade não tem imagem.
+
+## Bosque das Lápides e Campo de treino (M10, T-109)
+- 9 medalhões (`enemy_slime`, `enemy_mushroom`, `enemy_boar`, `enemy_slime_big`, `enemy_training_dummy`, `enemy_training_dummy_shield`; chefes `boss_gravedigger`, `miniboss_slime`, `boss_training_dummy`) e 2 chãos (`floor_forest`, `floor_training`): seção 5 do `arte-prompts.md`, com a ordem de geração.
+- Chaves = `spriteKey` de `src/data/enemies.json`. Medalhões anexam `medallion_anchor.png`; chefes têm 4 variações (`variantPrompts`) e nada sai do aro. Acento = papel: ciano no escudo (`boar`, boneco de escudo), magma no explosivo (`mushroom`), violeta no divisor (`slime_big`), carmesim no Coveiro.
+- Chãos no padrão do `floor_crypt` (anexado como referência): escuros e de baixo contraste; o Campo de treino é grama aparada com giz, um pouco mais vivo.
