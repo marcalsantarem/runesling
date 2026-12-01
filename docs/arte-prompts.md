@@ -4,7 +4,7 @@
 
 Como usar: cole o bloco de código inteiro no Gemini, gere, baixe em PNG e devolva com o nome indicado. Guia de estilo: `docs/arte.md`.
 
-Total: 2 âncoras (8 variações) + 29 itens do lote + 36 peças de UI + 18 ícones de itens = 85 chaves (mais 1 marcada(s) "não usar").
+Total: 2 âncoras (8 variações) + 30 itens do lote + 36 peças de UI + 18 ícones de itens = 86 chaves (mais 1 marcada(s) "não usar").
 
 ## 1. Âncoras (gerar primeiro, sem imagem anexa)
 
@@ -358,6 +358,37 @@ Generate one square 1:1 image. stone seal shaped like a heart with an emerald ru
 
 ```text
 Generate one square 1:1 image. small pile of gold coins with a gold crypt key on top (#FECA57 to #B87B14). RPG skill icon, stylized hand-painted dark fantasy 2D game icon, one single central symbol, high contrast, crisp readable silhouette at 34 pixels, dark iron runic details, no frame, no border, no outer glow, no light bleeding outside the symbol, centered, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### `icon_arcane_flow`
+
+- Arquivo a devolver: `art-source/raw/icons/icon_arcane_flow.png`
+- Anexar no Gemini: `art-source/anchors/icon_anchor.png`
+- Fundo: white · tamanho final 128 px · miolo vazado
+- Situação: pendente (BRF-092: gere as 4 variações, escolha uma e devolva só a escolhida com este nome)
+
+**Variação A**
+
+```text
+Generate one square 1:1 image. violet arcane hourglass of dark iron with glowing violet rune sand pouring fast from the top bulb into the bottom bulb, a thin violet stream curling around it (#9C6BFF to #3E1F73). RPG skill icon, stylized hand-painted dark fantasy 2D game icon, one single central symbol, high contrast, crisp readable silhouette at 34 pixels, dark iron runic details, no frame, no border, no outer glow, no light bleeding outside the symbol, centered, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação B**
+
+```text
+Generate one square 1:1 image. violet arcane hourglass of dark iron with glowing violet rune sand pouring fast from the top bulb into the bottom bulb, a thin violet stream curling around it (#9C6BFF to #3E1F73). Variation: no hourglass, a violet arcane stream looping in an almost closed circle around one small violet orb, like a cooldown ring turning fast, with three tiny iron rune studs on the ring. RPG skill icon, stylized hand-painted dark fantasy 2D game icon, one single central symbol, high contrast, crisp readable silhouette at 34 pixels, dark iron runic details, no frame, no border, no outer glow, no light bleeding outside the symbol, centered, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação C**
+
+```text
+Generate one square 1:1 image. violet arcane hourglass of dark iron with glowing violet rune sand pouring fast from the top bulb into the bottom bulb, a thin violet stream curling around it (#9C6BFF to #3E1F73). Variation: the hourglass slightly tilted, its sand turning into a violet spiral that flows out and wraps around the frame, more ornate iron runic details. RPG skill icon, stylized hand-painted dark fantasy 2D game icon, one single central symbol, high contrast, crisp readable silhouette at 34 pixels, dark iron runic details, no frame, no border, no outer glow, no light bleeding outside the symbol, centered, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação D**
+
+```text
+Generate one square 1:1 image. violet arcane hourglass of dark iron with glowing violet rune sand pouring fast from the top bulb into the bottom bulb, a thin violet stream curling around it (#9C6BFF to #3E1F73). Variation: flat bold hourglass silhouette with one single violet swirl, minimal detail, maximum readability at very small size. RPG skill icon, stylized hand-painted dark fantasy 2D game icon, one single central symbol, high contrast, crisp readable silhouette at 34 pixels, dark iron runic details, no frame, no border, no outer glow, no light bleeding outside the symbol, centered, no text, no letters, no numbers. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
 ```
 
 ### `floor_crypt`
