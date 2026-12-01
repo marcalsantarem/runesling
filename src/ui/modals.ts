@@ -1,11 +1,11 @@
 /** Modais da partida: Draft de runas, Fim de run e Pausa. */
 import type { ItemDrop } from '../core/events';
 import { loadGameData, type GameData, type PerkId, type Synergy } from '../data/types';
-import { itemChip } from './equipment';
+import { itemCell, itemDef, rarityName, tint } from './items';
 import { artIcon, atlasFrame, el, icon, ICONS, plate, ribbon, show } from './dom';
 import type { PlayerSettings } from '../meta/profile';
 import { createSettingsControls, type SettingsHandlers } from './settings';
-import { perkDesc, perkName, synergyName, t } from './strings';
+import { itemName, perkDesc, perkName, synergyName, t } from './strings';
 
 export interface ModalView {
   readonly root: HTMLElement;
@@ -141,6 +141,21 @@ export function createDraft(
 }
 
 // ---------- Fim de run ----------
+/** Item ganho no Fim de run: célula de ferro da direção A com nome e raridade (T-088). */
+function endItem(game: GameData, ref: ItemDrop): HTMLElement {
+  const name = itemName(ref.itemId, ref.rarity);
+  const slot = itemDef(game, ref.itemId)?.slot;
+  return tint(
+    el('span', { className: 'rs-end-item', attrs: { 'data-item': ref.itemId, 'aria-label': t('items.endLabel', { name, rarity: rarityName(ref.rarity) }) } }, [
+      itemCell(game, ref, 'sm', slot ? { slot } : {}),
+      el('b', { text: name, attrs: { 'aria-hidden': 'true' } }),
+      el('em', { text: rarityName(ref.rarity), attrs: { 'aria-hidden': 'true' } }),
+    ]),
+    ref.rarity,
+    game,
+  );
+}
+
 export interface EndView extends ModalView {
   open(r: { won: boolean; wave: number; totalWaves: number; goldEarned: number; items?: readonly ItemDrop[] }): void;
 }
@@ -209,8 +224,9 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
   function open(r: { won: boolean; wave: number; totalWaves: number; goldEarned: number; items?: readonly ItemDrop[] }): void {
     const items = r.items ?? [];
     const data = game ?? loadGameData();
-    endItemsRow.replaceChildren(...items.map((i) => itemChip(data, i)));
+    endItemsRow.replaceChildren(...items.map((i) => endItem(data, i)));
     show(endItems, items.length > 0);
+    root.classList.toggle('has-items', items.length > 0);
     title.textContent = r.won ? t('end.victory') : t('end.defeat');
     titleRibbon.node.classList.toggle('is-victory', r.won);
     titleRibbon.node.classList.toggle('is-defeat', !r.won);

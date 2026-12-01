@@ -3,6 +3,7 @@
  * Uso no main.ts: `mountUI(document.getElementById('ui-root')!)`.
  */
 import '../styles/ui.css';
+import '../styles/items.css';
 import { mountSkin } from './skin';
 import { gameBus, type GameEvents, type RunState } from '../core/events';
 import type { EventBus } from '../core/EventBus';
@@ -18,6 +19,7 @@ import {
 } from '../meta/profile';
 import { el, show } from './dom';
 import { createHud } from './hud';
+import { createItemReveal, REVEAL_AUTO_MS } from './itemReveal';
 import { watchLayout } from './layout';
 import { createMenu } from './menu';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
@@ -144,12 +146,15 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     ...settingsHandlers,
   });
 
+  // Revelação do drop (T-088): acima dos modais, para o drop aparecer antes das Runas e do Fim de run.
+  const reveal = createItemReveal(game, 'run-reveal');
   const container = el('div', { className: 'rs-ui', attrs: { 'data-ui': 'root' } }, [
     menu.root,
     hud.root,
     draft.root,
     end.root,
     pause.root,
+    reveal.root,
   ]);
   root.appendChild(container);
 
@@ -178,6 +183,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     draft.hide();
     end.hide();
     pause.hide();
+    reveal.hide();
     if (next === 'menu') {
       menu.setTab('play');
       menu.render(data, profile);
@@ -218,8 +224,8 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       sfx.play('draft_open');
       refreshPause();
     }),
-    bus.on('run:itemDrop', ({ items }) => {
-      if (screen === 'run') hud.itemDrop(items);
+    bus.on('run:itemDrop', ({ items, source }) => {
+      if (screen === 'run') reveal.open(items, { source, equipped: data?.items.equipped ?? null, autoMs: REVEAL_AUTO_MS });
     }),
     bus.on('run:ended', ({ won, wave, goldEarned, items }) => {
       if (screen !== 'run') return;
@@ -266,6 +272,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       detachUnlock();
       unwatch();
       hud.destroy();
+      reveal.hide();
       container.remove();
     },
   };

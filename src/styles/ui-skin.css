@@ -48,11 +48,14 @@
 /* ---------- 9-slice: a imagem substitui moldura, relevo e rebites do fallback ---------- */
 .rs-ui.skin-ui_panel .rs-talent,
 .rs-ui.skin-ui_panel .rs-summary,
+.rs-ui.skin-ui_panel .rs-sheet,
 .rs-ui.skin-ui_panel_dark .rs-talent-in,
 .rs-ui.skin-ui_panel_dark .rs-summary-in,
 .rs-ui.skin-ui_panel_dark .rs-startp,
 .rs-ui.skin-ui_panel_dark .rs-foot-stat,
 .rs-ui.skin-ui_panel_dark .rs-rune-strip,
+.rs-ui.skin-ui_panel_dark .rs-eq-sum,
+.rs-ui.skin-ui_panel_dark .rs-reveal-info,
 .rs-ui.skin-ui_btn_primary .rs-btn-primary,
 .rs-ui.skin-ui_btn_secondary .rs-btn-secondary,
 .rs-ui.skin-ui_btn_secondary .rs-btn-icon,
@@ -69,12 +72,15 @@
   box-shadow: none;
 }
 .rs-ui.skin-ui_panel .rs-talent,
-.rs-ui.skin-ui_panel .rs-summary { border-image-source: var(--ui-panel); border-image-slice: var(--ui-panel-slice) fill; border-image-width: var(--ui-panel-bw); }
+.rs-ui.skin-ui_panel .rs-summary,
+.rs-ui.skin-ui_panel .rs-sheet { border-image-source: var(--ui-panel); border-image-slice: var(--ui-panel-slice) fill; border-image-width: var(--ui-panel-bw); }
 .rs-ui.skin-ui_panel_dark .rs-talent-in,
 .rs-ui.skin-ui_panel_dark .rs-summary-in,
 .rs-ui.skin-ui_panel_dark .rs-startp,
 .rs-ui.skin-ui_panel_dark .rs-foot-stat,
-.rs-ui.skin-ui_panel_dark .rs-rune-strip { border-image-source: var(--ui-panel-dark); border-image-slice: var(--ui-panel-dark-slice) fill; border-image-width: var(--ui-panel-dark-bw); }
+.rs-ui.skin-ui_panel_dark .rs-rune-strip,
+.rs-ui.skin-ui_panel_dark .rs-eq-sum,
+.rs-ui.skin-ui_panel_dark .rs-reveal-info { border-image-source: var(--ui-panel-dark); border-image-slice: var(--ui-panel-dark-slice) fill; border-image-width: var(--ui-panel-dark-bw); }
 .rs-ui.skin-ui_btn_primary .rs-btn-primary { border-image-source: var(--ui-btn-primary); border-image-slice: var(--ui-btn-primary-slice) fill; border-image-width: var(--ui-btn-primary-bw); }
 .rs-ui.skin-ui_btn_secondary .rs-btn-secondary,
 .rs-ui.skin-ui_btn_secondary .rs-btn-icon { border-image-source: var(--ui-btn-secondary); border-image-slice: var(--ui-btn-secondary-slice) fill; border-image-width: var(--ui-btn-secondary-bw); }

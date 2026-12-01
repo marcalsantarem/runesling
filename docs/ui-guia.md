@@ -43,3 +43,10 @@ Pedra cinza-azulada com grão fino, ferro forjado escuro, ouro polido só em reb
 - **Fita (3-slice):** insets só à esquerda/direita (`[0, 80, 0, 80]`); a faixa do meio estica na horizontal.
 - Gemas e ícones não fatiam (`nineSlice: null`).
 - Proporção de geração: botão, fita, pílula, barra e carta em tela 16:9; fundo do mapa em 9:16; painel, encaixe, nó e ícone em 1:1. O pipeline faz trim e redimensiona para o tamanho do item.
+
+## Itens (T-088, decisões 71–75)
+Direção C de `docs/mockups/itens-direcoes.html` (usabilidade) com a célula da A e o feixe da B. Código: `src/ui/items.ts` (célula e textos), `src/ui/equipment.ts` (tela e gaveta), `src/ui/itemReveal.ts` (revelação); estilo em `src/styles/items.css`.
+- **Célula de item (toda caixa de item):** moldura grossa de ferro, faixa na cor da raridade (decisão 70, clara/escura por `color-mix`), poço escuro e o ícone `item_<id>`; rebites de ouro a partir de 64 px; Épico e Lendário com brilho correndo na faixa, Lendário com halo vermelho. Tamanhos: 34, 44, 64, 140 px e largura cheia (inventário).
+- **Tela:** resumo de bônus no topo (números somados por atributo, runas do Épico em laranja, Lendário pelo nome em vermelho), 6 espaços em cartões (bônus escrito e raridade por extenso), abas por espaço (ponto ciano = pilha pronta para fundir), grade 4 colunas com ×N, seta verde (espaço vazio ou raridade maior que a equipada) e pips n/3 (ciano e aro ciano quando pronta). FUNDIR TUDO (ciano, com o nº de fusões) e BAÚ (ouro) no polegar.
+- **Gaveta comparar:** equipado × novo lado a lado, linhas de atributo com ▲ melhora, ▼ piora, = igual, · sem comparação; prévia 3→1 com o item que sai (ou o efeito do Lendário); EQUIPAR (ouro) e FUNDIR (ciano). Toque no espaço equipado abre o detalhe com TIRAR; no vazio, filtra o inventário.
+- **Revelação:** célula 140 px sobre a coluna de luz e o brilho no chão na cor da raridade, faíscas subindo, pílula da raridade, nome, bônus, runa, efeito e "melhor que o equipado". Na partida segue sozinha (barra de 3,2 s) ou no toque e fica acima das Runas e do Fim de run; no menu (Fundir, baú) segue no toque. "Reduzir movimento" para as animações e esconde as faíscas.
