@@ -15,6 +15,9 @@ Tasks de validação rodam a suíte de testes uma vez só (substitui as 3 rodada
 ## Regra do dono: PR (decisão 76)
 O AG00 abre o PR `dev` → `main` **só quando o dono pedir**; nunca por conta própria. O merge é sempre do dono. Prevalece sobre `modo_trabalho/Deploy.md` e `Git.md`.
 
+## Regra do dono: fechamento de marco (decisão 99)
+Primeiro o PR do marco (quando o dono pedir). As tasks do próximo marco só são disparadas quando o dono pedir explicitamente; criar tasks e briefings pode, disparar não.
+
 ## Método de trabalho (obrigatório)
 Seguir tudo em [`modo_trabalho/`](modo_trabalho/README.md):
 delegação, time, briefings, tasks, listagem, git, deploy, validação, decisões e economia de tokens.
