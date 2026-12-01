@@ -105,21 +105,25 @@ Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92
 - **Chefe:** `boss_training_dummy` — **Boneco-Mestre**: o boneco que treinou três gerações de aprendizes e ainda acha que é ele quem dá a aula; convoca `training_dummy` como "alunos". Ensina chefe, reforços e o fim da fase.
 - **Como orienta conteúdo:** nada do Campo de treino serve ao Inimigo Selado; os bonecos são da Ordem e só testam o mago.
 
-### 5.1 Capítulo 1 — Bosque das Lápides [proposta]
+### 5.1 Capítulo 1 — Bosque das Lápides
 Uma descida pelo cemitério-floresta, da cerca do bosque até a boca da cripta. Cada fase é um lugar mais fundo e mais escuro; os monstros do bosque não sabem do Inimigo Selado, mas sentem a Barreira (§9). Só as fases 5 e 10 têm chefe; as outras terminam ao sobreviver até o fim do tempo (decisão 95).
 
-| Fase | Nome | Papel novo (§9) | 1 linha |
-| :--- | :--- | :--- | :--- |
-| 1 | Cerca Torta | `slime` | A entrada do bosque, onde as gosmas comem o musgo das primeiras lápides. |
-| 2 | Trilha dos Uivos | `wolf` | Uma trilha estreita entre cruzes caídas; os lobos seguem o cheiro da magia. |
-| 3 | Clareira dos Esporos | `mushroom` | Lápides cobertas de cogumelos que estouram ao menor susto. |
-| 4 | Vala dos Javalis | `boar` | Uma vala de terra revirada onde os javalis atacam sempre de frente. |
-| 5 | Casa do Coveiro | chefe da fase 5 | A cabana do coveiro, no meio do bosque, com covas abertas em volta. |
-| 6 | Capela Caída | `goblin_slinger` | Ruínas de uma capela; os goblins usam o telhado como torre de tiro. |
-| 7 | Lagoa de Lodo | `slime_big` | Um charco onde as gosmas se juntam e engordam. |
-| 8 | Jardim das Lápides | `moss_sprite` | O canteiro mais antigo, onde os duendes cuidam de tudo que é verde. |
-| 9 | Mausoléu Partido | — (mistura) | O último abrigo antes da cripta; todos os papéis do bosque juntos, sem novidade. |
-| 10 | Poço do Rei | chefe da fase 10 | Um poço de lodo na boca da cripta, onde o Rei Gosma montou o trono. |
+As fases não têm nome próprio: aparecem como **"Bosque das Lápides — Fase N"** (decisão 100).
+
+| Fase | Estreia |
+| :--- | :--- |
+| 1 | `slime` (Gosma) |
+| 2 | `mushroom` (Cogumelo Esporento) |
+| 3 | — (mistura) |
+| 4 | `boar` (Javali de Casca) |
+| 5 | chefe **Coveiro Oco** (`boss_gravedigger`) |
+| 6 | `wolf` (Lobo Cinzento) |
+| 7 | — (mistura) |
+| 8 | `slime_big` (Gosma Grande) |
+| 9 | — (mistura) |
+| 10 | chefe **Rei Gosma** (`miniboss_slime`) |
+
+- **Guardados para depois (decisão 100):** `goblin_slinger` (Goblin Fundeiro) e `moss_sprite` (Duende do Musgo).
 
 - **Chefe da fase 5:** `boss_gravedigger` — **Coveiro Oco**: coveiro do bosque que cava há cem anos na direção da cripta, porque a terra sussurra que lá embaixo tem alguém que paga bem; levanta lápides como escudo e convoca `slime` das covas. É o primeiro servo do Inimigo Selado que o mago encontra, e nem sabe disso.
 - **Chefe da fase 10:** `miniboss_slime` — **Rei Gosma** (§9): Gosma Grande que comeu uma coroa e agora se acha rei; divide-se e convoca `slime`. O id fica o de §9; se virar chefe nos dados, sugerir `boss_slime_king`.
