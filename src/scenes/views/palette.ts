@@ -43,6 +43,16 @@ export const ENEMY_PALETTES: { readonly [spriteKey: string]: EnemyPalette } = {
   enemy_healer: { col1: '#1dd1a1', col2: '#0b4d3c', rim: '#8ef5d8', eye: '#e8fff8' },
   miniboss_iron: { col1: '#7c8bb8', col2: '#1b223b', rim: '#feca57', eye: '#00cec9' },
   boss_obsidian: { col1: '#ff5e57', col2: '#450c17', rim: '#feca57', eye: '#fff3b0' },
+  // M10 (provisórias até os sprites do AG08): Campo de treino e Bosque das Lápides.
+  enemy_training_dummy: { col1: '#c9a26b', col2: '#4d3418', rim: '#ead2a8', eye: '#2b1a0a' },
+  enemy_training_dummy_shield: { col1: '#a08a6a', col2: '#3a2f22', rim: '#9fb0e0', eye: '#00cec9' },
+  boss_training_dummy: { col1: '#d9b26f', col2: '#5a3a12', rim: '#feca57', eye: '#ff5e57' },
+  enemy_slime: { col1: '#7bed9f', col2: '#1e6b3a', rim: '#c8ffd9', eye: '#0b2a16' },
+  enemy_mushroom: { col1: '#e17055', col2: '#5c1d10', rim: '#ffd3c2', eye: '#fff6cc' },
+  enemy_boar: { col1: '#8d6e63', col2: '#2e211c', rim: '#c9b29b', eye: '#ff9f43' },
+  enemy_slime_big: { col1: '#55c57a', col2: '#14512b', rim: '#a8f0c0', eye: '#0b2a16' },
+  boss_gravedigger: { col1: '#6c7a89', col2: '#1c2129', rim: '#feca57', eye: '#1dd1a1' },
+  miniboss_slime: { col1: '#2ed573', col2: '#0c4423', rim: '#feca57', eye: '#ffffff' },
 };
 
 export const DEFAULT_ENEMY_PALETTE: EnemyPalette = ENEMY_PALETTES['enemy_goblin']!;

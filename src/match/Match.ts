@@ -5,7 +5,7 @@
  */
 import { CombatResolver, type RealtimeTimers, type TurnOutcome } from '../core/CombatResolver';
 import { PhysicsEngine } from '../core/PhysicsEngine';
-import type { ArenaDef, ChapterDef, DropSource, GameData, PerkId, RealtimeDef } from '../data/types';
+import type { ArenaDef, DropSource, GameData, PerkId, RealtimeDef } from '../data/types';
 import { rollDrop, type ItemRef } from '../meta/items';
 import { emptyRunItems, type RunItems } from './loadout';
 import type { Arena, PhysicsConfig } from './physicsTypes';
@@ -17,6 +17,7 @@ import {
   killXp,
   orbsPerShot,
   RealtimeSpawner,
+  type MatchStage,
   realtimeTiming,
   type RealtimeArrival,
   type RealtimeTiming,
@@ -69,7 +70,13 @@ export class Match {
   readonly combat: CombatResolver;
   readonly arenaDef: ArenaDef;
   private readonly data: GameData;
-  private readonly chapter: ChapterDef;
+  private readonly chapter: MatchStage;
+  /** Conteúdo da fase em uso. */
+  get stage(): MatchStage {
+    return this.chapter;
+  }
+  /** Fase da run (contrato M10). */
+  readonly stageId: string;
   private readonly rng: RandomSource;
   /** Todos os itens que caíram na run (vão para o inventário no fim, decisão 63). */
   readonly itemDrops: ItemRef[] = [];
@@ -97,20 +104,23 @@ export class Match {
 
   constructor(
     data: GameData,
-    chapterId: string,
+    stageId: string,
     rng: RandomSource,
     bonus: TalentBonus = {},
     items: RunItems = emptyRunItems(),
     opts: MatchOptions = {},
   ) {
-    const chapter = data.chapters[chapterId];
-    if (!chapter) throw new Error(`Capítulo desconhecido: ${chapterId}`);
+    // Fase (`data.stages`); o alias antigo `chapters.*` só como reserva (testes antigos, até a T-108).
+    const chapter: MatchStage | undefined = data.stages[stageId] ?? data.chapters[stageId];
+    if (!chapter) throw new Error(`Fase desconhecida: ${stageId}`);
+    this.stageId = stageId;
     const arenaDef = data.arenas[chapter.arenaId]!;
     this.data = data;
     this.chapter = chapter;
     this.arenaDef = arenaDef;
     this.rng = rng;
     this.state = createRunState(data, bonus);
+    this.state.hpMult = chapter.hpMult ?? 1;
     if (opts.cooldownMult !== undefined) this.state.cooldownMult = opts.cooldownMult;
     const arena: Arena = {
       bumpers: arenaDef.bumpers.map((c) => ({ x: c.x, y: c.y, r: c.r })),
@@ -241,6 +251,12 @@ export class Match {
     return a;
   }
 
+  /** Vitória com chefe abatido (tempo real: só se a fase tem chefe; vitória por tempo não conta). */
+  get bossDefeated(): boolean {
+    if (this.state.phase !== 'won') return false;
+    return this.spawner ? this.spawner.hasBoss && this.state.realtime!.bossSpawned : true;
+  }
+
   /** Id do inimigo de uma chegada (para o banner). */
   arrivalEnemy(kind: 'miniboss' | 'boss'): string | null {
     return this.spawner?.bossOf(kind) ?? null;
@@ -316,7 +332,7 @@ export class Match {
     }
     // advanceRealtime pode ter mudado a fase (derrota): relê sem o estreitamento do TS.
     const phase = s.phase as RunState['phase'];
-    if (phase === 'aim' && rt.bossSpawned && !this.hasLiveEnemies()) {
+    if (phase === 'aim' && ((rt.bossSpawned && !this.hasLiveEnemies()) || this.spawner!.survived(rt.clock))) {
       s.phase = 'won';
       engine.recall();
     }

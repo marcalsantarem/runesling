@@ -27,6 +27,9 @@ export const OPTIONAL_ASSETS: readonly OptionalAsset[] = [
   { kind: 'atlas', key: 'enemies', texture: 'atlases/enemies.webp', data: 'atlases/enemies.json' },
   { kind: 'atlas', key: 'icons', texture: 'atlases/icons.webp', data: 'atlases/icons.json' },
   { kind: 'image', key: 'floor_crypt', texture: 'tiles/floor_crypt.webp' },
+  // Chão por fase (`theme.floorTile`); sem o arquivo, a arena usa o da Cripta.
+  { kind: 'image', key: 'floor_training', texture: 'tiles/floor_training.webp' },
+  { kind: 'image', key: 'floor_forest', texture: 'tiles/floor_forest.webp' },
   { kind: 'image', key: 'wall_trim_crypt', texture: 'tiles/wall_trim_crypt.webp' },
 ];
 

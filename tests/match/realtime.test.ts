@@ -20,14 +20,14 @@ import { createRunState } from '../../src/match/RunState';
 import { matchModeFrom } from '../../src/scenes/matchMode';
 
 const data = loadGameData();
-const chapter = data.chapters['chapter_1']!;
+const chapter = data.stages['crypt_obsidian']!;
 const cfg = loadRealtimeDef();
 /** Frames de 60 Hz por segundo de jogo na velocidade 1× (2 ciclos por frame). */
 const FPS = 60;
 const M1 = data.rules.speed.multipliers[0]!;
 
 function match(seed = 3): Match {
-  return new Match(data, 'chapter_1', new Rng(seed), {}, undefined, { realtime: cfg });
+  return new Match(data, 'crypt_obsidian', new Rng(seed), {}, undefined, { realtime: cfg });
 }
 
 /** Avança `sec` segundos de jogo; escolhe a 1ª runa em cada Draft. Para no fim da run. */
@@ -227,7 +227,7 @@ describe('Tempo real — RunController', () => {
     const banners: string[] = [];
     bus.on('run:state', (s) => states.push(s));
     bus.on('run:banner', (b) => banners.push(b.text));
-    const rc = new RunController({ data, chapterId: 'chapter_1', rng: new Rng(2), bus, recordRun: async () => {}, profile: null, realtime: cfg });
+    const rc = new RunController({ data, stageId: 'crypt_obsidian', rng: new Rng(2), bus, recordRun: async () => {}, profile: null, realtime: cfg });
     expect(banners).toEqual([]);
     expect(states.at(-1)).toMatchObject({ clock: 0, level: 1, xp: 0, xpNext: cfg.xp.firstLevel, orbs: 1, phase: 'aim' });
     expect(rc.launch(-Math.PI / 2, 10)).toBe(true);

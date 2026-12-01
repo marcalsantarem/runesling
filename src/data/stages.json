@@ -8,7 +8,7 @@
     "firstWinGold": 30,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 7,
+    "totalWaves": 8,
     "draftWaves": [2, 4, 6],
     "draftChoices": 3,
     "perkPool": [
@@ -29,16 +29,16 @@
       "bastion_heal",
       "arcane_flow"
     ],
-    "fixedSpawns": {"7": ["boss_training_dummy"]},
+    "fixedSpawns": {"8": ["boss_training_dummy"]},
     "poolByWave": [
       {"fromWave": 1, "weights": {"training_dummy": 100}},
       {"fromWave": 3, "weights": {"training_dummy": 70, "training_dummy_shield": 30}}
     ],
-    "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"7": 1}},
+    "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"8": 1}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {"boss_training_dummy": {"x": 180, "y": 76}}},
     "hpMult": 0.6,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 3.0, "endIntervalSec": 2.0, "rampSec": 105},
-    "timing": {"durationSec": 105, "minibossAtSec": null, "bossAtSec": 105}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 3.0, "endIntervalSec": 2.0, "rampSec": 120},
+    "timing": {"durationSec": 120, "minibossAtSec": null, "bossAtSec": 120}
   },
   "forest_1": {
     "id": "forest_1",
@@ -49,8 +49,8 @@
     "firstWinGold": 30,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 8,
-    "draftWaves": [2, 4, 6, 7],
+    "totalWaves": 11,
+    "draftWaves": [2, 4, 6, 7, 9],
     "draftChoices": 3,
     "perkPool": [
       "chain_lightning",
@@ -77,8 +77,8 @@
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
     "hpMult": 0.6,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.8, "endIntervalSec": 1.8, "rampSec": 120},
-    "timing": {"durationSec": 120, "minibossAtSec": null, "bossAtSec": null}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.8, "endIntervalSec": 1.8, "rampSec": 180},
+    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": null}
   },
   "forest_2": {
     "id": "forest_2",
@@ -89,8 +89,8 @@
     "firstWinGold": 35,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 8,
-    "draftWaves": [2, 4, 6, 7],
+    "totalWaves": 11,
+    "draftWaves": [2, 4, 6, 7, 9],
     "draftChoices": 3,
     "perkPool": [
       "chain_lightning",
@@ -117,8 +117,8 @@
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
     "hpMult": 0.65,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.7, "endIntervalSec": 1.7, "rampSec": 135},
-    "timing": {"durationSec": 135, "minibossAtSec": null, "bossAtSec": null}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.7, "endIntervalSec": 1.7, "rampSec": 180},
+    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": null}
   },
   "forest_3": {
     "id": "forest_3",
@@ -129,8 +129,8 @@
     "firstWinGold": 40,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 9,
-    "draftWaves": [2, 4, 6, 7],
+    "totalWaves": 11,
+    "draftWaves": [2, 4, 6, 7, 9],
     "draftChoices": 3,
     "perkPool": [
       "chain_lightning",
@@ -154,13 +154,13 @@
     "poolByWave": [
       {"fromWave": 1, "weights": {"slime": 100}},
       {"fromWave": 3, "weights": {"slime": 70, "mushroom": 30}},
-      {"fromWave": 6, "weights": {"slime": 60, "mushroom": 40}}
+      {"fromWave": 7, "weights": {"slime": 60, "mushroom": 40}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
     "hpMult": 0.65,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.6, "endIntervalSec": 1.6, "rampSec": 150},
-    "timing": {"durationSec": 150, "minibossAtSec": null, "bossAtSec": null}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.6, "endIntervalSec": 1.6, "rampSec": 180},
+    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": null}
   },
   "forest_4": {
     "id": "forest_4",
@@ -171,7 +171,7 @@
     "firstWinGold": 45,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 10,
+    "totalWaves": 11,
     "draftWaves": [2, 4, 6, 7, 9],
     "draftChoices": 3,
     "perkPool": [
@@ -200,8 +200,8 @@
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
     "hpMult": 0.7,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.6, "endIntervalSec": 1.5, "rampSec": 165},
-    "timing": {"durationSec": 165, "minibossAtSec": null, "bossAtSec": null}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.6, "endIntervalSec": 1.5, "rampSec": 180},
+    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": null}
   },
   "forest_5": {
     "id": "forest_5",
@@ -212,8 +212,8 @@
     "firstWinGold": 70,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 11,
-    "draftWaves": [2, 4, 6, 7, 9],
+    "totalWaves": 14,
+    "draftWaves": [2, 4, 6, 7, 9, 11, 13],
     "draftChoices": 3,
     "perkPool": [
       "chain_lightning",
@@ -233,16 +233,16 @@
       "bastion_heal",
       "arcane_flow"
     ],
-    "fixedSpawns": {"11": ["boss_gravedigger"]},
+    "fixedSpawns": {"14": ["boss_gravedigger"]},
     "poolByWave": [
       {"fromWave": 1, "weights": {"slime": 70, "mushroom": 30}},
-      {"fromWave": 4, "weights": {"slime": 55, "mushroom": 45}}
+      {"fromWave": 5, "weights": {"slime": 55, "mushroom": 45}}
     ],
-    "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"11": 1}},
+    "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"14": 1}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {"boss_gravedigger": {"x": 180, "y": 76}}},
     "hpMult": 0.75,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.5, "endIntervalSec": 1.4, "rampSec": 180},
-    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": 180}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.5, "endIntervalSec": 1.4, "rampSec": 240},
+    "timing": {"durationSec": 240, "minibossAtSec": null, "bossAtSec": 240}
   },
   "forest_6": {
     "id": "forest_6",
@@ -324,8 +324,8 @@
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
     "hpMult": 0.8,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.4, "endIntervalSec": 1.3, "rampSec": 195},
-    "timing": {"durationSec": 195, "minibossAtSec": null, "bossAtSec": null}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.4, "endIntervalSec": 1.3, "rampSec": 180},
+    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": null}
   },
   "forest_8": {
     "id": "forest_8",
@@ -336,8 +336,8 @@
     "firstWinGold": 65,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 12,
-    "draftWaves": [2, 4, 6, 7, 9, 11],
+    "totalWaves": 11,
+    "draftWaves": [2, 4, 6, 7, 9],
     "draftChoices": 3,
     "perkPool": [
       "chain_lightning",
@@ -361,13 +361,13 @@
     "poolByWave": [
       {"fromWave": 1, "weights": {"slime": 60, "mushroom": 20, "boar": 20}},
       {"fromWave": 3, "weights": {"slime": 45, "mushroom": 20, "boar": 20, "slime_big": 15}},
-      {"fromWave": 7, "weights": {"slime": 35, "mushroom": 20, "boar": 25, "slime_big": 20}}
+      {"fromWave": 6, "weights": {"slime": 35, "mushroom": 20, "boar": 25, "slime_big": 20}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
     "hpMult": 0.8,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.4, "endIntervalSec": 1.2, "rampSec": 210},
-    "timing": {"durationSec": 210, "minibossAtSec": null, "bossAtSec": null}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.4, "endIntervalSec": 1.2, "rampSec": 180},
+    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": null}
   },
   "forest_9": {
     "id": "forest_9",
@@ -378,8 +378,8 @@
     "firstWinGold": 70,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 13,
-    "draftWaves": [2, 4, 6, 7, 9, 11],
+    "totalWaves": 11,
+    "draftWaves": [2, 4, 6, 7, 9],
     "draftChoices": 3,
     "perkPool": [
       "chain_lightning",
@@ -402,13 +402,13 @@
     "fixedSpawns": {},
     "poolByWave": [
       {"fromWave": 1, "weights": {"slime": 50, "mushroom": 20, "boar": 20, "slime_big": 10}},
-      {"fromWave": 6, "weights": {"slime": 35, "mushroom": 20, "boar": 25, "slime_big": 20}}
+      {"fromWave": 5, "weights": {"slime": 35, "mushroom": 20, "boar": 25, "slime_big": 20}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
     "hpMult": 0.85,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.3, "endIntervalSec": 1.2, "rampSec": 225},
-    "timing": {"durationSec": 225, "minibossAtSec": null, "bossAtSec": null}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.3, "endIntervalSec": 1.2, "rampSec": 180},
+    "timing": {"durationSec": 180, "minibossAtSec": null, "bossAtSec": null}
   },
   "forest_10": {
     "id": "forest_10",
@@ -419,7 +419,7 @@
     "firstWinGold": 100,
     "theme": {"floorTile": "floor_crypt", "torchColor": "#ff8c32", "ambientDustColor": "#00cec9"},
     "arenaId": "arena_crypt_standard",
-    "totalWaves": 14,
+    "totalWaves": 17,
     "draftWaves": [2, 4, 6, 7, 9, 11, 13],
     "draftChoices": 3,
     "perkPool": [
@@ -440,16 +440,16 @@
       "bastion_heal",
       "arcane_flow"
     ],
-    "fixedSpawns": {"14": ["miniboss_slime"]},
+    "fixedSpawns": {"17": ["miniboss_slime"]},
     "poolByWave": [
       {"fromWave": 1, "weights": {"slime": 45, "mushroom": 20, "boar": 20, "slime_big": 15}},
-      {"fromWave": 6, "weights": {"slime": 30, "mushroom": 20, "boar": 25, "slime_big": 25}}
+      {"fromWave": 7, "weights": {"slime": 30, "mushroom": 20, "boar": 25, "slime_big": 25}}
     ],
-    "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"14": 1}},
+    "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"17": 1}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {"miniboss_slime": {"x": 180, "y": 76}}},
     "hpMult": 0.9,
-    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.3, "endIntervalSec": 1.1, "rampSec": 240},
-    "timing": {"durationSec": 240, "minibossAtSec": null, "bossAtSec": 240}
+    "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.3, "endIntervalSec": 1.1, "rampSec": 300},
+    "timing": {"durationSec": 300, "minibossAtSec": null, "bossAtSec": 300}
   },
   "crypt_obsidian": {
     "id": "crypt_obsidian",

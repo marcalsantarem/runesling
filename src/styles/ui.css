@@ -310,16 +310,89 @@
   position: relative;
   z-index: 2;
 }
-.rs-map { position: relative; flex: 1; min-height: 0; }
-.rs-map-box {
+.rs-map { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* Fases no mapa (T-108, decisão 97): fita do capítulo + trilha rolável de nós (Campo de treino embaixo). */
+.rs-map-head { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0 4px; position: relative; z-index: 4; }
+.rs-stage-caption { font: 800 11px var(--rs-font-ui); letter-spacing: .08em; color: var(--rs-body); text-shadow: 0 1px 0 #000, 0 0 4px #000; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+.rs-trail-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+.rs-trail-scroll::-webkit-scrollbar { display: none; }
+.rs-trail { position: relative; width: 100%; max-width: 390px; margin: 0 auto; }
+.rs-trail-head {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 390px;
-  height: 524px;
-  margin: -262px 0 0 -195px;
-  transform: scale(var(--rs-map-s, 1));
+  transform: translate(-50%, -50%);
+  padding: 3px 12px;
+  border-radius: 10px;
+  background: rgba(8, 9, 14, .72);
+  font: 800 9px var(--rs-font-ui);
+  letter-spacing: .16em;
+  color: var(--rs-gold);
+  white-space: nowrap;
+  z-index: 3;
 }
+.rs-stage-node {
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: var(--rs-body);
+  background: radial-gradient(circle at 50% 40%, #33394d, #11131c);
+  box-shadow: inset 0 0 0 3px var(--rs-ink), inset 0 0 0 6px #6b5a2e, inset 0 0 0 8px var(--rs-ink), 0 5px 0 #05060a;
+  -webkit-tap-highlight-color: transparent;
+}
+.rs-stage-node.is-boss { width: 62px; height: 62px; }
+.rs-stage-node.rs-node-cur { width: 70px; height: 70px; }
+.rs-stage-node.rs-node-lock { cursor: default; }
+.rs-stage-node:focus-visible { outline: 3px solid var(--rs-cyan); outline-offset: 4px; }
+.rs-stage-node.is-won:not(.rs-node-cur) { box-shadow: inset 0 0 0 3px var(--rs-ink), inset 0 0 0 6px var(--rs-gold), inset 0 0 0 8px var(--rs-ink), 0 5px 0 #05060a; }
+.rs-stage-node .rs-node-pic { inset: 12%; z-index: 0; }
+.rs-stage-node.rs-node-lock .rs-node-pic { filter: grayscale(1) brightness(.4) contrast(1.3); opacity: .85; }
+.rs-stage-num { position: relative; font: 900 22px var(--rs-font-title); color: var(--rs-cream); text-shadow: 0 2px 0 #000; }
+.rs-stage-node.rs-node-lock .rs-stage-num { opacity: .35; }
+.rs-stage-lock { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; }
+.rs-stage-check {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--rs-emerald, #2ecc71);
+  box-shadow: 0 0 0 2px var(--rs-ink);
+  z-index: 2;
+}
+.rs-stage-label {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+  font: 800 9px var(--rs-font-ui);
+  letter-spacing: .14em;
+  color: var(--rs-label);
+  text-shadow: 0 1px 0 #000, 0 0 4px #000;
+}
+.rs-stage-label.is-left { left: auto; right: calc(100% + 10px); text-align: right; }
+.rs-stage-label b { display: block; width: max-content; max-width: 116px; white-space: normal; line-height: 1.1; font: 900 14px/1.1 var(--rs-font-title); letter-spacing: .03em; color: var(--rs-body); }
+.rs-stage-label.is-left b { margin-left: auto; }
+.rs-node-cur .rs-stage-label b { color: var(--rs-gold); }
+.rs-node-lock .rs-stage-label b { color: var(--rs-label); }
 .rs-map-path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rs-road { stroke: rgba(0, 0, 0, .45); stroke-width: 18; fill: none; stroke-linecap: round; }
 .rs-road-locked { stroke: #4a5168; stroke-width: 4; fill: none; stroke-dasharray: 2 12; stroke-linecap: round; }
@@ -339,28 +412,10 @@
   animation: rs-drift 9s ease-in-out infinite alternate;
 }
 .rs-fog-2 { top: 130px; opacity: .6; animation-duration: 12s; animation-delay: -4s; }
-.rs-wavedot {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #2b3040;
-  border: 2px solid var(--rs-ink);
-  transform: translate(-50%, -50%);
-}
-.rs-wavedot.is-on { background: var(--rs-gold); }
 .rs-atlas { display: block; background-repeat: no-repeat; }
 .rs-atlas.has-art {
   background-size: calc(var(--aw) / var(--fw) * 100%) calc(var(--ah) / var(--fw) * 100%);
   background-position: calc(var(--fx) / (var(--aw) - var(--fw)) * 100%) calc(var(--fy) / (var(--ah) - var(--fw)) * 100%);
-}
-.rs-token {
-  position: absolute;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  opacity: .9;
-  background-color: #191c27;
-  box-shadow: 0 4px 0 #05060a;
 }
 .rs-node { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); z-index: 1; }
 .rs-node-lock {
@@ -389,20 +444,8 @@
   pointer-events: none;
 }
 .rs-node-cur::after { animation-delay: 1s; }
-.rs-node-label {
-  position: absolute;
-  z-index: 2;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  text-align: center;
-  font: 800 10px var(--rs-font-ui);
-  letter-spacing: .16em;
-  color: var(--rs-label);
-  text-shadow: 0 1px 0 #000;
-}
-.rs-node-label b { display: block; font: 900 15px var(--rs-font-title); letter-spacing: .04em; color: var(--rs-body); }
-.rs-node-label-left { transform: none; text-align: left; }
-.rs-map-ribbon { position: absolute; width: 272px; z-index: 3; padding: 0 5%; }
+.rs-map-ribbon { width: 330px; max-width: 92%; padding: 0 30px; }
+.rs-map-ribbon .rs-ribbon-text { letter-spacing: .1em; }
 /* Rodapé: JOGAR, Talentos, som e ajustes */
 .rs-menu-foot { position: relative; flex: none; width: 100%; max-width: 390px; height: 128px; margin: 0 auto; z-index: 2; }
 .rs-btn-play { position: absolute; left: 4.6%; top: 0; width: 206px; }
@@ -670,6 +713,43 @@
 .rs-banner.is-two .rs-ribbon-text { white-space: normal; text-align: center; line-height: 1.05; overflow: visible; }
 .rs-banner-kicker { display: block; font: 800 11px var(--rs-font-ui); letter-spacing: .18em; color: #ffd98a; }
 .rs-banner-name { display: block; margin-top: 2px; font-size: 19px; letter-spacing: .04em; overflow-wrap: anywhere; }
+.rs-banner-stage {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--rs-field-y) + var(--rs-field-h) * .5 + 44px);
+  transform: translateX(-50%);
+  max-width: 92%;
+  padding: 3px 12px;
+  border-radius: 10px;
+  background: rgba(8, 9, 14, .78);
+  font: 800 11px var(--rs-font-ui);
+  letter-spacing: .08em;
+  color: var(--rs-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 6;
+}
+/* Dicas do Campo de treino (T-108): balão sem toque, acima da barra de baixo; não bloqueia a mira. */
+.rs-tip {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--rs-field-y) + var(--rs-field-h) * .16);
+  transform: translateX(-50%);
+  width: min(320px, 88%);
+  padding: 8px 14px 9px;
+  border-radius: 14px;
+  background: rgba(8, 9, 14, .82);
+  box-shadow: inset 0 0 0 1.5px rgba(254, 202, 87, .55), 0 4px 0 rgba(5, 6, 10, .7);
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+  animation: rs-tip-in .3s ease-out;
+}
+.rs-tip-kicker { display: block; font: 800 9px var(--rs-font-ui); letter-spacing: .2em; color: var(--rs-gold); text-transform: uppercase; }
+.rs-tip-text { display: block; margin-top: 2px; font: 700 13px/1.3 var(--rs-font-ui); color: var(--rs-cream); }
+@keyframes rs-tip-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .rs-banner.is-shown { animation: rs-banner-in .45s cubic-bezier(.2, 1.4, .4, 1); }
 
 /* ---------- Modais (Runas, Fim de run, Pausa, Configurações) ---------- */
@@ -1054,8 +1134,13 @@
 }
 .rs-end-tag-record { color: #1a1206; text-shadow: none; background: linear-gradient(#ffe7a3, var(--rs-gold)); box-shadow: 0 0 10px rgba(254, 202, 87, .5); }
 .rs-end-tag-boss { color: var(--rs-cream); background: linear-gradient(#a8323e, #6e1620); }
+/* T-108: bônus da 1ª vitória e fase liberada (2 linhas curtas sob os selos). */
+.rs-end-unlock { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; text-align: center; }
+.rs-end-unlock-gold { font: 800 13px var(--rs-font-ui); letter-spacing: .06em; color: var(--rs-gold); text-shadow: 0 1px 0 #000; }
+.rs-end-unlock-stage { font: 800 12px var(--rs-font-ui); letter-spacing: .04em; color: var(--rs-emerald); text-shadow: 0 1px 0 #000; }
 @media (max-height: 700px) {
-  .rs-modal-end.has-tags .rs-end-sub { display: none; }
+  .rs-modal-end.has-tags .rs-end-sub,
+  .rs-modal-end.has-unlock .rs-end-sub { display: none; }
   .rs-summary-row .rs-trio-cell b { font-size: 21px; }
 }
 @media (max-width: 370px) {

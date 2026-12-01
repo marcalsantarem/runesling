@@ -1,6 +1,6 @@
 /** Modais da partida: Draft de runas, Fim de run e Pausa. */
 import type { ItemDrop } from '../core/events';
-import { loadGameData, type GameData, type PerkId, type Synergy } from '../data/types';
+import { LEGACY_STAGE_ID, loadGameData, type GameData, type PerkId, type Synergy } from '../data/types';
 import { itemCell, itemDef, rarityName, tint } from './items';
 import { artIcon, atlasFrame, el, icon, ICONS, plate, ribbon, show } from './dom';
 import type { PlayerSettings } from '../meta/profile';
@@ -173,6 +173,19 @@ export interface EndOpen {
   goldEarned: number;
   items?: readonly ItemDrop[];
   realtime?: EndRealtime;
+  /** Fase jogada (T-108): nome, chefe e o que a vitória rendeu (`profile.lastRunOutcome()`). */
+  stage?: EndStage;
+}
+
+export interface EndStage {
+  id: string;
+  /** Nome completo ("Bosque das Lápides — Fase 5"). */
+  name: string;
+  /** Chefe da fase (medalhão da vitória), se houver. */
+  bossId?: string | undefined;
+  firstWinGold: number;
+  /** Nomes das fases liberadas agora. */
+  unlocked: readonly string[];
 }
 
 export interface EndView extends ModalView {
@@ -210,6 +223,10 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
   const recordTag = tag('rs-end-tag-record', t('end.newRecord'), 'end-record');
   const bossTag = tag('rs-end-tag-boss', t('end.boss'), 'end-boss');
   const tags = el('div', { className: 'rs-end-tags', attrs: { 'data-ui': 'end-tags' } }, [recordTag, bossTag]);
+  // T-108: bônus da 1ª vitória e fase liberada.
+  const firstWin = el('span', { className: 'rs-end-unlock-gold', attrs: { 'data-ui': 'end-firstwin' } });
+  const unlockedLine = el('span', { className: 'rs-end-unlock-stage', attrs: { 'data-ui': 'end-unlocked' } });
+  const unlock = el('div', { className: 'rs-end-unlock', attrs: { 'data-ui': 'end-unlock', role: 'status' } }, [firstWin, unlockedLine]);
   const gold = el('b', { className: 'rs-text-gold', attrs: { 'data-ui': 'end-gold' } });
   // Itens ganhos na run (T-079, `run:ended.items`); some quando não veio nenhum.
   const endItemsRow = el('div', { className: 'rs-end-items-row' });
@@ -236,6 +253,7 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
       titleRibbon.node,
       sub,
       tags,
+      unlock,
       el('div', { className: 'rs-summary' }, [
         ...rivets,
         el('div', { className: 'rs-summary-in' }, [
@@ -263,13 +281,28 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     endItemsRow.replaceChildren(...items.map((i) => endItem(data, i)));
     show(endItems, items.length > 0);
     root.classList.toggle('has-items', items.length > 0);
-    title.textContent = r.won ? t('end.victory') : t('end.defeat');
+    const st = r.stage;
+    // Cripta (ou fluxo sem fase) mantém "CRIPTA CONQUISTADA"; as outras fases, "FASE VENCIDA".
+    const stageWin = r.won && st !== undefined && st.id !== LEGACY_STAGE_ID;
+    title.textContent = r.won ? t(stageWin ? 'end.victoryStage' : 'end.victory') : t('end.defeat');
+    if (game) {
+      const pic = (r.won && st?.bossId) || bossId;
+      if (pic) atlasFrame(bossPic, 'enemies', game.enemies[pic]?.spriteKey ?? pic);
+    }
     titleRibbon.node.classList.toggle('is-victory', r.won);
     titleRibbon.node.classList.toggle('is-defeat', !r.won);
     emblem.classList.toggle('is-victory', r.won);
     root.classList.toggle('is-victory', r.won);
     root.classList.toggle('is-defeat', !r.won);
-    sub.textContent = r.won ? t('end.victorySub') : t('end.defeatSub');
+    sub.textContent = r.won ? (stageWin && st ? t('end.victorySubStage', { name: st.name }) : t('end.victorySub')) : t('end.defeatSub');
+    const gold1 = r.won ? (st?.firstWinGold ?? 0) : 0;
+    const unlockedNames = r.won ? (st?.unlocked ?? []) : [];
+    firstWin.textContent = gold1 > 0 ? t('end.firstWin', { gold: gold1 }) : '';
+    unlockedLine.textContent = unlockedNames.length > 0 ? t('end.unlocked', { name: unlockedNames.join(', ') }) : '';
+    show(firstWin, gold1 > 0);
+    show(unlockedLine, unlockedNames.length > 0);
+    show(unlock, gold1 > 0 || unlockedNames.length > 0);
+    root.classList.toggle('has-unlock', gold1 > 0 || unlockedNames.length > 0);
     wave.textContent = t('end.waveValue', { wave: r.wave, total: r.totalWaves });
     const rt = r.realtime;
     show(waveRow, !rt);

@@ -2,20 +2,20 @@
  * Ondas (GDD §3.1): spawn por poolByWave/fixedSpawns/waveSize/spawnLayout, ondas de draft e sorteio de runas.
  * Toda aleatoriedade pelo RNG injetado.
  */
-import type { ChapterDef, GameData, PerkId } from '../data/types';
+import type { GameData, PerkId, StageContentDef } from '../data/types';
 import type { RandomSource } from './rng';
 import { addEnemy, hasPerk, type RunState } from './RunState';
 
 const FREE_X_ATTEMPTS = 25;
 
-export function waveSize(chapter: ChapterDef, wave: number): number {
+export function waveSize(chapter: StageContentDef, wave: number): number {
   const ws = chapter.waveSize;
   const o = ws.overrides[String(wave)];
   if (o !== undefined) return o;
   return ws.base + Math.min(ws.maxExtra, Math.floor(wave / ws.wavesPerExtra));
 }
 
-export function poolForWave(chapter: ChapterDef, wave: number): { readonly [enemyId: string]: number } {
+export function poolForWave(chapter: StageContentDef, wave: number): { readonly [enemyId: string]: number } {
   let weights = chapter.poolByWave[0]!.weights;
   for (const e of chapter.poolByWave) if (e.fromWave <= wave) weights = e.weights;
   return weights;
@@ -34,11 +34,11 @@ export function pickWeighted(weights: { readonly [id: string]: number }, rng: Ra
   return last;
 }
 
-export function isDraftWave(chapter: ChapterDef, wave: number): boolean {
+export function isDraftWave(chapter: StageContentDef, wave: number): boolean {
   return chapter.draftWaves.includes(wave);
 }
 
-function findFreeX(state: RunState, chapter: ChapterDef, y: number, r: number, rng: RandomSource): number {
+function findFreeX(state: RunState, chapter: StageContentDef, y: number, r: number, rng: RandomSource): number {
   const L = chapter.spawnLayout;
   for (let a = 0; a < FREE_X_ATTEMPTS; a++) {
     const x = L.minX + rng.next() * (L.maxX - L.minX);
@@ -55,7 +55,7 @@ function findFreeX(state: RunState, chapter: ChapterDef, y: number, r: number, r
 }
 
 /** Gera os inimigos da onda `wave` no estado. Retorna quantos foram criados. */
-export function spawnWave(state: RunState, data: GameData, chapter: ChapterDef, wave: number, rng: RandomSource): number {
+export function spawnWave(state: RunState, data: GameData, chapter: StageContentDef, wave: number, rng: RandomSource): number {
   const L = chapter.spawnLayout;
   const W = data.rules.world.width;
   const fixed = chapter.fixedSpawns[String(wave)];
@@ -81,7 +81,7 @@ export function spawnWave(state: RunState, data: GameData, chapter: ChapterDef, 
 }
 
 /** Sorteia `count` runas distintas: repetíveis sempre elegíveis; não repetíveis só se ainda não obtidas. */
-export function rollDraft(state: RunState, data: GameData, chapter: ChapterDef, rng: RandomSource, count = chapter.draftChoices): PerkId[] {
+export function rollDraft(state: RunState, data: GameData, chapter: StageContentDef, rng: RandomSource, count = chapter.draftChoices): PerkId[] {
   const pool: PerkId[] = [];
   for (const id of chapter.perkPool) {
     const perk = data.perks[id as PerkId];

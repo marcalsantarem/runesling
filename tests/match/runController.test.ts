@@ -10,7 +10,7 @@ import { HudTracker, RunController, toUiRunState, uiPhase, waveBanner } from '..
 import { createRunState, finalGold } from '../../src/match/RunState';
 
 const data = loadGameData();
-const chapter = data.chapters['chapter_1']!;
+const chapter = data.stages['crypt_obsidian']!;
 
 type Log = { [K in keyof GameEvents]?: GameEvents[K][] };
 
@@ -24,7 +24,7 @@ function setup(seed = 7) {
   const records: RunResult[] = [];
   const run = new RunController({
     data,
-    chapterId: 'chapter_1',
+    stageId: 'crypt_obsidian',
     rng: new Rng(seed),
     bus,
     recordRun: async (r) => {
@@ -96,9 +96,9 @@ describe('RunController — fluxo pelo bus', () => {
     expect(log['run:state']!.length).toBeLessThan(frames / 3);
   });
 
-  it('decisão 27: normal = 2 ciclos por frame, rápido = 3 (rules.speed.multipliers)', () => {
+  it('decisões 27/104: normal = 2 ciclos por frame, rápido = 4 (2×, rules.speed.multipliers)', () => {
     const { run } = setup();
-    expect(data.rules.speed.multipliers).toEqual([2, 3]);
+    expect(data.rules.speed.multipliers).toEqual([2, 4]);
     const calls: number[] = [];
     const orig = run.match.step.bind(run.match);
     run.match.step = (k?: number) => {
@@ -109,7 +109,7 @@ describe('RunController — fluxo pelo bus', () => {
     run.frame();
     run.toggleSpeed();
     run.frame();
-    expect(calls).toEqual([2, 3]);
+    expect(calls).toEqual([2, 4]);
   });
 
   it('ui:toggleSpeed, ui:pause e ui:recall', () => {
@@ -218,7 +218,7 @@ describe('RunController — velocidade salva no perfil (T-090)', () => {
   function makeRun(bus: EventBus<GameEvents>, profile?: PlayerProfile | null): RunController {
     return new RunController({
       data,
-      chapterId: 'chapter_1',
+      stageId: 'crypt_obsidian',
       rng: new Rng(7),
       bus,
       recordRun: async () => {},

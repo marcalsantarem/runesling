@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { RandomSource } from '../../match/rng';
 import { dashedPolyline, ensureCanvasTexture, glowTexture } from './draw';
 import { COLOR } from './palette';
-import { FLOOR_TILE_WORLD, hasTexture, TEX_FLOOR, TEX_WALL_TRIM, tileScaleFor, WALL_TRIM_WORLD } from './sprites';
+import { FLOOR_TILE_WORLD, floorTextureFor, hasTexture, TEX_WALL_TRIM, tileScaleFor, WALL_TRIM_WORLD } from './sprites';
 
 const GRID = 45;
 const TORCHES: readonly (readonly [number, number])[] = [
@@ -28,7 +28,7 @@ function strokeWalls(ctx: CanvasRenderingContext2D, width: number, height: numbe
 
 /**
  * Fundo de obsidiana, grade, paredes, tochas, poeira arcana e linha da barreira. Chave de textura: `arena_bg`.
- * Com `floor_crypt`/`wall_trim_crypt` carregados (M4): chão tileable + vinheta (`arena_vignette`) e moldura lateral.
+ * Com o chão da fase (`floorTile`, ou `floor_crypt` de reserva) e `wall_trim_crypt` carregados: chão tileable + vinheta (`arena_vignette`) e moldura lateral.
  */
 export class ArenaView {
   private readonly torches: Phaser.GameObjects.Image[] = [];
@@ -36,9 +36,18 @@ export class ArenaView {
   private readonly dustSpeed: Float32Array;
   private readonly height: number;
 
-  constructor(scene: Phaser.Scene, width: number, height: number, barrierY: number, res: number, rng: RandomSource) {
+  constructor(
+    scene: Phaser.Scene,
+    width: number,
+    height: number,
+    barrierY: number,
+    res: number,
+    rng: RandomSource,
+    floorTile?: string,
+  ) {
     this.height = height;
-    if (hasTexture(scene.textures, TEX_FLOOR)) this.addFloor(scene, width, height, res);
+    const floorKey = floorTextureFor(scene.textures, floorTile);
+    if (hasTexture(scene.textures, floorKey)) this.addFloor(scene, width, height, res, floorKey);
     else this.addProceduralBg(scene, width, height, res);
     if (hasTexture(scene.textures, TEX_WALL_TRIM)) this.addWallTrim(scene, width, height);
 
@@ -97,11 +106,11 @@ export class ArenaView {
   }
 
   /** Chão tileable (512 px → FLOOR_TILE_WORLD) sob uma vinheta da paleta, com as linhas das paredes. */
-  private addFloor(scene: Phaser.Scene, width: number, height: number, res: number): void {
-    const floor = scene.add.tileSprite(0, 0, width, height, TEX_FLOOR).setOrigin(0);
-    const k = tileScaleFor(scene.textures.get(TEX_FLOOR).getSourceImage().width, FLOOR_TILE_WORLD);
+  private addFloor(scene: Phaser.Scene, width: number, height: number, res: number, key: string): void {
+    const floor = scene.add.tileSprite(0, 0, width, height, key).setOrigin(0);
+    const k = tileScaleFor(scene.textures.get(key).getSourceImage().width, FLOOR_TILE_WORLD);
     floor.setTileScale(k, k);
-    const key = ensureCanvasTexture(scene, 'arena_vignette', width, height, res, (ctx) => {
+    const vignette = ensureCanvasTexture(scene, 'arena_vignette', width, height, res, (ctx) => {
       const g = ctx.createRadialGradient(width * 0.5, height * 0.38, 20, width * 0.5, height * 0.5, height * 0.68);
       g.addColorStop(0, 'rgba(13,16,32,0.15)');
       g.addColorStop(0.62, 'rgba(13,16,32,0.45)');
@@ -110,7 +119,7 @@ export class ArenaView {
       ctx.fillRect(0, 0, width, height);
       strokeWalls(ctx, width, height);
     });
-    scene.add.image(0, 0, key).setOrigin(0).setDisplaySize(width, height);
+    scene.add.image(0, 0, vignette).setOrigin(0).setDisplaySize(width, height);
   }
 
   /** Moldura nas paredes laterais: faixa vertical repetida, espelhada à direita. */

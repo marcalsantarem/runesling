@@ -2,12 +2,23 @@
  * Tela inicial (mapa da expedição, decisão 45: `docs/mockups/tela-inicial-final.html`) e Talentos
  * (`docs/mockups/telas-estilo.html`). As duas são "abas" da mesma tela de menu.
  */
-import type { GameData, TalentStat } from '../data/types';
+import type { GameData, StageDef, TalentStat } from '../data/types';
+import { isUnlocked, isWon, stageOrder } from '../meta/stages';
 import type { PlayerData, PlayerProfile, TalentId } from '../meta/profile';
 import { createEquipment } from './equipment';
 import { createSettingsControls, type SettingsHandlers } from './settings';
 import { artIcon, atlasFrame, el, icon, iconButton, ICONS, plate, ribbon, show } from './dom';
-import { chapterName, enemyName, formatTime, t, talentDesc, talentName } from './strings';
+import {
+  enemyName,
+  formatTime,
+  stageChapterTitle,
+  stageFullName,
+  stageNumber,
+  stageShortName,
+  t,
+  talentDesc,
+  talentName,
+} from './strings';
 
 // TEMP T-061: remover antes do M7. Flag única do botão "Resetar save" da tela inicial.
 export const TEMP_RESET_SAVE = true;
@@ -23,6 +34,8 @@ export interface MenuView {
 export interface MenuHandlers extends SettingsHandlers {
   onPlay(): void;
   onBuy(id: TalentId): void;
+  /** Toque numa fase liberada do mapa (T-108). */
+  onSelectStage?(id: string): void;
   /** TEMP T-061: remover antes do M7. */
   onResetSave?(): void;
 }
@@ -59,26 +72,53 @@ export function pct(v: number): number {
   return Math.round(v * 100);
 }
 
-/** Chefe do capítulo: o inimigo fixo da última onda. */
-function chapterBoss(game: GameData): string | undefined {
-  const chapter = Object.values(game.chapters)[0];
-  if (!chapter) return undefined;
-  const waves = Object.keys(chapter.fixedSpawns).map(Number).sort((a, b) => b - a);
+/** Chefe de uma fase: o inimigo-chefe fixo da última onda com chefe (null se a fase não tem chefe, decisão 95). */
+export function stageBoss(game: GameData, stageId: string): string | undefined {
+  const stage = game.stages[stageId];
+  if (!stage || stage.timing.bossAtSec === null) return undefined;
+  const waves = Object.keys(stage.fixedSpawns).map(Number).sort((a, b) => b - a);
   for (const w of waves) {
-    const id = chapter.fixedSpawns[String(w)]?.find((e) => game.enemies[e]?.isBoss);
+    const id = stage.fixedSpawns[String(w)]?.find((e) => game.enemies[e]?.isBoss);
     if (id) return id;
   }
   return undefined;
 }
 
-/** Tamanho de projeto do mapa (coordenadas do mockup 390×844, faixa y 160–684). */
-export const MAP_W = 390;
-export const MAP_H = 524;
+/** Trilha do mapa (decisão 97): um nó por fase, de baixo (Campo de treino) para cima (fase extra). */
+export const TRAIL_STEP = 84;
+export const TRAIL_GAP = 46;
+export const TRAIL_PAD = 56;
+/** Coluna do nó (em % da largura): zigue-zague 28 → 50 → 72 → 50 (o Campo de treino começa à esquerda). */
+export function trailX(i: number): number {
+  return [28, 50, 72, 50][i % 4] ?? 50;
+}
 
-/** Escala do mapa para caber na área livre (nunca maior que 1,15×). */
-export function mapScale(w: number, h: number): number {
-  if (w <= 0 || h <= 0) return 1;
-  return Math.min(w / MAP_W, h / MAP_H, 1.15);
+export interface TrailPoint {
+  readonly id: string;
+  readonly x: number;
+  /** Distância do fundo da trilha (px). */
+  readonly y: number;
+  /** Cabeçalho de grupo antes deste nó (capítulo novo ou fase extra). */
+  readonly header: string | null;
+}
+
+/** Posições da trilha para a ordem de fases dada (puro; testável). */
+export function trailLayout(order: readonly StageDef[]): { points: TrailPoint[]; height: number } {
+  const points: TrailPoint[] = [];
+  let y = TRAIL_PAD;
+  let prevGroup: string | null = null;
+  order.forEach((s, i) => {
+    const group = s.kind === 'chapter' ? `c:${s.chapterId ?? ''}` : s.kind;
+    let header: string | null = null;
+    if (i > 0 && group !== prevGroup && s.kind !== 'training') {
+      header = s.kind === 'extra' ? t('stage.extraShort') : stageChapterTitle(s.id).toUpperCase();
+      y += TRAIL_GAP;
+    }
+    if (i > 0) y += TRAIL_STEP;
+    points.push({ id: s.id, x: trailX(i), y, header });
+    prevGroup = group;
+  });
+  return { points, height: y + TRAIL_PAD };
 }
 
 /** Sprite do atlas de inimigos em um nó do mapa (fallback: só o fundo do nó). */
@@ -88,33 +128,7 @@ function enemyArt(game: GameData, id: string, className: string): HTMLElement {
   return node;
 }
 
-function at(node: HTMLElement, x: number, y: number, size?: number): HTMLElement {
-  node.style.left = `${x}px`;
-  node.style.top = `${y}px`;
-  if (size !== undefined) {
-    node.style.width = `${size}px`;
-    node.style.height = `${size}px`;
-  }
-  return node;
-}
-
 const SVG_NS = 'http://www.w3.org/2000/svg';
-function mapPaths(): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'rs-map-path');
-  svg.setAttribute('viewBox', `0 160 ${MAP_W} ${MAP_H}`);
-  svg.setAttribute('aria-hidden', 'true');
-  const path = (cls: string, d: string) => {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('class', cls);
-    p.setAttribute('d', d);
-    svg.appendChild(p);
-  };
-  path('rs-road', 'M150 560 C 60 505, 70 440, 228 410 S 335 330, 262 292 S 120 262, 175 214');
-  path('rs-road-locked', 'M228 410 S 335 330, 262 292 S 120 262, 175 214');
-  path('rs-road-walk', 'M150 560 C 60 505, 70 440, 228 410');
-  return svg;
-}
 
 /** Recorde do perfil (contrato M9): melhor tempo e chefe vencido; saves sem os campos → 0 e `false`. */
 export function readRecord(data: Readonly<PlayerData> | null): { bestTimeSec: number; bossDefeated: boolean } {
@@ -124,10 +138,6 @@ export function readRecord(data: Readonly<PlayerData> | null): { bestTimeSec: nu
 }
 
 export function createMenu(game: GameData, h: MenuHandlers): MenuView {
-  const chapter = Object.values(game.chapters)[0];
-  const bossId = chapterBoss(game);
-  const miniBossId = Object.values(game.enemies).find((e) => e.isBoss && e.id !== bossId)?.id;
-
   const goldPill = (key: string): { node: HTMLElement; value: HTMLElement } => {
     const value = el('span', { attrs: { 'data-ui': key } });
     return {
@@ -152,58 +162,108 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   ]);
   show(record, false);
 
-  const lockedNode = (x: number, y: number, size: number, silhouette: string | undefined) =>
-    at(
-      el('div', { className: 'rs-node rs-node-lock', attrs: { 'aria-hidden': 'true' } }, [
-        silhouette ? enemyArt(game, silhouette, 'rs-node-sil') : null,
-        icon(ICONS.lock, 34, 'ui_icon_lock'),
-      ]),
-      x,
-      y,
-      size,
-    );
-  const nodeLabel = (n: string, className = '') =>
-    el('div', { className: `rs-node-label ${className}`.trim() }, [
-      el('b', { text: t('menu.chapter', { n }) }),
-      el('span', { text: t('menu.locked') }),
+  // Fases como nós da trilha (T-108, decisão 97). Fita = capítulo da fase escolhida; legenda = nome e chefe.
+  const order = stageOrder(game);
+  const layout = trailLayout(order);
+  const chapterRibbon = ribbon('', 'rs-map-ribbon');
+  chapterRibbon.label.setAttribute('data-ui', 'menu-chapter');
+  const stageCaption = el('div', { className: 'rs-stage-caption', attrs: { 'data-ui': 'menu-stage' } });
+  const trail = el('div', { className: 'rs-trail', attrs: { role: 'group', 'aria-label': t('menu.stageList') } });
+  trail.style.height = `${layout.height}px`;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'rs-map-path');
+  svg.setAttribute('viewBox', `0 0 100 ${layout.height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  trail.appendChild(svg);
+  const segs: SVGPathElement[] = [];
+  layout.points.forEach((p, i) => {
+    const prev = layout.points[i - 1];
+    if (!prev) return;
+    const y1 = layout.height - prev.y;
+    const y2 = layout.height - p.y;
+    const ym = (y1 + y2) / 2;
+    const d = `M${prev.x} ${y1} C ${prev.x} ${ym}, ${p.x} ${ym}, ${p.x} ${y2}`;
+    for (const cls of ['rs-road', 'rs-road-seg']) {
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('class', cls);
+      path.setAttribute('d', d);
+      path.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.appendChild(path);
+      if (cls === 'rs-road-seg') segs.push(path);
+    }
+  });
+  const nodes = layout.points.map((p) => {
+    const bossId = stageBoss(game, p.id);
+    const num = stageNumber(p.id);
+    const btn = el('button', {
+      className: `rs-node rs-stage-node${bossId ? ' is-boss' : ''}`,
+      attrs: { type: 'button', 'data-ui': `stage-${p.id}` },
+    }) as HTMLButtonElement;
+    btn.style.left = `${p.x}%`;
+    btn.style.top = `${layout.height - p.y}px`;
+    btn.addEventListener('click', () => h.onSelectStage?.(p.id));
+    const face = bossId
+      ? enemyArt(game, bossId, 'rs-node-pic')
+      : el('span', { className: 'rs-stage-num', text: num !== null ? String(num) : '', attrs: { 'aria-hidden': 'true' } });
+    const lock = el('span', { className: 'rs-stage-lock' }, [icon(ICONS.lock, 26, 'ui_icon_lock')]);
+    const check = el('span', { className: 'rs-stage-check' }, [icon(ICONS.check, 16, 'ui_icon_check')]);
+    const state = el('span', { className: 'rs-stage-state' });
+    const label = el('span', { className: `rs-stage-label${p.x > 50 ? ' is-left' : ''}`, attrs: { 'aria-hidden': 'true' } }, [
+      el('b', { text: stageShortName(p.id) }),
+      state,
     ]);
+    btn.append(face, lock, check, label);
+    const header = p.header ? el('div', { className: 'rs-trail-head', text: p.header, attrs: { 'aria-hidden': 'true' } }) : null;
+    if (header) header.style.top = `${layout.height - p.y + (TRAIL_STEP + TRAIL_GAP) / 2}px`;
+    trail.append(...(header ? [header] : []), btn);
+    return { id: p.id, btn, lock, check, state, bossId };
+  });
+  const scroller = el('div', { className: 'rs-trail-scroll', attrs: { 'data-ui': 'menu-trail' } }, [trail]);
 
-  const bossNode = at(
-    el(
-      'div',
-      {
-        className: 'rs-node rs-node-cur',
-        attrs: { 'data-ui': 'menu-boss', role: 'img', 'aria-label': bossId ? t('menu.boss', { name: enemyName(bossId) }) : '' },
-      },
-      [bossId ? enemyArt(game, bossId, 'rs-node-pic') : el('span', { className: 'rs-node-pic' })],
-    ),
-    150,
-    412,
-    132,
-  );
-  const chapterRibbon = ribbon(t('app.subtitle', { n: 'I', name: chapter ? chapterName(chapter.id) : '' }), 'rs-map-ribbon');
-  const token = (id: string, x: number, y: number, size: number) => at(enemyArt(game, id, 'rs-token'), x, y, size);
-  const dot = (x: number, y: number, on = false) =>
-    at(el('span', { className: `rs-wavedot${on ? ' is-on' : ''}`, attrs: { 'aria-hidden': 'true' } }), x, y);
-
-  const mapBox = el('div', { className: 'rs-map-box' }, [
+  const map = el('div', { className: 'rs-map' }, [
+    el('div', { className: 'rs-map-head' }, [chapterRibbon.node, stageCaption]),
+    scroller,
     el('div', { className: 'rs-fog', attrs: { 'aria-hidden': 'true' } }),
-    el('div', { className: 'rs-fog rs-fog-2', attrs: { 'aria-hidden': 'true' } }),
-    mapPaths(),
-    dot(94, 340, true),
-    dot(104, 295),
-    dot(158, 264),
-    token('goblin', 58, 298, 40),
-    token('bomb', 258, 360, 34),
-    token('shield', 318, 280, 34),
-    lockedNode(175, 54, 80, undefined),
-    at(nodeLabel('III'), 175, 100),
-    lockedNode(228, 250, 96, miniBossId),
-    at(nodeLabel('II', 'rs-node-label-left'), 30, 180),
-    bossNode,
-    at(chapterRibbon.node, 14, 486),
   ]);
-  const map = el('div', { className: 'rs-map' }, [mapBox]);
+
+  let scrolledTo = '';
+  function renderStages(data: Readonly<PlayerData>): void {
+    const sel = data.selectedStageId;
+    nodes.forEach((n, i) => {
+      const unlocked = isUnlocked(n.id, data.stages, game);
+      const won = isWon(n.id, data.stages);
+      const selected = n.id === sel;
+      n.btn.disabled = !unlocked;
+      n.btn.classList.toggle('rs-node-lock', !unlocked);
+      n.btn.classList.toggle('rs-node-cur', selected);
+      n.btn.classList.toggle('is-won', won);
+      n.btn.setAttribute('aria-pressed', String(selected));
+      show(n.lock, !unlocked);
+      show(n.check, won);
+      const stateText = t(!unlocked ? 'menu.stageLocked' : won ? 'menu.stageWon' : 'menu.stageNew');
+      n.state.textContent = stateText;
+      const name = stageFullName(n.id);
+      n.btn.setAttribute(
+        'aria-label',
+        n.bossId ? t('menu.stageAriaBoss', { name, state: stateText, boss: enemyName(n.bossId) }) : t('menu.stageAria', { name, state: stateText }),
+      );
+      const seg = segs[i - 1];
+      if (seg) seg.setAttribute('class', `rs-road-seg ${unlocked ? 'rs-road-walk' : 'rs-road-locked'}`);
+    });
+    chapterRibbon.label.textContent = stageChapterTitle(sel);
+    const bossId = stageBoss(game, sel);
+    const name = stageShortName(sel);
+    stageCaption.textContent = bossId ? t('menu.stageCaption', { name, boss: enemyName(bossId) }) : name;
+    if (scrolledTo !== sel) scrollToStage(sel);
+  }
+  /** Centraliza a fase escolhida na trilha (só quando a escolha muda ou na 1ª vez com tamanho). */
+  function scrollToStage(id: string): void {
+    const n = nodes.find((x) => x.id === id);
+    if (!n || scroller.clientHeight === 0) return;
+    scrolledTo = id;
+    scroller.scrollTop = Math.max(0, n.btn.offsetTop - scroller.clientHeight / 2);
+  }
 
   const playBtn = plate('gold', t('menu.play'), () => h.onPlay(), { size: 'lg', attrs: { 'data-ui': 'menu-play' }, className: 'rs-btn-play' });
   const talentsDot = el('i', { className: 'rs-dot', attrs: { 'data-ui': 'nav-talents-badge', 'aria-hidden': 'true' } });
@@ -338,9 +398,12 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     TEMP_RESET_SAVE ? resetModal : null,
   ]);
 
-  // Mapa em coordenadas do mockup, escalado para a área livre entre o título e o JOGAR.
-  const fit = () => mapBox.style.setProperty('--rs-map-s', String(mapScale(map.clientWidth, map.clientHeight)));
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(map);
+  // A trilha só tem altura depois de visível: centraliza a fase escolhida quando ganha tamanho.
+  let lastData: Readonly<PlayerData> | null = null;
+  const fit = (): void => {
+    if (lastData && scrolledTo !== lastData.selectedStageId) scrollToStage(lastData.selectedStageId);
+  };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(scroller);
 
   let tab: MenuTab = 'play';
   function setTab(next: MenuTab): void {
@@ -427,7 +490,8 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
 
   function render(data: Readonly<PlayerData> | null, profile: PlayerProfile | null): void {
     playBtn.disabled = !data;
-    fit();
+    lastData = data;
+    if (data) renderStages(data);
     equipment.render(data, profile);
     if (!data || !profile) {
       gold.value.textContent = t('common.empty');

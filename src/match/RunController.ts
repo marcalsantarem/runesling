@@ -5,7 +5,7 @@
  */
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents, ItemDrop, RunPhase as UiPhase, RunSpeed, RunState as UiRunState } from '../core/events';
-import type { ChapterDef, GameData, RealtimeDef } from '../data/types';
+import type { GameData, RealtimeDef, StageContentDef } from '../data/types';
 import { loadedProfile, type PlayerProfile, type RunResult } from '../meta/profile';
 import { t } from '../ui/strings';
 import type { RunItems } from './loadout';
@@ -61,7 +61,7 @@ export function toUiRunState(
 }
 
 /** Texto do banner da onda: chefe/mini-chefe pelo nome do JSON; senão "ONDA n/total". */
-export function waveBanner(data: GameData, chapter: ChapterDef, wave: number): string {
+export function waveBanner(data: GameData, chapter: StageContentDef, wave: number): string {
   const fixed = chapter.fixedSpawns[String(wave)];
   const bossId = fixed?.find((id) => data.enemies[id]?.isBoss);
   if (bossId) {
@@ -134,7 +134,11 @@ export class HudTracker {
 
 export interface RunControllerOptions {
   data: GameData;
-  chapterId: string;
+  /**
+   * Fase da run (`data.stages`, contrato M10). No tempo real o `RunResult` leva o `stageId` (vitória marca a fase);
+   * no modo por ondas (`?modo=ondas`, Cripta antiga) não, e as fases do perfil ficam intactas.
+   */
+  stageId: string;
   rng: RandomSource;
   bus: EventBus<GameEvents>;
   bonus?: TalentBonus;
@@ -160,8 +164,9 @@ export type SpeedProfile = Pick<PlayerProfile, 'data' | 'updateSettings'>;
 
 export class RunController {
   readonly match: Match;
-  readonly chapter: ChapterDef;
+  readonly chapter: StageContentDef;
   readonly realtime: RealtimeDef | null;
+  readonly stageId: string;
   speed: RunSpeed = 1;
   paused = false;
   private readonly data: GameData;
@@ -188,13 +193,14 @@ export class RunController {
     this.addItems = opts.addItems;
     this.profile = opts.profile === undefined ? loadedProfile() : opts.profile;
     this.speed = this.profile?.data().settings.runSpeed === 2 ? 2 : 1;
-    this.chapter = opts.data.chapters[opts.chapterId]!;
+    this.stageId = opts.stageId;
     this.realtime = opts.realtime ?? null;
     this.dropHoldMax = this.realtime ? Math.round(realtimeTiming(this.realtime).dropRevealHoldSec * 60) : 0;
-    this.match = new Match(opts.data, opts.chapterId, opts.rng, opts.bonus ?? {}, opts.items, {
+    this.match = new Match(opts.data, opts.stageId, opts.rng, opts.bonus ?? {}, opts.items, {
       ...(this.realtime ? { realtime: this.realtime } : {}),
       ...(opts.cooldownMult !== undefined ? { cooldownMult: opts.cooldownMult } : {}),
     });
+    this.chapter = this.match.stage;
     const bus = opts.bus;
     this.offs.push(
       bus.on('ui:toggleSpeed', () => this.toggleSpeed()),
@@ -341,11 +347,12 @@ export class RunController {
       timeSec: rtp ? Math.floor(rtp.clock) : 0,
       level: rtp ? rtp.level : 1,
       kills: s.kills,
-      bossDefeated: won,
+      bossDefeated: this.match.bossDefeated,
     };
+    const stageId = rtp && this.data.stages[this.stageId] ? this.stageId : undefined;
     const items: ItemDrop[] = this.match.itemDrops.map((it) => ({ itemId: it.itemId, rarity: it.rarity }));
     try {
-      await this.recordRun(result);
+      await this.recordRun(stageId === undefined ? result : { ...result, stageId });
     } catch (e) {
       console.warn('[run] falha ao gravar o resultado', e);
     }

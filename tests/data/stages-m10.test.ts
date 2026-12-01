@@ -20,7 +20,11 @@ describe('fases do M10 (T-106)', () => {
     for (const s of [training, ...forest]) expect(s.placeholder).toBeUndefined();
     expect([...ids(training)].sort()).toEqual(['boss_training_dummy', 'training_dummy', 'training_dummy_shield']);
     expect(boss(training)).toBe('boss_training_dummy');
-    expect(training.timing.durationSec).toBeLessThanOrEqual(120);
+    expect(training.timing.durationSec).toBe(120);
+  });
+
+  it('decisão 103: duração fixa por tipo (Campo 2:00, normais 3:00, Bosque 5 4:00, Bosque 10 5:00)', () => {
+    expect(forest.map((s) => s.timing.durationSec)).toEqual([180, 180, 180, 180, 240, 180, 180, 180, 180, 300]);
   });
 
   it('chefe só nas fases 5 e 10, no fim do tempo e na última onda; sem mini-chefe', () => {
@@ -42,30 +46,29 @@ describe('fases do M10 (T-106)', () => {
     expect(debut).toEqual({ slime: 1, mushroom: 3, boar: 6, slime_big: 8 });
   });
 
-  it('curva: duração, HP e ritmo crescem do Bosque 1 ao 10; Campo mais fácil que o Bosque 1', () => {
+  it('curva: HP e ritmo crescem do Bosque 1 ao 10 (decisão 103); Campo mais fácil que o Bosque 1', () => {
     const seq = [training, ...forest];
     for (let i = 1; i < seq.length; i++) {
       const [a, b] = [seq[i - 1]!, seq[i]!];
-      expect(b.timing.durationSec, b.id).toBeGreaterThanOrEqual(a.timing.durationSec);
       expect(b.hpMult!, b.id).toBeGreaterThanOrEqual(a.hpMult!);
       expect(avgInterval(b), b.id).toBeLessThanOrEqual(avgInterval(a));
       expect(b.firstWinGold, b.id).toBeGreaterThanOrEqual(30);
     }
-    expect(forest[0]!.timing.durationSec).toBeLessThan(forest[9]!.timing.durationSec);
   });
 
-  it('a Cripta (extra) continua mais difícil que a fase 10', () => {
+  it('a Cripta (extra) continua mais difícil que a fase 10 (mesma duração desde a decisão 103)', () => {
     const f10 = forest[9]!;
-    expect(crypt.timing.durationSec).toBeGreaterThan(f10.timing.durationSec);
+    expect(crypt.timing.durationSec).toBeGreaterThanOrEqual(f10.timing.durationSec);
     expect(crypt.hpMult ?? 1).toBeGreaterThan(f10.hpMult!);
     expect(avgInterval(crypt)).toBeLessThan(avgInterval(f10));
-    expect(crypt.totalWaves).toBeGreaterThan(f10.totalWaves);
+    expect(crypt.timing.minibossAtSec).not.toBeNull();
   });
 
   it('a onda equivalente cobre a duração (1 + t/secondsPerWave < totalWaves)', () => {
     for (const s of [training, ...forest]) {
       expect(1 + Math.floor(s.timing.durationSec / realtime.secondsPerWave), s.id).toBeLessThan(s.totalWaves);
       expect(s.spawn?.rampSec).toBe(s.timing.durationSec);
+      expect(s.totalWaves, s.id).toBe(s.timing.durationSec / realtime.secondsPerWave + 2);
     }
   });
 

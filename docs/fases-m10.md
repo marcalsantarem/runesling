@@ -1,6 +1,6 @@
 # Fases do M10 — proposta numérica (T-106, AG04)
 
-Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101. Dados em `src/data/stages.json` e `src/data/enemies.json`; testes em `tests/data/stages-m10.test.ts`.
+Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101, 103 (duração fixa por tipo de fase, T-115). Dados em `src/data/stages.json` e `src/data/enemies.json`; testes em `tests/data/stages-m10.test.ts`.
 
 ## Como ler
 - **Tempo:** duração da fase; com chefe, ele entra no fim do tempo (como na Cripta) e a fase acaba ao vencê-lo. Sem chefe: sobreviveu ao tempo, venceu (decisão 95).
@@ -13,20 +13,20 @@ Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101. Dados e
 
 | Fase | Tempo | Inimigos (pesos) | Nascimento | HP × | Chefe | Ouro 1ª vitória |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Campo de treino | 1:45 + chefe | Boneco 100 → 40 s: Boneco 70, B. Escudo 30 | 3,0 → 2,0 s | 0,60 | Boneco-Mestre (HP ~74) | 30 |
-| Bosque 1 | 2:00 | **Gosma** 100 | 2,8 → 1,8 s | 0,60 | — | 30 |
-| Bosque 2 | 2:15 | Gosma 100 | 2,7 → 1,7 s | 0,65 | — | 35 |
-| Bosque 3 | 2:30 | Gosma 100 → 40 s: Gosma 70, **Cogumelo** 30 → 100 s: 60/40 | 2,6 → 1,6 s | 0,65 | — | 40 |
-| Bosque 4 | 2:45 | Gosma 70, Cogumelo 30 → 80 s: 55/45 | 2,6 → 1,5 s | 0,70 | — | 45 |
-| Bosque 5 | 3:00 + chefe | Gosma 70, Cogumelo 30 → 60 s: 55/45 | 2,5 → 1,4 s | 0,75 | **Coveiro Oco** (HP ~215) | 70 |
+| Campo de treino | 2:00 + chefe | Boneco 100 → 40 s: Boneco 70, B. Escudo 30 | 3,0 → 2,0 s | 0,60 | Boneco-Mestre (HP ~84) | 30 |
+| Bosque 1 | 3:00 | **Gosma** 100 | 2,8 → 1,8 s | 0,60 | — | 30 |
+| Bosque 2 | 3:00 | Gosma 100 | 2,7 → 1,7 s | 0,65 | — | 35 |
+| Bosque 3 | 3:00 | Gosma 100 → 40 s: Gosma 70, **Cogumelo** 30 → 120 s: 60/40 | 2,6 → 1,6 s | 0,65 | — | 40 |
+| Bosque 4 | 3:00 | Gosma 70, Cogumelo 30 → 80 s: 55/45 | 2,6 → 1,5 s | 0,70 | — | 45 |
+| Bosque 5 | 4:00 + chefe | Gosma 70, Cogumelo 30 → 80 s: 55/45 | 2,5 → 1,4 s | 0,75 | **Coveiro Oco** (HP ~275) | 70 |
 | Bosque 6 | 3:00 | Gosma 70, Cog. 30 → 40 s: Gosma 55, Cog. 25, **Javali** 20 → 100 s: 45/25/30 | 2,5 → 1,4 s | 0,75 | — | 55 |
-| Bosque 7 | 3:15 | Gosma 60, Cog. 25, Javali 15 → 80 s: 45/25/30 | 2,4 → 1,3 s | 0,80 | — | 60 |
-| Bosque 8 | 3:30 | Gosma 60, Cog. 20, Jav. 20 → 40 s: + **Gosma Grande** 15 (45/20/20/15) → 120 s: 35/20/25/20 | 2,4 → 1,2 s | 0,80 | — | 65 |
-| Bosque 9 | 3:45 | Gosma 50, Cog. 20, Jav. 20, G. Grande 10 → 100 s: 35/20/25/20 | 2,3 → 1,2 s | 0,85 | — | 70 |
-| Bosque 10 | 4:00 + chefe | Gosma 45, Cog. 20, Jav. 20, G. Grande 15 → 100 s: 30/20/25/25 | 2,3 → 1,1 s | 0,90 | **Rei Gosma** (HP ~440) | 100 |
+| Bosque 7 | 3:00 | Gosma 60, Cog. 25, Javali 15 → 80 s: 45/25/30 | 2,4 → 1,3 s | 0,80 | — | 60 |
+| Bosque 8 | 3:00 | Gosma 60, Cog. 20, Jav. 20 → 40 s: + **Gosma Grande** 15 (45/20/20/15) → 100 s: 35/20/25/20 | 2,4 → 1,2 s | 0,80 | — | 65 |
+| Bosque 9 | 3:00 | Gosma 50, Cog. 20, Jav. 20, G. Grande 10 → 80 s: 35/20/25/20 | 2,3 → 1,2 s | 0,85 | — | 70 |
+| Bosque 10 | 5:00 + chefe | Gosma 45, Cog. 20, Jav. 20, G. Grande 15 → 120 s: 30/20/25/25 | 2,3 → 1,1 s | 0,90 | **Rei Gosma** (HP ~538) | 100 |
 | *Cripta (extra, sem mudança)* | *5:00 + chefe* | *6 tipos + Guardião aos 2:30* | *2,4 → 0,9 s* | *1,00* | *Senhor Obsidiana (HP ~623)* | *100* |
 
-Negrito = estreia (decisão 101). A Cripta segue mais difícil que o Bosque 10 em tempo, HP, ritmo, tipos e mini-chefe (o ajuste da Cripta fácil, `qa-M9`, fica para o M11, decisão 98).
+Negrito = estreia (decisão 101). A Cripta segue mais difícil que o Bosque 10 em HP, ritmo, tipos e mini-chefe (mesma duração desde a decisão 103) (o ajuste da Cripta fácil, `qa-M9`, fica para o M11, decisão 98).
 
 ## Inimigos novos
 

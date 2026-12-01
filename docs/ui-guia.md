@@ -55,3 +55,11 @@ Direção C de `docs/mockups/itens-direcoes.html` (usabilidade) com a célula da
 - **HUD:** sem Recolher (`.rs-hud.is-realtime`); ATK/Por tiro/Crit esticam e o 1× fecha a barra. No `?modo=ondas`, Recolher volta.
 - **Fim de run:** linha única Tempo (m:ss) · Nível · Abates sobre o Ouro ganho; selos "Novo recorde" (ouro) e "Chefe vencido" (carmesim) acima do resumo. Em telas baixas, com selo, a frase de apoio some.
 - **Tela inicial:** pílula discreta "Recorde m:ss" à direita do ouro, com coroa quando o chefe já foi vencido; some sem recorde. Sem contagem de ondas.
+
+## Fases no mapa (T-108, decisões 93, 97, 100 e 104)
+- Tela inicial: fita = capítulo da fase escolhida ("Capítulo I · Bosque das Lápides", "Campo de treino", "Fase extra · Cripta Obsidiana"); legenda = "Fase N · Chefe: nome".
+- Trilha rolável (`menu-trail`), de baixo (Campo de treino) para cima (Cripta). Nó `stage-<id>`: liberado (número ou chefe), vencido (aro dourado + check), trancado (cadeado, desativado), escolhido (`rs-node-cur`, aro pulsante). Tocar num liberado chama `profile.selectStage`; JOGAR usa `selectedStageId`.
+- Dicas do Campo de treino (`hud-tip`): só enquanto ele não foi vencido; balão sem toque no alto do campo, uma dica por vez (mirar, recarga, XP/Draft, chefe), some sozinho.
+- Aviso de chefe: nome completo da fase sob a fita (`hud-banner-stage`).
+- Fim de run: "FASE VENCIDA" (a Cripta mantém "CRIPTA CONQUISTADA"), "1ª vitória: +N ouro" e "Fase liberada: …" (`profile.lastRunOutcome()`).
+- Velocidade rápida: `2×`.

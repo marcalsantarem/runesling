@@ -55,8 +55,8 @@ describe('fluxo de telas', () => {
     h.bus.emit('run:state', runState({ phase: 'flight', speed: 2 }));
     expect(h.visible('hud-recall')).toBe(true);
     expect(h.q<HTMLButtonElement>('hud-recall').disabled).toBe(false);
-    expect(h.q('hud-speed').textContent).toBe('1,5×');
-    expect(h.q('hud-speed').getAttribute('aria-label')).toBe('Alternar velocidade (atual 1,5×)');
+    expect(h.q('hud-speed').textContent).toBe('2×');
+    expect(h.q('hud-speed').getAttribute('aria-label')).toBe('Alternar velocidade (atual 2×)');
     h.click('hud-recall');
     h.click('hud-speed');
     expect(names()).toEqual(['ui:startRun', 'ui:recall', 'ui:toggleSpeed']);
@@ -152,7 +152,7 @@ describe('fluxo de telas', () => {
     expect(names().slice(-1)).toEqual(['ui:startRun']);
     expect(h.visible('modal-end')).toBe(false);
     h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 300, items: [] }));
-    expect(h.q('end-title').textContent).toBe('CRIPTA CONQUISTADA');
+    expect(h.q('end-title').textContent).toBe('FASE VENCIDA');
     h.click('end-menu');
     expect(names().slice(-1)).toEqual(['ui:quitRun']);
     expect(h.ui.screen()).toBe('menu');
@@ -205,7 +205,7 @@ describe('fluxo de telas', () => {
     h = await setup({ storage });
     h.bus.emit('app:ready', {});
     h.click('menu-play');
-    expect(h.q('hud-speed').textContent).toBe('1,5×');
+    expect(h.q('hud-speed').textContent).toBe('2×');
     expect(h.q('hud-speed').classList.contains('is-on')).toBe(true);
     h.bus.emit('run:state', runState({ speed: 1 }));
     expect(h.q('hud-speed').textContent).toBe('1×');

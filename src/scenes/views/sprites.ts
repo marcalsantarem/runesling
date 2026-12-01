@@ -108,6 +108,11 @@ export function alphaBounds(data: ArrayLike<number>, width: number, height: numb
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
 
+/** Chão da fase (`theme.floorTile`) se carregado; senão o da Cripta (`TEX_FLOOR`), que pode também faltar. */
+export function floorTextureFor(textures: TextureLookup, floorTile: string | undefined): string {
+  return floorTile && hasTexture(textures, floorTile) ? floorTile : TEX_FLOOR;
+}
+
 /** `tileScale` que faz `textureWidth` px da textura ocupar `worldWidth` unidades do mundo. */
 export function tileScaleFor(textureWidth: number, worldWidth: number): number {
   return textureWidth <= 0 ? 1 : worldWidth / textureWidth;

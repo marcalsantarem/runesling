@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { audio } from '../audio';
 import { gameBus } from '../core/events';
 import { loadGameData, type GameData } from '../data/types';
-import { getProfile, type PlayerProfile } from '../meta/profile';
+import { getProfile, loadedProfile, type PlayerProfile } from '../meta/profile';
 import { aimAngle, aimConfigFromRules, type Aim, type AimConfig } from '../match/aim';
 import { Rng } from '../match/rng';
 import { RunController } from '../match/RunController';
@@ -13,7 +13,7 @@ import { BATTLE_SCENE, WORLD_HEIGHT, WORLD_WIDTH } from './BootScene';
 import type { FxTargets } from './fx/FxDirector';
 import { FxLayer } from './fx/FxLayer';
 import { SQUASH_KICK } from './fx/fxMath';
-import { matchModeFrom } from './matchMode';
+import { battleStageId, matchModeFrom, type MatchMode } from './matchMode';
 import { MatchSfx } from './matchSfx';
 import { sceneSettings } from './sceneSettings';
 import { AimView } from './views/AimView';
@@ -26,7 +26,6 @@ import { DEFAULT_ENEMY_PALETTE, ENEMY_PALETTES } from './views/palette';
 import { PillarView } from './views/PillarView';
 import { RingView } from './views/RingView';
 
-const CHAPTER_ID = 'chapter_1';
 /** Passo lógico fixo (a física do slice é por frame a 60 Hz). */
 const FRAME_MS = 1000 / 60;
 /** Teto de frames lógicos por update (evita espiral após travadas/aba em segundo plano). */
@@ -52,6 +51,9 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
   private res = 1;
   private sweep = 0;
   private alive = false;
+  /** Fase desta run (perfil `selectedStageId`; `?modo=ondas` = Cripta antiga). */
+  private stageId = '';
+  private mode: MatchMode = 'realtime';
 
   private aimView!: AimView;
   private orbView!: OrbView;
@@ -90,10 +92,12 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     this.res = this.scale.gameSize.width / WORLD_WIDTH;
     this.cameras.main.setZoom(this.res).centerOn(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
 
-    const chapter = this.gameData.chapters[CHAPTER_ID]!;
-    const arenaDef = this.gameData.arenas[chapter.arenaId]!;
+    this.mode = matchModeFrom(window.location.search);
+    this.stageId = battleStageId(this.gameData, this.mode, loadedProfile()?.data().selectedStageId);
+    const stage = this.gameData.stages[this.stageId]!;
+    const arenaDef = this.gameData.arenas[stage.arenaId]!;
     const fxRng = new Rng(Date.now() ^ 0x5bd1e995);
-    this.arena = new ArenaView(this, WORLD_WIDTH, WORLD_HEIGHT, arenaDef.barrierY, this.res, fxRng);
+    this.arena = new ArenaView(this, WORLD_WIDTH, WORLD_HEIGHT, arenaDef.barrierY, this.res, fxRng, stage.theme.floorTile);
     for (const r of arenaDef.rings) this.rings.push(new RingView(this, r, this.res));
     for (const p of arenaDef.pillars) this.pillars.push(new PillarView(this, p));
     for (const b of arenaDef.bumpers) this.bumpers.push(new BumperView(this, b, this.res));
@@ -141,14 +145,14 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     const talents = profile ? talentBonuses(profile.data().talents, this.gameData) : {};
     const run = new RunController({
       data: this.gameData,
-      chapterId: CHAPTER_ID,
+      stageId: this.stageId,
       rng: new Rng(Date.now() >>> 0),
       bus: gameBus,
       bonus: mergeBonus(talents, itemStatBonus(loadout)),
       items: runItemsFrom(loadout, profile?.data().items.equipped, this.gameData),
       recordRun: (r) => (profile ? profile.recordRun(r) : Promise.resolve()),
       addItems: (items) => (profile ? profile.addItems(items) : Promise.resolve()),
-      realtime: matchModeFrom(window.location.search) === 'realtime' ? loadRealtimeDef() : undefined,
+      realtime: this.mode === 'realtime' ? loadRealtimeDef() : undefined,
       cooldownMult: runCooldownMult(talents, loadout),
     });
     this.run = run;

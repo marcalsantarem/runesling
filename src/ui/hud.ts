@@ -4,6 +4,7 @@ import type { GameData, PerkId } from '../data/types';
 import { artIcon, el, icon, iconButton, ICONS, plate, setPlateLabel, show } from './dom';
 import { pct } from './menu';
 import { perkName, t } from './strings';
+import { createTips, type TipsView } from './tips';
 
 export interface HudHandlers {
   onPause(): void;
@@ -17,6 +18,10 @@ export interface HudView {
   /** Limpa para uma nova run; `speed` = velocidade salva no perfil (T-090), padrão 1×. */
   reset(speed?: RunSpeed): void;
   banner(text: string): void;
+  /** Nome da fase da run (T-108): aparece sob o aviso do chefe ("Bosque das Lápides — Fase 5"). */
+  setStage(name: string): void;
+  /** Dicas do Campo de treino (T-108). */
+  readonly tips: TipsView;
   setPauseEnabled(enabled: boolean): void;
   destroy(): void;
 }
@@ -130,9 +135,16 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     bannerText,
   ]);
 
+  const bannerStage = el('div', { className: 'rs-banner-stage', attrs: { 'data-ui': 'hud-banner-stage' } });
+  show(bannerStage, false);
+  let stageName = '';
+  const tips = createTips();
+
   const root = el('section', { className: 'rs-screen rs-hud', attrs: { 'data-ui': 'screen-hud' } }, [
     topBand,
     bannerEl,
+    bannerStage,
+    tips.root,
     bottomBand,
   ]);
 
@@ -216,6 +228,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     bannerTimer = undefined;
     bannerEl.classList.remove('is-shown');
     show(bannerEl, false);
+    show(bannerStage, false);
   }
 
   function banner(text: string): void {
@@ -229,6 +242,9 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     } else bannerText.textContent = text;
     bannerEl.classList.toggle('is-two', parts !== null);
     show(bannerEl, true);
+    // Aviso de chefe: nome da fase logo abaixo da fita.
+    bannerStage.textContent = stageName;
+    show(bannerStage, parts !== null && stageName !== '');
     bannerEl.classList.add('is-shown');
     bannerTimer = setTimeout(hideBanner, BANNER_MS);
   }
@@ -242,6 +258,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
 
   function reset(speed: RunSpeed = 1): void {
     hideBanner();
+    tips.stop();
     lastPerks = '';
     hpFill.style.width = '100%';
     for (const n of [hpText, waveNum, waveTotal, goldText, atk.value, orbs.value, crit.value]) n.textContent = '';
@@ -267,9 +284,14 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     update,
     reset,
     banner,
+    setStage: (name: string) => {
+      stageName = name;
+    },
+    tips,
     setPauseEnabled,
     destroy: () => {
       hideBanner();
+      tips.stop();
     },
   };
 }
