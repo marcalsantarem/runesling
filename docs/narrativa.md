@@ -29,7 +29,7 @@
 - **A funda:** um cajado em forma de forquilha que tensiona magia. "Funda" é nome comum (de *sling*) e não depende do título recusado; nome próprio do cajado fica para o M8 (§11). Puxar e soltar é o gesto do jogador (GDD §2).
 - **Os orbes:** cada orbe é uma magia condensada, uma porção da vontade do mago, que ricocheteia até se apagar. "Quantidade de orbes" é quantas magias ele sustenta ao mesmo tempo; "ATK" é quanta força cabe em cada uma.
 - **A Barreira (HP da base):** é feita de runas e se gasta quando um monstro a toca ou acerta. *Selo Restaurador* (`bastion_heal`) e *Barreira Rúnica* (talento) a reescrevem.
-- **Mão Ligeira** (talento `cdr`) **[proposta]**: redução de recarga do disparo (decisões 82 e 86). *"Todo aprendiz da Ordem treinava recarregar a funda de olhos fechados. Este aqui treinou também de olhos abertos."*
+- **Mão Ligeira** (talento `cdr`): redução de recarga do disparo (decisões 82 e 86). *"Todo aprendiz da Ordem treinava recarregar a funda de olhos fechados. Este aqui treinou também de olhos abertos."*
 - **Como orienta conteúdo:** talentos e equipamentos são treino ou herança da Ordem do Selo; runas do draft são conhecimento recuperado durante a expedição.
 
 ---
@@ -42,7 +42,7 @@ Cada sinergia de runas é uma escola (decisão 50). Cada escola tem um **eixo me
 - **Origem:** a primeira lição da Ordem do Selo, magia sem elemento.
 - **Filosofia:** "Mais, mais forte, mais tempo."
 - **Regra de ouro:** só números puros (orbes, ATK, HP), sem gatilho de evento, sem elemento e repetível. Se a runa tem condição ou efeito visual próprio, ela não é Arcana.
-- **Fluxo Arcano** (`arcane_flow`) **[proposta]**: runa repetível de redução de recarga (decisão 86). *"A primeira lição da Ordem: a magia não acaba, só demora a voltar. A segunda: faça ela demorar menos."*
+- **Fluxo Arcano** (`arcane_flow`): runa repetível de redução de recarga (decisão 86). *"A primeira lição da Ordem: a magia não acaba, só demora a voltar. A segunda: faça ela demorar menos."*
 - Nome conforme GDD §4 e decisão 58. "Arcana" fica só com esta escola (decisão 60): a runa `arcane_sight` (Espectral) se chama *Visão Espectral* e o talento `atk` se chama *Forja Rúnica*. Nome novo não usa "Arcana" fora da base.
 
 ### 3.1 Elétrica (ciano) — `chain_lightning`, `bumper_shock`, `static_crit`, `storm_orb`
@@ -90,7 +90,7 @@ Esqueleto apenas; o detalhe de cada capítulo é do M10.
 | 0 | Campo de treino | Onde o mago aprende a funda antes de descer. |
 | 1 | Bosque das Lápides | Cemitério-floresta sobre a cripta (§9). |
 | 2 | Entrada da Cripta | Onde o bosque vira pedra e os mortos da Ordem começam. |
-| 3 | Cripta Arcana | A cripta atual (`chapter_1`), do Senhor Obsidiana. |
+| 3 | Cripta Obsidiana | A cripta atual (`chapter_1`), do Senhor Obsidiana. |
 | 4 | Covil | Abaixo da cripta; detalhes no M10 ou depois. |
 
 - Cada capítulo libera ao vencer o chefe do anterior. O M10 começa pelos caps. 0, 1 e 2.
@@ -181,15 +181,15 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 | Experiência (XP) | Ganha a cada abate; a barra cheia abre o Draft (decisão 81) | — |
 | Draft | Escolha de 1 entre 3 runas ao subir de nível | — |
 | Recarga | Tempo até o próximo disparo; reduzida por CDR | — |
-| Fluxo Arcano | Runa Arcana repetível de recarga **[proposta]** | `arcane_flow` |
-| Mão Ligeira | Talento de recarga **[proposta]** | `cdr` |
+| Fluxo Arcano | Runa Arcana repetível de recarga | `arcane_flow` |
+| Mão Ligeira | Talento de recarga | `cdr` |
 | Modo por ondas | Modo antigo por ondas e turnos, guardado para o futuro (decisão 77) | — |
 | Ordem do Selo | A ordem extinta de magos que ergueu a Barreira (decisão 59) | — |
 | O Inimigo Selado | O inimigo maior, selado sob as masmorras (decisão 59) | — |
 | Campo de treino | Capítulo 0 (decisão 79) | — |
 | Bosque das Lápides | Capítulo 1 | — |
 | Entrada da Cripta | Capítulo 2 | — |
-| Cripta Obsidiana / Cripta Arcana | Capítulo 3 (nome na decisão 79: "Cripta Arcana") | `chapter_1` |
+| Cripta Obsidiana | Capítulo 3 (decisão 91) | `chapter_1` |
 | Covil | Capítulo 4 | — |
 | Forja Abissal | Capítulo futuro (decisão 78) | — |
 | Santuário Espectral | Capítulo futuro (decisão 78) | — |

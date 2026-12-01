@@ -69,7 +69,7 @@ Para evitar a imprecisão de motores pesados (Box2D/Matter.js) em múltiplos ric
   * A pressão cresce com o tempo: nascimentos mais frequentes e inimigos mais fortes.
 * **Draft por experiência:** sem ondas fixas de Draft; cada nível de XP abre uma escolha (decisão 81).
 * **Fim de run:** mostra tempo sobrevivido, nível alcançado e abates. O recorde é o melhor tempo, com marca de chefe vencido (decisão 87).
-* **Campanha:** Cap. 0 Campo de treino → Cap. 1 Bosque das Lápides → Cap. 2 Entrada da Cripta → Cap. 3 Cripta Arcana → Cap. 4 Covil; cada capítulo libera ao vencer o chefe do anterior (decisão 79). Forja Abissal e Santuário Espectral (§5.3) são conteúdo futuro (decisão 78).
+* **Campanha:** Cap. 0 Campo de treino → Cap. 1 Bosque das Lápides → Cap. 2 Entrada da Cripta → Cap. 3 Cripta Obsidiana → Cap. 4 Covil; cada capítulo libera ao vencer o chefe do anterior (decisão 79). Forja Abissal e Santuário Espectral (§5.3) são conteúdo futuro (decisão 78).
 * **Modo por ondas (guardado, decisão 77):** $15$ ondas, mini-chefe na onda $7$, chefe na $15$, Draft nas ondas $2, 4, 6, 7, 9, 11, 13$. Fica disponível só com `?modo=ondas` (decisão 85).
 
 ### 3.2 Curva de Escalonamento de HP

@@ -21,6 +21,6 @@ Marcos pequenos; cada um vira uma versão com PR e tag. Fases do GDD (§9.1) ent
 | M14 | v1.2.0 | Backend | Servidor e contas (Supabase) |
 | M15 | v1.3.0 | Desafio Diário | Desafio Diário |
 | M16 | v1.4.0 | Rankings | Rankings do modo infinito e do Desafio Diário |
-| M17 | v1.5.0 | Novos capítulos | Cripta Arcana, Covil e depois Forja Abissal e Santuário Espectral (decisões 78, 79 e 84) |
+| M17 | v1.5.0 | Novos capítulos | Cripta Obsidiana, Covil e depois Forja Abissal e Santuário Espectral (decisões 78, 79 e 84) |
 | M18 | v2.0.0 | Mobile nativo | Capacitor (Android e iOS) |
 | M19 | v2.1.0 | Monetização | Anúncios recompensados e compras (IAPs) |
