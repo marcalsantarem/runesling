@@ -54,5 +54,62 @@
     "behaviors": ["shooter", "summoner"],
     "shoot": { "cooldown": 2, "damage": 2 },
     "summon": { "cooldown": 2, "spawnId": "goblin", "maxArenaCount": 10, "offsetXPx": 52, "offsetYPx": 34 }
+  },
+  "training_dummy": {
+    "id": "training_dummy", "name": "Boneco de Treino", "spriteKey": "enemy_training_dummy",
+    "radius": 17, "hpMult": 0.7, "gold": 1, "advancePx": 24, "barrierDmg": 1,
+    "behaviors": []
+  },
+  "training_dummy_shield": {
+    "id": "training_dummy_shield", "name": "Boneco de Escudo", "spriteKey": "enemy_training_dummy_shield",
+    "radius": 18, "hpMult": 0.9, "gold": 2, "advancePx": 24, "barrierDmg": 1,
+    "behaviors": ["front_shield"],
+    "shieldArc": { "minNormalY": 0.5 }
+  },
+  "boss_training_dummy": {
+    "id": "boss_training_dummy", "name": "Boneco-Mestre", "spriteKey": "boss_training_dummy",
+    "radius": 30, "hpMult": 4.0, "gold": 15, "advancePx": 20, "barrierDmg": 2,
+    "isBoss": true, "barrierRecoilPx": 72,
+    "behaviors": ["summoner"],
+    "summon": { "cooldown": 3, "spawnId": "training_dummy", "maxArenaCount": 6, "offsetXPx": 52, "offsetYPx": 34 }
+  },
+  "slime": {
+    "id": "slime", "name": "Gosma", "spriteKey": "enemy_slime",
+    "radius": 16, "hpMult": 0.8, "gold": 1, "advancePx": 28, "barrierDmg": 1,
+    "behaviors": []
+  },
+  "mushroom": {
+    "id": "mushroom", "name": "Cogumelo Esporento", "spriteKey": "enemy_mushroom",
+    "radius": 17, "hpMult": 0.7, "gold": 2, "advancePx": 28, "barrierDmg": 2,
+    "behaviors": ["explodes"],
+    "explode": { "radiusPx": 64, "atkRatio": 1.5 }
+  },
+  "boar": {
+    "id": "boar", "name": "Javali de Casca", "spriteKey": "enemy_boar",
+    "radius": 19, "hpMult": 1.2, "gold": 3, "advancePx": 36, "barrierDmg": 2,
+    "behaviors": ["front_shield"],
+    "shieldArc": { "minNormalY": 0.45 }
+  },
+  "slime_big": {
+    "id": "slime_big", "name": "Gosma Grande", "spriteKey": "enemy_slime_big",
+    "radius": 21, "hpMult": 1.4, "gold": 2, "advancePx": 28, "barrierDmg": 2,
+    "behaviors": ["splits"],
+    "split": { "spawnId": "slime", "offsetsXPx": [-20, 20], "edgeMarginPx": 24 }
+  },
+  "boss_gravedigger": {
+    "id": "boss_gravedigger", "name": "Coveiro Oco", "spriteKey": "boss_gravedigger",
+    "radius": 32, "hpMult": 6.0, "gold": 25, "advancePx": 20, "barrierDmg": 3,
+    "isBoss": true, "barrierRecoilPx": 72,
+    "behaviors": ["front_shield", "summoner"],
+    "shieldArc": { "minNormalY": 0.45 },
+    "summon": { "cooldown": 2, "spawnId": "slime", "maxArenaCount": 8, "offsetXPx": 52, "offsetYPx": 34 }
+  },
+  "miniboss_slime": {
+    "id": "miniboss_slime", "name": "Rei Gosma", "spriteKey": "miniboss_slime",
+    "radius": 34, "hpMult": 8.0, "gold": 35, "advancePx": 20, "barrierDmg": 3,
+    "isBoss": true, "barrierRecoilPx": 72,
+    "behaviors": ["splits", "summoner"],
+    "split": { "spawnId": "slime_big", "offsetsXPx": [-28, 28], "edgeMarginPx": 28 },
+    "summon": { "cooldown": 2, "spawnId": "slime", "maxArenaCount": 10, "offsetXPx": 52, "offsetYPx": 34 }
   }
 }

@@ -1,0 +1,53 @@
+# Fases do M10 — proposta numérica (T-106, AG04)
+
+Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101. Dados em `src/data/stages.json` e `src/data/enemies.json`; testes em `tests/data/stages-m10.test.ts`.
+
+## Como ler
+- **Tempo:** duração da fase; com chefe, ele entra no fim do tempo (como na Cripta) e a fase acaba ao vencê-lo. Sem chefe: sobreviveu ao tempo, venceu (decisão 95).
+- **Inimigos (pesos):** mistura sorteada; "→ 40 s" = a mistura muda a partir desse instante (onda equivalente = 1 + t/20 s).
+- **Nascimento:** intervalo entre inimigos, do início → fim da fase (linear). Menor = mais inimigos.
+- **HP ×:** multiplica o HP da fórmula do GDD §3.2 (Cripta = ×1).
+- **Ouro 1ª vitória:** `firstWinGold` (decisão 97). Ouro por abate na tabela de inimigos.
+
+## Fases
+
+| Fase | Tempo | Inimigos (pesos) | Nascimento | HP × | Chefe | Ouro 1ª vitória |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Campo de treino | 1:45 + chefe | Boneco 100 → 40 s: Boneco 70, B. Escudo 30 | 3,0 → 2,0 s | 0,60 | Boneco-Mestre (HP ~74) | 30 |
+| Bosque 1 | 2:00 | **Gosma** 100 | 2,8 → 1,8 s | 0,60 | — | 30 |
+| Bosque 2 | 2:15 | Gosma 100 | 2,7 → 1,7 s | 0,65 | — | 35 |
+| Bosque 3 | 2:30 | Gosma 100 → 40 s: Gosma 70, **Cogumelo** 30 → 100 s: 60/40 | 2,6 → 1,6 s | 0,65 | — | 40 |
+| Bosque 4 | 2:45 | Gosma 70, Cogumelo 30 → 80 s: 55/45 | 2,6 → 1,5 s | 0,70 | — | 45 |
+| Bosque 5 | 3:00 + chefe | Gosma 70, Cogumelo 30 → 60 s: 55/45 | 2,5 → 1,4 s | 0,75 | **Coveiro Oco** (HP ~215) | 70 |
+| Bosque 6 | 3:00 | Gosma 70, Cog. 30 → 40 s: Gosma 55, Cog. 25, **Javali** 20 → 100 s: 45/25/30 | 2,5 → 1,4 s | 0,75 | — | 55 |
+| Bosque 7 | 3:15 | Gosma 60, Cog. 25, Javali 15 → 80 s: 45/25/30 | 2,4 → 1,3 s | 0,80 | — | 60 |
+| Bosque 8 | 3:30 | Gosma 60, Cog. 20, Jav. 20 → 40 s: + **Gosma Grande** 15 (45/20/20/15) → 120 s: 35/20/25/20 | 2,4 → 1,2 s | 0,80 | — | 65 |
+| Bosque 9 | 3:45 | Gosma 50, Cog. 20, Jav. 20, G. Grande 10 → 100 s: 35/20/25/20 | 2,3 → 1,2 s | 0,85 | — | 70 |
+| Bosque 10 | 4:00 + chefe | Gosma 45, Cog. 20, Jav. 20, G. Grande 15 → 100 s: 30/20/25/25 | 2,3 → 1,1 s | 0,90 | **Rei Gosma** (HP ~440) | 100 |
+| *Cripta (extra, sem mudança)* | *5:00 + chefe* | *6 tipos + Guardião aos 2:30* | *2,4 → 0,9 s* | *1,00* | *Senhor Obsidiana (HP ~623)* | *100* |
+
+Negrito = estreia (decisão 101). A Cripta segue mais difícil que o Bosque 10 em tempo, HP, ritmo, tipos e mini-chefe (o ajuste da Cripta fácil, `qa-M9`, fica para o M11, decisão 98).
+
+## Inimigos novos
+
+Velocidade: **lento 7 px/s**, **médio 9 px/s** (= Cripta), rápido 12 px/s (sem uso no M10); bonecos 6 px/s; chefes 5 px/s. Em dados: `advancePx` = px/s × 4 (`secondsPerTurn`).
+
+| id | Nome | HP × | Vel. | Ouro | Dano barreira | Mecânica (1 linha, para o AG01 na T-107) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `training_dummy` | Boneco de Treino | 0,7 | 6 | 1 | 1 | Sem habilidade; só anda. |
+| `training_dummy_shield` | Boneco de Escudo | 0,9 | 6 | 2 | 1 | Escudo frontal estreito (`front_shield`, minNormalY 0,5): só tabela de lado/de cima. |
+| `boss_training_dummy` | Boneco-Mestre | 4,0 | 5 | 15 | 2 | Chefe: invoca `training_dummy` (`summoner`, recarga 3, até 6 na arena). |
+| `slime` | Gosma | 0,8 | 7 (lento) | 1 | 1 | Sem habilidade; HP baixo. |
+| `mushroom` | Cogumelo Esporento | 0,7 | 7 (lento) | 2 | 2 | Ao morrer, esporos (`explodes`, raio 64 px, 1,5× ATK) ferem os vizinhos: reação em cadeia. |
+| `boar` | Javali de Casca | 1,2 | 9 (médio) | 3 | 2 | Escudo frontal (`front_shield`, minNormalY 0,45; mais largo que o boneco, mais estreito que o Cavaleiro). |
+| `slime_big` | Gosma Grande | 1,4 | 7 (lento) | 2 | 2 | Ao morrer, vira 2 `slime` (`splits`). |
+| `boss_gravedigger` | Coveiro Oco | 6,0 | 5 | 25 | 3 | Chefe: lápide na frente (`front_shield` 0,45) e convoca `slime` (`summoner`, recarga 2, até 8). |
+| `miniboss_slime` | Rei Gosma | 8,0 | 5 | 35 | 3 | Chefe: convoca `slime` (recarga 2, até 10) e ao morrer vira 2 `slime_big` (`splits`). |
+
+Todas as mecânicas usam comportamentos que já existem (`front_shield`, `explodes`, `splits`, `summoner`). Sprites: `enemy_training_dummy`, `enemy_training_dummy_shield`, `boss_training_dummy`, `enemy_slime`, `enemy_mushroom`, `enemy_boar`, `enemy_slime_big`, `boss_gravedigger`, `miniboss_slime` (AG08).
+
+## Campos novos da fase (para o AG01, T-107)
+- `hpMult` (opcional, padrão 1): HP = max(minHp, round(HP_base(w) · M_k · hpMult)).
+- `spawn` (opcional, padrão `realtime.json` `spawn`): `firstSpawnSec`, `startIntervalSec`, `endIntervalSec`, `rampSec` (= duração).
+- `timing.bossAtSec = durationSec` nas fases 5, 10 e no Campo; `null` nas outras. `minibossAtSec` sempre `null` no Bosque.
+- `totalWaves` = duração/20 + 2 (a onda equivalente cobre a fase; o chefe usa a última onda para o HP).

@@ -40,7 +40,7 @@ describe('fases e capítulos (decisões 92–97)', () => {
     expect(nextStage('forest_3', data)?.id).toBe('forest_4');
     expect(nextStage('forest_10', data)?.id).toBe('crypt_obsidian');
     expect(nextStage('crypt_obsidian', data)).toBeUndefined();
-    for (const id of ['training_ground', ...forest]) expect(stageById(id, data)?.placeholder).toBe('T-106');
+    for (const id of ['training_ground', ...forest]) expect(stageById(id, data)?.placeholder).toBeUndefined();
   });
 
   it('Cripta = capítulo antigo, sem mudar o jogo; alias chapters.chapter_1 continua', () => {

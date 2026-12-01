@@ -210,6 +210,14 @@ export interface StageTiming {
   readonly bossAtSec: number | null;
 }
 
+/** Intervalo entre nascimentos: de startIntervalSec a endIntervalSec, linear em rampSec; o 1º em firstSpawnSec. */
+export interface StageSpawn {
+  readonly firstSpawnSec: number;
+  readonly startIntervalSec: number;
+  readonly endIntervalSec: number;
+  readonly rampSec: number;
+}
+
 /** Conteúdo de uma run (o que antes era o "capítulo"; decisão 92). */
 export interface StageContentDef {
   readonly id: string;
@@ -250,6 +258,10 @@ export interface StageDef extends StageContentDef {
   /** Ouro pago só na 1ª vitória (decisão 97). */
   readonly firstWinGold: number;
   readonly timing: StageTiming;
+  /** Multiplicador de HP dos inimigos da fase: HP = max(minHp, round(HP_base(w)·M_k·hpMult)). Ausente = 1 (T-106). */
+  readonly hpMult?: number;
+  /** Ritmo de nascimento da fase (substitui `realtime.json` `spawn`). Ausente = o de `realtime.json` (T-106). */
+  readonly spawn?: StageSpawn;
   /** Números provisórios, a definir na task indicada (ex.: "T-106"). */
   readonly placeholder?: string;
 }
@@ -514,6 +526,13 @@ export function validateStages(data: GameData): string[] {
         const v = t[k];
         if (v !== null && !(isPosNum(v) && v <= t.durationSec)) errs.push(`${p}.timing.${k} fora de (0, durationSec]`);
       }
+    }
+    if (s.hpMult !== undefined && !isPosNum(s.hpMult)) errs.push(`${p}.hpMult deve ser número > 0`);
+    if (s.spawn !== undefined) {
+      const sp = s.spawn;
+      if (!(isPosNum(sp.firstSpawnSec) && isPosNum(sp.startIntervalSec) && isPosNum(sp.endIntervalSec) && isPosNum(sp.rampSec))) {
+        errs.push(`${p}.spawn: números devem ser > 0`);
+      } else if (sp.endIntervalSec > sp.startIntervalSec) errs.push(`${p}.spawn: endIntervalSec > startIntervalSec`);
     }
     // Cadeia de liberação sem ciclo.
     const seen = new Set<string>([key]);
