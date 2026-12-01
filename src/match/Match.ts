@@ -193,7 +193,10 @@ export class Match {
     return this.pendingDrops.splice(0, this.pendingDrops.length);
   }
 
-  /** Mini-chefe abatido → 1 drop; vitória sobre o chefe → 1–2 (RNG da run). Cada um uma vez. */
+  /**
+   * Mini-chefe abatido → 1 drop; vitória sobre o chefe → 1–2 (RNG da run); vitória por tempo em fase sem chefe
+   * (`timing.bossAtSec` null) → 1 (decisão 105). Cada um uma vez.
+   */
   private checkDrops(): void {
     const s = this.state;
     if (s.minibossDefeated && !this.minibossDropped) {
@@ -207,7 +210,9 @@ export class Match {
   }
 
   private addDrop(source: Exclude<DropSource, 'chest'>): void {
-    const items = rollDrop(source, this.rng, this.data);
+    let items = rollDrop(source, this.rng, this.data);
+    // Sem chefe: mesma tabela de raridade da vitória, mas só 1 item (decisão 105).
+    if (source === 'boss' && this.spawner?.clock.bossAtSec === null) items = items.slice(0, 1);
     if (items.length === 0) return;
     this.itemDrops.push(...items);
     this.pendingDrops.push({ source, items });

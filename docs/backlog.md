@@ -167,7 +167,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-107 | (BRF-101) Fases e inimigos novos no tempo real: Gosma, Cogumelo, Javali, Gosma Grande, Coveiro Oco, Rei Gosma, bonecos de treino e Boneco-Mestre (decisões 100 e 101) (tam. M) | M10 | AG01 | feita |
 | T-108 | (BRF-102) UI: fases como nós no mapa da tela inicial, capítulo, bloqueio em sequência, dicas da 1ª vez no Campo de treino, bônus da 1ª vitória no Fim de run (tam. M) | M10 | AG02 | feita |
 | T-109 | (BRF-099) Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | feita (espera imagens do dono) |
-| T-116 | (BRF-103) Drop de 1 item nas fases sem chefe; com chefe segue 1–2 (decisão 105) (tam. P) | M10 | AG01 | em andamento |
+| T-116 | (BRF-103) Drop de 1 item nas fases sem chefe; com chefe segue 1–2 (decisão 105) (tam. P) | M10 | AG01 | feita |
 | T-110 | (BRF-104 parte 1: Campo de treino) Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | em andamento (Campo; Bosque espera imagens) |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
 | T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |
