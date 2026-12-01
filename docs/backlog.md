@@ -145,10 +145,10 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-094 | (BRF-086) Tela inicial sem contagem de ondas; rolagem dos Talentos não volta ao topo ao comprar (pedido do dono) (tam. P) | M9 | AG02 | feita |
 | T-095 | (BRF-087) Textos de runas, itens e talentos para o tempo real: sem "tacada", "turno" e "onda" (pedido do dono) (tam. P) | M9 | AG04 | feita |
 | T-092 | Ajustes do protótipo após o teste do dono e quebra do resto do M9 em tasks (tam. P) | M9 | AG00 | feita (T-093 a T-102) |
-| T-096 | (BRF-088) CDR: talento `cdr`, Botas com redução de recarga, runa Arcana `arcane_flow`; recorde por tempo e chefe vencido no perfil (decisões 82, 86, 87) (tam. M) | M9 | AG04 | a fazer |
-| T-097 | (BRF-089) Efeitos no tempo real: queimadura e Choque por tempo, tempos próprios de atirador/curandeiro/Capa/invocação, tiro na fila, revelação pausa, `run:ended` com tempo/nível/abates, sem Recolher (decisões 80, 87, 88) (tam. M) | M9 | AG01 | a fazer |
-| T-098 | (BRF-090) UI do tempo real: Fim de run com tempo/nível/abates, recorde na tela inicial, HUD sem Recolher (decisões 87, 88) (tam. M) | M9 | AG02 | a fazer |
-| T-099 | (BRF-091) Bíblia, glossário e GDD no tempo real; nome da runa e do talento de recarga (tam. P) | M9 | AG06 | a fazer |
+| T-096 | (BRF-088) CDR: talento `cdr`, Botas com redução de recarga, runa Arcana `arcane_flow`; recorde por tempo e chefe vencido no perfil (decisões 82, 86, 87) (tam. M) | M9 | AG04 | em andamento |
+| T-097 | (BRF-089) Efeitos no tempo real: queimadura e Choque por tempo, tempos próprios de atirador/curandeiro/Capa/invocação, tiro na fila, revelação pausa, `run:ended` com tempo/nível/abates, sem Recolher (decisões 80, 87, 88) (tam. M) | M9 | AG01 | em andamento |
+| T-098 | (BRF-090) UI do tempo real: Fim de run com tempo/nível/abates, recorde na tela inicial, HUD sem Recolher (decisões 87, 88) (tam. M) | M9 | AG02 | em andamento |
+| T-099 | (BRF-091) Bíblia, glossário e GDD no tempo real; nome da runa e do talento de recarga (tam. P) | M9 | AG06 | em andamento |
 | T-100 | Prompt do ícone da runa de recarga para o dono gerar no Gemini e processamento (tam. P) | M9 | AG08 | a fazer (depois da T-099) |
 | T-101 | Versão 0.10.0 (tam. P) | M9 | AG07 | a fazer |
 | T-102 | Validação do M9 e tag v0.10.0 (tam. P) | M9 | AG03 + AG00 | a fazer |
