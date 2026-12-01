@@ -1,0 +1,5 @@
+# BRF-105 — AG02 — T-117 Fim de run compacto
+**Leia:** captura do dono `docs/qa/m10-dono-fim-de-run.jpg` (iPhone), `src/ui/modals.ts` e `src/ui/index.ts` (Fim de run), `src/styles/`. **Regra:** respostas curtas; sem commit/push/branches.
+**Pedido do dono:** a tela de Fim de run ficou grande demais no iPhone e corta o botão de sair. **Eliminar o bloco circulado**: a frase "… vencida. O ouro foi para o banco.", os selos "Novo recorde" e "Chefe vencido" e as linhas "1ª vitória: +N ouro" e "Fase liberada: …". Fica: medalhão, fita "Fase vencida"/derrota, painel Tempo/Nível/Abates + Ouro ganho (o ouro ganho já inclui o bônus da 1ª vitória, se houver), Itens ganhos e os botões. Tudo, **inclusive o botão de sair/voltar ao menu**, cabe em 360×640 e 390×844 com área segura de iPhone, sem rolagem.
+**Permitido:** `src/ui/`, `src/styles/`, `tests/ui/`, `docs/qa/` (capturas). **Proibido:** o resto.
+**Pronto quando:** typecheck e suíte verdes; capturas da vitória com 2 itens em 360×640 e 390×844 (com área segura simulada) mostrando os dois botões. **Entrega:** até 3 linhas.
