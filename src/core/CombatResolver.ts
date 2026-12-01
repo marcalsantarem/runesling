@@ -535,67 +535,17 @@ export class CombatResolver {
     const list = s.enemies;
     const W = this.data.rules.world.width;
 
-    const lg = this.lg;
     // 0. Ouro por combo (combo_gold)
-    const cg = lg.combo_gold;
-    if (cg) {
-      const step = num(cg, 'comboStep');
-      if (step > 0) s.gold += Math.floor(s.turnCombo / step) * num(cg, 'goldPer');
-    }
-
+    this.comboGold();
     // 1. Ignite e queimadura do item (hit_burn)
-    const burnRatio =
-      (hasPerk(s, 'ignite') ? this.params('ignite').damageRatio * this.schoolMult('fire') : 0) +
-      (lg.hit_burn ? num(lg.hit_burn, 'damageRatio') : 0);
-    if (burnRatio > 0) {
-      for (let i = 0; i < list.length; i++) {
-        const en = list[i]!;
-        if (en.burning && en.hp > 0) this.applyDamage(en, s.atk * burnRatio, 'ignite');
-      }
-    }
-    for (const en of list) en.burning = false;
+    this.burnPass();
     // 1b. Raio no atirador (turn_end_bolt_shooter): os mais próximos da barreira, alvos distintos
-    const tb = lg.turn_end_bolt_shooter;
-    if (tb) {
-      const behavior = str(tb, 'targetBehavior');
-      const hit: EnemyState[] = [];
-      for (let n = num(tb, 'targets'); n > 0; n--) {
-        let best: EnemyState | null = null;
-        for (let i = 0; i < list.length; i++) {
-          const en = list[i]!;
-          if (en.hp <= 0 || !hasBehavior(en, behavior) || hit.includes(en)) continue;
-          if (!best || en.y > best.y) best = en;
-        }
-        if (!best) break;
-        hit.push(best);
-        this.itemBolt(launchX, barrierY, best, tb);
-      }
-    }
+    this.boltShooterPass(launchX, barrierY);
     this.processDeaths();
     // 1c. Cura por combo de abates (combo_heal)
-    const chl = lg.combo_heal;
-    if (chl && s.turnKills >= num(chl, 'minKills')) this.healBarrier(num(chl, 'healHp'));
-
+    this.comboHeal();
     // 2. Cura do Clérigo
-    for (let i = 0; i < list.length; i++) {
-      const h = list[i]!;
-      const heal = h.def.heal;
-      if (!heal || h.hp <= 0) continue;
-      let healed = 0;
-      for (let j = 0; j < list.length && healed < heal.targets; j++) {
-        const o = list[j]!;
-        if (o === h || o.hp <= 0 || o.hp >= o.maxHp || Math.hypot(o.x - h.x, o.y - h.y) >= heal.rangePx) continue;
-        const amount = Math.max(heal.minHeal, Math.round(o.maxHp * heal.maxHpRatio));
-        const before = o.hp;
-        o.hp = Math.min(o.maxHp, o.hp + amount);
-        const e = this.emit('heal', h.x, h.y);
-        e.enemyId = o.id;
-        e.amount = o.hp - before;
-        e.x2 = o.x;
-        e.y2 = o.y;
-        healed++;
-      }
-    }
+    this.healerPass();
 
     // 3. Invocações
     const L = this.chapter.spawnLayout;
@@ -625,23 +575,119 @@ export class CombatResolver {
       en.shootCd--;
       if (en.shootCd <= 0) {
         en.shootCd = sh.cooldown;
-        const block = this.items.shotBlockChance;
-        if (block > 0 && rng.next() < block) {
-          const b = this.emit('blocked', launchX, barrierY);
-          b.x2 = en.x;
-          b.y2 = en.y;
-          continue;
-        }
-        s.hp -= sh.damage;
-        const e = this.emit('shot', en.x, en.y);
-        e.enemyId = en.id;
-        e.amount = sh.damage;
-        e.x2 = launchX;
-        e.y2 = barrierY;
+        this.fireShot(en, sh.damage, launchX, barrierY, rng);
       }
     }
 
     // 6. Invasão da barreira (chefe recua)
+    this.barrierPass(barrierY);
+
+    // 7. Derrota / vitória
+    if (s.hp <= 0) {
+      s.hp = 0;
+      s.phase = 'lost';
+      return 'lost';
+    }
+    if (this.isFinalWaveCleared()) {
+      s.phase = 'won';
+      return 'won';
+    }
+    return 'continue';
+  }
+
+  private comboGold(): void {
+    const s = this.state;
+    const cg = this.lg.combo_gold;
+    if (!cg) return;
+    const step = num(cg, 'comboStep');
+    if (step > 0) s.gold += Math.floor(s.turnCombo / step) * num(cg, 'goldPer');
+  }
+
+  private comboHeal(): void {
+    const chl = this.lg.combo_heal;
+    if (chl && this.state.turnKills >= num(chl, 'minKills')) this.healBarrier(num(chl, 'healHp'));
+  }
+
+  /** Ignite + hit_burn: dano nos que queimam; depois apaga a queimadura. */
+  private burnPass(): void {
+    const s = this.state;
+    const list = s.enemies;
+    const lg = this.lg;
+    const burnRatio =
+      (hasPerk(s, 'ignite') ? this.params('ignite').damageRatio * this.schoolMult('fire') : 0) +
+      (lg.hit_burn ? num(lg.hit_burn, 'damageRatio') : 0);
+    if (burnRatio > 0) {
+      for (let i = 0; i < list.length; i++) {
+        const en = list[i]!;
+        if (en.burning && en.hp > 0) this.applyDamage(en, s.atk * burnRatio, 'ignite');
+      }
+    }
+    for (const en of list) en.burning = false;
+  }
+
+  private boltShooterPass(launchX: number, barrierY: number): void {
+    const tb = this.lg.turn_end_bolt_shooter;
+    if (!tb) return;
+    const list = this.state.enemies;
+    const behavior = str(tb, 'targetBehavior');
+    const hit: EnemyState[] = [];
+    for (let n = num(tb, 'targets'); n > 0; n--) {
+      let best: EnemyState | null = null;
+      for (let i = 0; i < list.length; i++) {
+        const en = list[i]!;
+        if (en.hp <= 0 || !hasBehavior(en, behavior) || hit.includes(en)) continue;
+        if (!best || en.y > best.y) best = en;
+      }
+      if (!best) break;
+      hit.push(best);
+      this.itemBolt(launchX, barrierY, best, tb);
+    }
+  }
+
+  private healerPass(): void {
+    const list = this.state.enemies;
+    for (let i = 0; i < list.length; i++) {
+      const h = list[i]!;
+      const heal = h.def.heal;
+      if (!heal || h.hp <= 0) continue;
+      let healed = 0;
+      for (let j = 0; j < list.length && healed < heal.targets; j++) {
+        const o = list[j]!;
+        if (o === h || o.hp <= 0 || o.hp >= o.maxHp || Math.hypot(o.x - h.x, o.y - h.y) >= heal.rangePx) continue;
+        const amount = Math.max(heal.minHeal, Math.round(o.maxHp * heal.maxHpRatio));
+        const before = o.hp;
+        o.hp = Math.min(o.maxHp, o.hp + amount);
+        const e = this.emit('heal', h.x, h.y);
+        e.enemyId = o.id;
+        e.amount = o.hp - before;
+        e.x2 = o.x;
+        e.y2 = o.y;
+        healed++;
+      }
+    }
+  }
+
+  /** Tiro de atirador na barreira (com a chance de bloqueio dos itens). */
+  private fireShot(en: EnemyState, damage: number, launchX: number, barrierY: number, rng: RandomSource): void {
+    const block = this.items.shotBlockChance;
+    if (block > 0 && rng.next() < block) {
+      const b = this.emit('blocked', launchX, barrierY);
+      b.x2 = en.x;
+      b.y2 = en.y;
+      return;
+    }
+    this.state.hp -= damage;
+    const e = this.emit('shot', en.x, en.y);
+    e.enemyId = en.id;
+    e.amount = damage;
+    e.x2 = launchX;
+    e.y2 = barrierY;
+  }
+
+  /** Quem tocou a barreira causa o dano e some; o chefe recua. */
+  private barrierPass(barrierY: number): void {
+    const s = this.state;
+    const list = s.enemies;
     let w = 0;
     for (let r = 0; r < list.length; r++) {
       const en = list[r]!;
@@ -656,18 +702,90 @@ export class CombatResolver {
       list[w++] = en;
     }
     list.length = w;
+  }
 
-    // 7. Derrota / vitória
+  // ---------- Tempo real (T-091, `?modo=tempo`) ----------
+  /** Novo disparo: Choque some (vale até o próximo lançamento), ghost_ball no orbe `orbIndex` do disparo, Eco do Teto. */
+  beginShot(engine: PhysicsEngine, firstIndex: number): void {
+    const s = this.state;
+    for (const en of s.enemies) en.shocked = false;
+    if (hasPerk(s, 'ghost_ball')) {
+      const i = firstIndex + this.params('ghost_ball').orbIndex;
+      if (i < engine.activeCount) engine.getBall(i).pierce = true;
+    }
+    if (hasPerk(s, 'wall_clone')) {
+      const p = this.params('wall_clone');
+      engine.setWallClone({ radius: p.cloneRadius, vxMult: p.cloneVxMult, offsetY: p.cloneOffsetYPx });
+    } else engine.setWallClone(null);
+  }
+
+  /** Todos os orbes voltaram: efeitos de "fim de turno" do combo (combo_gold, combo_heal) e zera o combo. */
+  endVolley(): void {
+    const s = this.state;
+    this.comboGold();
+    this.comboHeal();
+    s.turnCombo = 0;
+    s.turnKills = 0;
+    this.orbBounces.clear();
+    this.orbHits.clear();
+    this.bumperHeals = 0;
+    this.ceilingHeals = 0;
+  }
+
+  /** Tick de queimadura (a cada burnTickSec). */
+  burnTick(): void {
+    this.burnPass();
+    this.processDeaths();
+  }
+
+  /** Pulso de turno (a cada secondsPerTurn): cura do Clérigo e raio no atirador. */
+  turnPulse(launchX: number, barrierY: number): void {
+    this.boltShooterPass(launchX, barrierY);
+    this.processDeaths();
+    this.healerPass();
+  }
+
+  /**
+   * Avança `dt` segundos: invocações e tiros com recarga em turnos (dt / secondsPerTurn),
+   * movimento contínuo (advancePx / secondsPerTurn px/s) e a barreira. Derrota se a Barreira zerar.
+   */
+  advanceRealtime(dt: number, secondsPerTurn: number, launchX: number, barrierY: number, rng: RandomSource = this.rng): void {
+    const s = this.state;
+    const list = s.enemies;
+    const W = this.data.rules.world.width;
+    const L = this.chapter.spawnLayout;
+    const turns = dt / secondsPerTurn;
+    const startCount = list.length;
+    let summoned = 0;
+    for (let i = 0; i < startCount; i++) {
+      const en = list[i]!;
+      if (en.hp <= 0) continue;
+      const sm = en.def.summon;
+      if (sm) {
+        en.summonCd -= turns;
+        if (en.summonCd <= 0 && startCount + summoned < sm.maxArenaCount) {
+          en.summonCd = sm.cooldown;
+          const dx = rng.next() > 0.5 ? sm.offsetXPx : -sm.offsetXPx;
+          const sx = Math.max(L.minX, Math.min(Math.min(L.maxX, W), en.x + dx));
+          addEnemy(s, this.data, sm.spawnId, sx, en.y + sm.offsetYPx);
+          summoned++;
+        }
+      }
+      en.y += (en.def.advancePx / secondsPerTurn) * dt;
+      const sh = en.def.shoot;
+      if (sh) {
+        en.shootCd -= turns;
+        if (en.shootCd <= 0) {
+          en.shootCd = sh.cooldown;
+          this.fireShot(en, sh.damage, launchX, barrierY, rng);
+        }
+      }
+    }
+    this.barrierPass(barrierY);
     if (s.hp <= 0) {
       s.hp = 0;
       s.phase = 'lost';
-      return 'lost';
     }
-    if (this.isFinalWaveCleared()) {
-      s.phase = 'won';
-      return 'won';
-    }
-    return 'continue';
   }
 
   isFinalWaveCleared(): boolean {

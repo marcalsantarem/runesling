@@ -53,6 +53,25 @@ export interface RunState {
   nextEnemyId: number;
   phase: RunPhase;
   draftOptions: PerkId[];
+  /** Multiplicador da recarga do disparo (base do CDR, decisão 82; ainda sem fonte): 1 = sem redução. */
+  cooldownMult: number;
+  /** Progresso do modo tempo real (T-091); null no modo por ondas. */
+  realtime: RealtimeProgress | null;
+}
+
+/** Relógio, recarga e XP do modo tempo real (T-091). */
+export interface RealtimeProgress {
+  /** Segundos de jogo desde o início. */
+  clock: number;
+  /** Recarga restante do disparo (s) e a recarga cheia do último disparo. */
+  fireCd: number;
+  fireCdMax: number;
+  /** Nível atual (começa em 1), XP na barra e custo do próximo nível. */
+  level: number;
+  xp: number;
+  xpNext: number;
+  minibossSpawned: boolean;
+  bossSpawned: boolean;
 }
 
 export type TalentBonus = Partial<Record<TalentStat, number>>;
@@ -95,6 +114,8 @@ export function createRunState(data: GameData, bonus: TalentBonus = {}): RunStat
     nextEnemyId: 1,
     phase: 'aim',
     draftOptions: [],
+    cooldownMult: 1,
+    realtime: null,
   };
 }
 

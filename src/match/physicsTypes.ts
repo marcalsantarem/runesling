@@ -55,6 +55,8 @@ export interface Ball {
   /** Cooldown de acerto por inimigo do orbe perfurante (slots fixos, sem alocação). */
   hitCdIds: Int32Array;
   hitCdFrames: Int32Array;
+  /** Ciclos de física vividos (amortecimento por orbe no tempo real, T-091). */
+  age: number;
 }
 
 /** Eco do Teto (wall_clone): parâmetros do clone criado no 1º quique no teto de cada orbe principal. */
@@ -130,6 +132,8 @@ export interface PhysicsConfig {
   ballRadius: number;
   cloneRadius: number;
   cloneAngle: number;
+  /** Tempo real (T-091): amortecimento pela idade de cada orbe, não pelos ticks desde o lançamento. */
+  perBallDamping: boolean;
 }
 
 export const DEFAULT_PHYSICS_CONFIG: Readonly<PhysicsConfig> = Object.freeze({
@@ -157,4 +161,5 @@ export const DEFAULT_PHYSICS_CONFIG: Readonly<PhysicsConfig> = Object.freeze({
   ballRadius: 7.5,
   cloneRadius: 6.8,
   cloneAngle: 0.22,
+  perBallDamping: false,
 });

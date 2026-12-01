@@ -461,3 +461,23 @@ export function validateItems(data: GameData): string[] {
   }
   return errs;
 }
+
+/** Protótipo da partida em tempo real (T-091, `?modo=tempo`): números em `realtime.json`, todos ajustáveis. */
+export interface RealtimeDef {
+  /** Duração da run (s de jogo): aos `bossAtSec` para de nascer inimigo comum e entra o chefe. */
+  readonly durationSec: number;
+  readonly minibossAtSec: number;
+  readonly bossAtSec: number;
+  /** Duração equivalente de um turno (s): velocidade = advancePx / secondsPerTurn; recargas em turnos × isto. */
+  readonly secondsPerTurn: number;
+  /** Onda equivalente = 1 + floor(t / secondsPerWave) (mistura de `poolByWave` e HP), até totalWaves − 1 antes do chefe. */
+  readonly secondsPerWave: number;
+  /** Intervalo entre nascimentos: de startIntervalSec a endIntervalSec, linear em rampSec; o 1º em firstSpawnSec. */
+  readonly spawn: { readonly firstSpawnSec: number; readonly startIntervalSec: number; readonly endIntervalSec: number; readonly rampSec: number };
+  /** Disparo: recarga base (s, × cooldownMult) e orbes por disparo (+ orbes ganhos acima de runStart.orbs). */
+  readonly fire: { readonly cooldownSec: number; readonly baseOrbs: number };
+  /** XP por abate = ouro do inimigo × perGold; custo do nível n = firstLevel + perLevel·(n − 1). */
+  readonly xp: { readonly perGold: number; readonly firstLevel: number; readonly perLevel: number };
+  /** Queimadura (ignite/hit_burn): um tick a cada burnTickSec. */
+  readonly burnTickSec: number;
+}
