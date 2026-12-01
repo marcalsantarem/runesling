@@ -500,7 +500,7 @@
       "prompt": "trimmed dark green training yard grass at dusk with a few worn flat grey flagstones flush with the ground and faint pale chalk rune circles barely visible, muted moss green and slate palette (#22301F to #0D140C, chalk lines #8A9A86 at very low contrast)",
       "file": "art-source/raw/tiles/floor_training.png",
       "anchor": "art-source/raw/tiles/floor_crypt.png",
-      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Campo de treino (training_ground). Mais vivo que a Cripta, mas escuro e de baixo contraste para os medalhoes lerem.",
+      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Campo de treino (training_ground). Mais vivo que a Cripta, mas escuro e de baixo contraste para os medalhoes lerem. BRF-104/T-110: processado; emenda das bordas corrigida fora da esteira (meia peca + mescla 110 px), ver docs/arte.md.",
       "geminiPrompt": "Generate one square 1:1 image. trimmed dark green training yard grass at dusk with a few worn flat grey flagstones flush with the ground and faint pale chalk rune circles barely visible, muted moss green and slate palette (#22301F to #0D140C, chalk lines #8A9A86 at very low contrast). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes."
     },
     {
@@ -509,7 +509,7 @@
       "prompt": "dark cemetery forest ground, damp black earth with patches of moss, scattered dead leaves and small cracked old stone slabs sunken flush into the soil, cold dark green and charcoal palette (#141C16 to #070A08)",
       "file": "art-source/raw/tiles/floor_forest.png",
       "anchor": "art-source/raw/tiles/floor_crypt.png",
-      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Bosque das Lapides (forest_1..10). Mesmo padrao e escuridao do floor_crypt.",
+      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Bosque das Lapides (forest_1..10). Mesmo padrao e escuridao do floor_crypt. BRF-104/T-110: processado; emenda das bordas corrigida fora da esteira (meia peca + mescla 110 px), ver docs/arte.md.",
       "geminiPrompt": "Generate one square 1:1 image. dark cemetery forest ground, damp black earth with patches of moss, scattered dead leaves and small cracked old stone slabs sunken flush into the soil, cold dark green and charcoal palette (#141C16 to #070A08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes."
     },
     {

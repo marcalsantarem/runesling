@@ -23,7 +23,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-085 | (BRF-082) Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | feita |
 | T-086 | Refazer `item_ring_lightning` e `item_ring_fire` no estilo do `item_ring_spectral` (aro fino, pedra em cima presa em garras); hoje parecem pneus e destoam (dono adiou) (tam. P) | — | AG08 | adiada pelo dono |
 | T-089 | (BRF-083) Ressalvas menores do QA do M8: revelação do drop do chefe por cima do Fim de run (`src/ui/index.ts`); linha "Runa inicial" da gaveta com ▲ em vez de "·" (`src/ui/equipment.ts`); linha "Fusão n/3" na revelação (`src/ui/itemReveal.ts`) (tam. P) | — | AG02 | feita |
-| T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos nascem sob a faixa do topo; combo atrás do Fim de run (tam. P) | — | AG02 + AG01 | a fazer |
+| T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos e chefes nascem sob a faixa do topo (chefes em `y: 76` em `src/data/stages.json`); combo atrás do Fim de run (tam. P) | — | AG02 + AG01 | a fazer |
+| T-118 | Esteira de arte com opção de emenda para chão (tileável); hoje a correção dos chãos do M10 foi feita fora da esteira e um `assets:all --force` a desfaz (tam. P) | — | AG08 | a fazer |
 | T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | — | AG06 | a fazer |
 | T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
 
@@ -168,7 +169,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-108 | (BRF-102) UI: fases como nós no mapa da tela inicial, capítulo, bloqueio em sequência, dicas da 1ª vez no Campo de treino, bônus da 1ª vitória no Fim de run (tam. M) | M10 | AG02 | feita |
 | T-109 | (BRF-099) Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | feita (espera imagens do dono) |
 | T-116 | (BRF-103) Drop de 1 item nas fases sem chefe; com chefe segue 1–2 (decisão 105) (tam. P) | M10 | AG01 | feita |
-| T-110 | (BRF-104 parte 1: Campo de treino) Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | em andamento (Campo; Bosque espera imagens) |
+| T-110 | (BRF-104 parte 1: Campo de treino) Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | em andamento (Campo e chão do Bosque feitos; inimigos e chefes do Bosque esperam imagens) |
 | T-117 | (BRF-105) Fim de run compacto: tirar frase, selos de recorde/chefe e linhas de 1ª vitória/fase liberada; botão de sair visível no iPhone (pedido do dono) (tam. P) | M10 | AG02 | feita |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
 | T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |

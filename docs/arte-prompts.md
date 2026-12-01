@@ -1155,7 +1155,7 @@ Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`. Inimigos e ch
 - Arquivo a devolver: `art-source/raw/tiles/floor_training.png`
 - Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
 - Fundo: nenhum · tamanho final 512 px
-- Situação: recebida (emenda das bordas não é perfeita: tratar no processamento, ex.: deslocar e mesclar as bordas)
+- Situação: **processado** (T-110: tileável por deslocamento de meia peça + mescla de 110 px nas bordas, tom médio mantido; `floor_training.webp` 512 px)
 
 ```text
 Generate one square 1:1 image. trimmed dark green training yard grass at dusk with a few worn flat grey flagstones flush with the ground and faint pale chalk rune circles barely visible, muted moss green and slate palette (#22301F to #0D140C, chalk lines #8A9A86 at very low contrast). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
@@ -1166,7 +1166,7 @@ Generate one square 1:1 image. trimmed dark green training yard grass at dusk wi
 - Arquivo a devolver: `art-source/raw/enemies/enemy_training_dummy.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: recebida
+- Situação: **processado** (T-110: atlas `enemies`, sem halo)
 
 ```text
 Generate one square 1:1 image. funny straw training dummy head, stitched burlap sack face (#C9A66B to #5A4020), straw tufts poking out of the seams, a wooden post collar, two painted chalk rune eyes glowing soft gold (#FECA57), slightly grumpy expression. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
@@ -1177,7 +1177,7 @@ Generate one square 1:1 image. funny straw training dummy head, stitched burlap 
 - Arquivo a devolver: `art-source/raw/enemies/enemy_training_dummy_shield.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: recebida
+- Situação: **processado** (T-110: atlas `enemies`, sem halo)
 
 ```text
 Generate one square 1:1 image. the same straw training dummy head with a round wooden barrel lid nailed on the front like a shield, dark oak planks with an iron band (#7A5A3A to #2A1C10), a cyan chalk rune painted on the lid (#00CEC9), gold rune eyes (#FECA57) peeking over the lid, confused look. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
@@ -1188,7 +1188,7 @@ Generate one square 1:1 image. the same straw training dummy head with a round w
 - Arquivo a devolver: `art-source/raw/bosses/boss_training_dummy.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 384 px
-- Situação: recebida
+- Situação: **processado** (T-110: atlas `enemies`, sem halo)
 
 **Variação A**
 
@@ -1219,7 +1219,7 @@ Generate one square 1:1 image. old master training dummy bust, patched and re-st
 - Arquivo a devolver: `art-source/raw/tiles/floor_forest.png`
 - Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
 - Fundo: nenhum · tamanho final 512 px
-- Situação: recebida (conferir a emenda das bordas no processamento)
+- Situação: **processado** (T-110: tileável por deslocamento de meia peça + mescla de 110 px nas bordas, tom médio mantido; `floor_forest.webp` 512 px)
 
 ```text
 Generate one square 1:1 image. dark cemetery forest ground, damp black earth with patches of moss, scattered dead leaves and small cracked old stone slabs sunken flush into the soil, cold dark green and charcoal palette (#141C16 to #070A08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
