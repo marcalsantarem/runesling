@@ -108,22 +108,22 @@ Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92
 ### 5.1 Capítulo 1 — Bosque das Lápides
 Uma descida pelo cemitério-floresta, da cerca do bosque até a boca da cripta. Cada fase é um lugar mais fundo e mais escuro; os monstros do bosque não sabem do Inimigo Selado, mas sentem a Barreira (§9). Só as fases 5 e 10 têm chefe; as outras terminam ao sobreviver até o fim do tempo (decisão 95).
 
-As fases não têm nome próprio: aparecem como **"Bosque das Lápides — Fase N"** (decisão 100).
+As fases não têm nome próprio: aparecem como **"Bosque das Lápides — Fase N"** (decisões 100 e 101).
 
 | Fase | Estreia |
 | :--- | :--- |
 | 1 | `slime` (Gosma) |
-| 2 | `mushroom` (Cogumelo Esporento) |
-| 3 | — (mistura) |
-| 4 | `boar` (Javali de Casca) |
+| 2 | — (mistura) |
+| 3 | `mushroom` (Cogumelo Esporento) |
+| 4 | — (mistura) |
 | 5 | chefe **Coveiro Oco** (`boss_gravedigger`) |
-| 6 | `wolf` (Lobo Cinzento) |
+| 6 | `boar` (Javali de Casca) |
 | 7 | — (mistura) |
 | 8 | `slime_big` (Gosma Grande) |
 | 9 | — (mistura) |
 | 10 | chefe **Rei Gosma** (`miniboss_slime`) |
 
-- **Guardados para depois (decisão 100):** `goblin_slinger` (Goblin Fundeiro) e `moss_sprite` (Duende do Musgo).
+- **Guardados para depois (decisões 100 e 101):** `goblin_slinger` (Goblin Fundeiro), `moss_sprite` (Duende do Musgo) e `wolf` (Lobo Cinzento).
 
 - **Chefe da fase 5:** `boss_gravedigger` — **Coveiro Oco**: coveiro do bosque que cava há cem anos na direção da cripta, porque a terra sussurra que lá embaixo tem alguém que paga bem; levanta lápides como escudo e convoca `slime` das covas. É o primeiro servo do Inimigo Selado que o mago encontra, e nem sabe disso.
 - **Chefe da fase 10:** `miniboss_slime` — **Rei Gosma** (§9): Gosma Grande que comeu uma coroa e agora se acha rei; divide-se e convoca `slime`. O id fica o de §9; se virar chefe nos dados, sugerir `boss_slime_king`.
