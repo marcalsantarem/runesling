@@ -5,11 +5,12 @@
  */
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents, ItemDrop, RunPhase as UiPhase, RunSpeed, RunState as UiRunState } from '../core/events';
-import type { ChapterDef, GameData } from '../data/types';
+import type { ChapterDef, GameData, RealtimeDef } from '../data/types';
 import { loadedProfile, type PlayerProfile, type RunResult } from '../meta/profile';
 import { t } from '../ui/strings';
 import type { RunItems } from './loadout';
 import { Match } from './Match';
+import { orbsPerShot, realtimeTiming } from './realtime';
 import type { RandomSource } from './rng';
 import { finalGold, type RunPhase, type RunState, type TalentBonus } from './RunState';
 
@@ -22,8 +23,28 @@ export function hudGold(state: RunState): number {
   return Math.round(state.gold * state.goldMult);
 }
 
-/** Snapshot `run:state` a partir do estado da run. */
-export function toUiRunState(state: RunState, totalWaves: number, speed: RunSpeed): UiRunState {
+/**
+ * Snapshot `run:state` a partir do estado da run. Tempo real (`realtime` + orbes voando): relógio/XP,
+ * orbes por disparo e fase 'flight' enquanto há orbes (Recolher ativo).
+ */
+export function toUiRunState(
+  state: RunState,
+  totalWaves: number,
+  speed: RunSpeed,
+  realtime?: { cfg: RealtimeDef; data: GameData; orbsFlying: boolean },
+): UiRunState {
+  const rt = state.realtime;
+  if (rt && realtime) {
+    return {
+      ...toUiRunState(state, totalWaves, speed),
+      orbs: orbsPerShot(state, realtime.data, realtime.cfg),
+      phase: state.phase === 'aim' && realtime.orbsFlying ? 'flight' : uiPhase(state.phase),
+      clock: Math.floor(rt.clock),
+      level: rt.level,
+      xp: rt.xp,
+      xpNext: rt.xpNext,
+    };
+  }
   return {
     hp: state.hp,
     maxHp: state.maxHp,
@@ -62,12 +83,24 @@ export class HudTracker {
   private gold = NaN;
   private speed = NaN;
   private phase = '';
+  private clock = NaN;
+  private xp = NaN;
+  private level = NaN;
+  private flying = false;
 
   /** Verdadeiro se algum campo mudou desde a última chamada (e memoriza os novos valores). */
-  update(state: RunState, speed: RunSpeed): boolean {
+  update(state: RunState, speed: RunSpeed, orbsFlying = false): boolean {
     const gold = hudGold(state);
     const phase = uiPhase(state.phase);
+    const rt = state.realtime;
+    const clock = rt ? Math.floor(rt.clock) : 0;
+    const xp = rt ? rt.xp : 0;
+    const level = rt ? rt.level : 0;
     if (
+      clock === this.clock &&
+      xp === this.xp &&
+      level === this.level &&
+      orbsFlying === this.flying &&
       state.hp === this.hp &&
       state.maxHp === this.maxHp &&
       state.atk === this.atk &&
@@ -91,6 +124,10 @@ export class HudTracker {
     this.gold = gold;
     this.speed = speed;
     this.phase = phase;
+    this.clock = clock;
+    this.xp = xp;
+    this.level = level;
+    this.flying = orbsFlying;
     return true;
   }
 }
@@ -112,6 +149,10 @@ export interface RunControllerOptions {
    * Omitido → o perfil único, se já carregou; null → sem perfil (começa em 1×, não grava).
    */
   profile?: SpeedProfile | null;
+  /** Modo tempo real (T-091): padrão do jogo; omitido = modo por ondas (`?modo=ondas`). */
+  realtime?: RealtimeDef | undefined;
+  /** `cooldownMult` inicial da run (`runCooldownMult` de talento + Botas); omitido = 1. */
+  cooldownMult?: number | undefined;
 }
 
 /** O que a run usa do perfil para a velocidade salva. */
@@ -120,6 +161,7 @@ export type SpeedProfile = Pick<PlayerProfile, 'data' | 'updateSettings'>;
 export class RunController {
   readonly match: Match;
   readonly chapter: ChapterDef;
+  readonly realtime: RealtimeDef | null;
   speed: RunSpeed = 1;
   paused = false;
   private readonly data: GameData;
@@ -133,6 +175,9 @@ export class RunController {
   private draftOpened = false;
   private ending = false;
   private disposed = false;
+  /** Tempo real: frames (60 Hz) que a revelação de drop ainda segura a simulação (T-097). */
+  private dropHoldFrames = 0;
+  private readonly dropHoldMax: number;
   /** Resolve quando `run:ended` foi emitido (ou a run foi descartada). */
   ended: Promise<void> = Promise.resolve();
 
@@ -144,7 +189,12 @@ export class RunController {
     this.profile = opts.profile === undefined ? loadedProfile() : opts.profile;
     this.speed = this.profile?.data().settings.runSpeed === 2 ? 2 : 1;
     this.chapter = opts.data.chapters[opts.chapterId]!;
-    this.match = new Match(opts.data, opts.chapterId, opts.rng, opts.bonus ?? {}, opts.items);
+    this.realtime = opts.realtime ?? null;
+    this.dropHoldMax = this.realtime ? Math.round(realtimeTiming(this.realtime).dropRevealHoldSec * 60) : 0;
+    this.match = new Match(opts.data, opts.chapterId, opts.rng, opts.bonus ?? {}, opts.items, {
+      ...(this.realtime ? { realtime: this.realtime } : {}),
+      ...(opts.cooldownMult !== undefined ? { cooldownMult: opts.cooldownMult } : {}),
+    });
     const bus = opts.bus;
     this.offs.push(
       bus.on('ui:toggleSpeed', () => this.toggleSpeed()),
@@ -156,6 +206,9 @@ export class RunController {
       }),
       bus.on('ui:pause', ({ paused }) => {
         this.paused = paused;
+      }),
+      bus.on('ui:dropClosed', () => {
+        this.dropHoldFrames = 0;
       }),
     );
     this.sync();
@@ -171,7 +224,12 @@ export class RunController {
 
   /** Pode começar/continuar a mirar. */
   canAim(): boolean {
-    return !this.paused && !this.disposed && this.match.state.phase === 'aim';
+    return !this.paused && !this.disposed && this.dropHoldFrames === 0 && this.match.state.phase === 'aim';
+  }
+
+  /** Tempo real: a revelação de drop está segurando a simulação. */
+  get holdingForDrop(): boolean {
+    return this.dropHoldFrames > 0;
   }
 
   launch(angle: number, power: number): boolean {
@@ -180,15 +238,35 @@ export class RunController {
     return true;
   }
 
-  /** Um frame lógico (60 Hz). No-op fora do voo ou em pausa. */
+  /** Tempo real: a simulação corre (fora do Draft, da pausa e do fim). Por ondas: em voo. */
+  get simulating(): boolean {
+    return (
+      !this.paused &&
+      !this.disposed &&
+      this.dropHoldFrames === 0 &&
+      this.match.state.phase === (this.realtime ? 'aim' : 'flight')
+    );
+  }
+
+  /** Disparo pronto agora (tempo real: recarga zerada). */
+  canFire(): boolean {
+    return this.canAim() && this.match.canFire();
+  }
+
+  /** Um frame lógico (60 Hz). No-op fora do voo (tempo real: fora da fase de jogo) ou em pausa. */
   frame(): void {
-    if (this.paused || this.disposed || this.match.state.phase !== 'flight') return;
+    if (this.dropHoldFrames > 0 && !this.paused && !this.disposed) {
+      this.dropHoldFrames--;
+      return;
+    }
+    if (!this.simulating) return;
     this.match.step(this.data.rules.speed.multipliers[this.speed - 1]);
     this.sync();
   }
 
+  /** Recolher: só no modo por ondas (decisão 88). */
   recall(): void {
-    if (this.paused || this.disposed || this.match.state.phase !== 'flight') return;
+    if (this.realtime || this.paused || this.disposed || this.match.state.phase !== 'flight') return;
     this.match.recall();
     this.sync();
   }
@@ -214,8 +292,15 @@ export class RunController {
   private sync(): void {
     if (this.disposed) return;
     const s = this.match.state;
-    if (this.hud.update(s, this.speed)) this.bus.emit('run:state', toUiRunState(s, this.chapter.totalWaves, this.speed));
+    const rt = this.realtime;
+    const flying = this.match.engine.activeCount > 0;
+    if (this.hud.update(s, this.speed, rt !== null && flying)) {
+      const extra = rt ? { cfg: rt, data: this.data, orbsFlying: flying } : undefined;
+      this.bus.emit('run:state', toUiRunState(s, this.chapter.totalWaves, this.speed, extra));
+    }
     for (const d of this.match.takeDrops()) {
+      // Tempo real: a revelação pausa a simulação como o Draft (fim de run não precisa).
+      if (rt && s.phase !== 'won' && s.phase !== 'lost') this.dropHoldFrames = this.dropHoldMax;
       this.bus.emit('run:itemDrop', { items: d.items.map((it) => ({ itemId: it.itemId, rarity: it.rarity })), source: d.source });
     }
     if (s.phase === 'draft') {
@@ -229,6 +314,15 @@ export class RunController {
       if (!this.ending) this.ended = this.finish();
       return;
     }
+    if (rt) {
+      const arrival = this.match.takeArrival();
+      const id = arrival ? this.match.arrivalEnemy(arrival) : null;
+      if (arrival && id) {
+        const name = this.data.enemies[id]!.name.toUpperCase();
+        this.bus.emit('run:banner', { text: t(arrival === 'boss' ? 'run.bannerBoss' : 'run.bannerMiniBoss', { name }) });
+      }
+      return;
+    }
     if (s.phase === 'aim' && s.wave !== this.lastWave) {
       this.lastWave = s.wave;
       this.bus.emit('run:banner', { text: waveBanner(this.data, this.chapter, s.wave) });
@@ -239,7 +333,16 @@ export class RunController {
     this.ending = true;
     const s = this.match.state;
     const won = s.phase === 'won';
-    const result = { wave: s.wave, won, goldEarned: finalGold(s, this.data) };
+    const rtp = s.realtime;
+    const result = {
+      wave: s.wave,
+      won,
+      goldEarned: finalGold(s, this.data),
+      timeSec: rtp ? Math.floor(rtp.clock) : 0,
+      level: rtp ? rtp.level : 1,
+      kills: s.kills,
+      bossDefeated: won,
+    };
     const items: ItemDrop[] = this.match.itemDrops.map((it) => ({ itemId: it.itemId, rarity: it.rarity }));
     try {
       await this.recordRun(result);

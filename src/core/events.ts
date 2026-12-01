@@ -28,6 +28,11 @@ export interface RunState {
   gold: number;
   speed: RunSpeed;
   phase: RunPhase;
+  /** Tempo real (T-091): segundos de jogo, nível e barra de XP. Ausentes no modo por ondas. */
+  clock?: number;
+  level?: number;
+  xp?: number;
+  xpNext?: number;
 }
 
 /**
@@ -43,13 +48,27 @@ export type GameEvents = {
   // Onda 7 (mini-chefe) e vitória sobre o chefe; emitido pela T-078.
   'run:itemDrop': { items: ItemDrop[]; source: 'miniboss' | 'boss' };
   // `items`: o que entra no inventário (todos os drops da run; vazio = nenhum).
-  'run:ended': { won: boolean; wave: number; goldEarned: number; items: ItemDrop[] };
+  // Contrato M9 (T-097): `timeSec` = segundos sobrevividos (inteiro; 0 no modo por ondas), `level` (1 no modo
+  // por ondas), `kills` = abates da run, `bossDefeated` = venceu o chefe final. `wave` segue (onda equivalente).
+  'run:ended': {
+    won: boolean;
+    wave: number;
+    goldEarned: number;
+    items: ItemDrop[];
+    timeSec: number;
+    level: number;
+    kills: number;
+    bossDefeated: boolean;
+  };
   // UI → todos (T-049): ajustes efetivos, emitidos no início e a cada mudança. `reducedMotion` já é o valor efetivo.
   'settings:changed': { muted: boolean; sfxVolume: number; reducedMotion: boolean };
   // UI → Jogo
   'ui:startRun': Empty;
   'ui:toggleSpeed': Empty;
+  // Só no modo por ondas (decisão 88); ignorado no tempo real.
   'ui:recall': Empty;
+  // Tempo real (T-097): a revelação do drop fechou; a simulação volta (sem ele, volta após dropRevealHoldSec).
+  'ui:dropClosed': Empty;
   'ui:pickPerk': { perkId: PerkId };
   'ui:pause': { paused: boolean };
   'ui:quitRun': Empty;

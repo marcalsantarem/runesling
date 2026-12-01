@@ -6,7 +6,7 @@ import { setAvailableAssets } from '../../src/ui/dom';
 import { fuseAllPlan, gainedItems } from '../../src/ui/equipment';
 import { REVEAL_AUTO_MS } from '../../src/ui/itemReveal';
 import { isBetter, itemBonus, itemLines, itemShortBonus } from '../../src/ui/items';
-import { flush, runState, setup, type Harness } from './helpers';
+import { ended, flush, runState, setup, type Harness } from './helpers';
 
 let h: Harness;
 afterEach(() => {
@@ -82,6 +82,8 @@ describe('Tela de Equipamentos (T-088, direção C)', () => {
     const diff = h.q('items-sheet-diff').textContent ?? '';
     expect(diff).toContain('Raio em Cadeia');
     expect(diff).toContain('▲');
+    const runeRow = [...h.q('items-sheet-diff').querySelectorAll('.rs-diff-row')].find((r) => r.textContent?.startsWith('Runa inicial'));
+    expect(runeRow?.querySelector('u')?.textContent).toBe('▲'); // novo traz runa, equipado não (T-089)
     const fuse = h.q('items-sheet-fuse-preview');
     expect(fuse.textContent).toContain('PRONTO');
     expect(fuse.textContent).toContain('Cajado de Vessa');
@@ -133,6 +135,7 @@ describe('Tela de Equipamentos (T-088, direção C)', () => {
     expect(reveal.textContent).toContain('Orbe de Ignara');
     expect(reveal.textContent).toContain(game.items.items.orb_fire!.legendary.desc);
     expect(reveal.style.getPropertyValue('--rs-rarity')).toBe('#FF4D4D');
+    expect(reveal.querySelector('[data-ui="items-reveal-fuse"]')).toBeNull(); // Lendário não funde
     h.click('items-reveal-next');
     expect(h.visible('items-reveal')).toBe(false);
   });
@@ -259,13 +262,13 @@ describe('Itens na partida (T-088)', () => {
     expect(h.visible('run-reveal')).toBe(false);
     vi.useRealTimers();
 
-    h.bus.emit('run:ended', { won: true, wave: 15, goldEarned: 10, items: [{ itemId: 'ring_fire', rarity: 'rare' }] });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 10, items: [{ itemId: 'ring_fire', rarity: 'rare' }] }));
     expect(h.visible('end-items')).toBe(true);
     expect(h.q('end-items').textContent).toContain('Anel de Cinzas');
     expect(h.q('end-items').querySelector('.rs-icell[data-rarity="rare"]')).not.toBeNull();
 
     h.click('end-again');
-    h.bus.emit('run:ended', { won: false, wave: 2, goldEarned: 1, items: [] });
+    h.bus.emit('run:ended', ended({ won: false, wave: 2, goldEarned: 1, items: [] }));
     expect(h.visible('end-items')).toBe(false);
   });
 
@@ -286,5 +289,62 @@ describe('Itens na partida (T-088)', () => {
     h.ui.destroy();
     h = await setup();
     expect(h.visible('run-reveal')).toBe(false);
+  });
+
+  it('revelação: linha "Fusão n/3" conta o item que acabou de chegar (T-089)', async () => {
+    h = await setup();
+    await h.profile.addItems([{ itemId: 'ring_fire', rarity: 'rare' }]);
+    h.bus.emit('app:ready', {});
+    h.click('menu-play');
+    h.bus.emit('run:state', runState());
+    h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }], source: 'miniboss' });
+    let fuse = h.q('run-reveal-fuse');
+    expect(fuse.textContent).toBe('Fusão2/3');
+    expect(fuse.querySelectorAll('.rs-pips s.on')).toHaveLength(2);
+    expect(fuse.classList.contains('is-ready')).toBe(false);
+    h.q('run-reveal').click();
+    // Os drops da run só vão ao save no fim, mas contam: 3º e 4º iguais.
+    h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'ring_fire', rarity: 'rare' }], source: 'boss' });
+    fuse = h.q('run-reveal-fuse');
+    expect(fuse.textContent).toBe('Fusão3/3');
+    expect(fuse.classList.contains('is-ready')).toBe(true);
+    h.q('run-reveal').click();
+    expect(h.q('run-reveal-fuse').textContent).toBe('Fusão3/3');
+    h.q('run-reveal').click();
+    // Nova run zera a contagem da run anterior (o save do teste ainda tem só 1).
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 0, items: [] }));
+    h.click('end-again');
+    h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }], source: 'miniboss' });
+    expect(h.q('run-reveal-fuse').textContent).toBe('Fusão2/3');
+  });
+
+  it('Fundir: a revelação mostra quantos do resultado já existem', async () => {
+    h = await setup();
+    await h.profile.addItems([...many('orb_fire', 'rare', 3), { itemId: 'orb_fire', rarity: 'epic' }]);
+    await openItems();
+    h.click('items-cell-orb_fire-rare');
+    h.click('items-sheet-fuse');
+    await flush();
+    expect(h.q('items-reveal-fuse').textContent).toBe('Fusão2/3');
+  });
+
+  it('drop do chefe: Fim de run só abre depois que a revelação fecha (T-089)', async () => {
+    h = await setup();
+    h.bus.emit('app:ready', {});
+    h.click('menu-play');
+    h.bus.emit('run:state', runState());
+    vi.useFakeTimers();
+    h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'orb_spectral', rarity: 'common' }], source: 'boss' });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 10, items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'orb_spectral', rarity: 'common' }] }));
+    expect(h.visible('run-reveal')).toBe(true);
+    expect(h.visible('end-items')).toBe(false);
+    expect(h.q<HTMLButtonElement>('hud-pause').disabled).toBe(true);
+    h.q('run-reveal').click();
+    expect(h.visible('end-items')).toBe(false);
+    vi.advanceTimersByTime(REVEAL_AUTO_MS + 10); // o 2º segue sozinho
+    expect(h.visible('run-reveal')).toBe(false);
+    expect(h.visible('end-items')).toBe(true);
+    expect(h.q('end-items').textContent).toContain('Anel de Cinzas');
+    vi.useRealTimers();
   });
 });

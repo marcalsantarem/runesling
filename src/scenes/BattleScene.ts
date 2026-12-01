@@ -6,12 +6,14 @@ import { getProfile, type PlayerProfile } from '../meta/profile';
 import { aimAngle, aimConfigFromRules, type Aim, type AimConfig } from '../match/aim';
 import { Rng } from '../match/rng';
 import { RunController } from '../match/RunController';
-import { itemStatBonus, mergeBonus, runItemsFrom } from '../match/loadout';
+import { loadRealtimeDef } from '../match/realtime';
+import { itemStatBonus, mergeBonus, runCooldownMult, runItemsFrom } from '../match/loadout';
 import { talentBonuses } from '../match/RunState';
 import { BATTLE_SCENE, WORLD_HEIGHT, WORLD_WIDTH } from './BootScene';
 import type { FxTargets } from './fx/FxDirector';
 import { FxLayer } from './fx/FxLayer';
 import { SQUASH_KICK } from './fx/fxMath';
+import { matchModeFrom } from './matchMode';
 import { MatchSfx } from './matchSfx';
 import { sceneSettings } from './sceneSettings';
 import { AimView } from './views/AimView';
@@ -146,6 +148,8 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
       items: runItemsFrom(loadout, profile?.data().items.equipped, this.gameData),
       recordRun: (r) => (profile ? profile.recordRun(r) : Promise.resolve()),
       addItems: (items) => (profile ? profile.addItems(items) : Promise.resolve()),
+      realtime: matchModeFrom(window.location.search) === 'realtime' ? loadRealtimeDef() : undefined,
+      cooldownMult: runCooldownMult(talents, loadout),
     });
     this.run = run;
     this.lastTurn = run.state.turn;
@@ -187,7 +191,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     d.cy = p.worldY;
     const aim = aimAngle(d.sx, d.sy, d.cx, d.cy, this.aimCfg, this.aim);
     if (!aim) return; // puxão curto cancela
-    if (run.launch(aim.angle, aim.power)) {
+    if (run.launch(aim.angle, aim.power) && !run.realtime) {
       this.orbView.reset();
       this.flightFrames = 0;
     }
@@ -215,7 +219,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
         this.acc -= FRAME_MS;
         frames++;
         // Fora do voo frame() não roda step(): os buffers são do último passo e não podem ser relidos.
-        const flying = run.state.phase === 'flight';
+        const flying = run.simulating;
         run.frame();
         this.sfx.beginFrame();
         if (flying) {
@@ -237,7 +241,9 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
 
     this.syncEnemies(frames);
     this.orbView.update(run.match.engine, frames);
-    this.launcher.setLoaded(run.state.phase === 'aim');
+    const rt = run.state.realtime;
+    this.launcher.setLoaded(rt ? run.canFire() : run.state.phase === 'aim');
+    if (rt) this.launcher.setCooldown(rt.fireCdMax > 0 ? rt.fireCd / rt.fireCdMax : 0);
 
     const d = this.drag;
     if (d && run.canAim()) {
@@ -377,7 +383,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     for (const en of run.state.enemies) {
       let v = this.enemies.get(en.id);
       if (!v) {
-        v = new EnemyView(this, en, this.res, this.reducedMotion);
+        v = new EnemyView(this, en, this.res, this.reducedMotion, run.realtime !== null);
         this.enemies.set(en.id, v);
       } else {
         v.update(en, frames);

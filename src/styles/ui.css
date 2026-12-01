@@ -403,22 +403,6 @@
 .rs-node-label b { display: block; font: 900 15px var(--rs-font-title); letter-spacing: .04em; color: var(--rs-body); }
 .rs-node-label-left { transform: none; text-align: left; }
 .rs-map-ribbon { position: absolute; width: 272px; z-index: 3; padding: 0 5%; }
-.rs-plaque {
-  position: absolute;
-  z-index: 3;
-  padding: 6px 14px;
-  border-radius: 10px;
-  background: linear-gradient(#2b3040, #191c27);
-  border: 2px solid var(--rs-ink);
-  box-shadow: inset 0 1px 0 #6a7290, 0 3px 0 #05060a;
-  font: 800 10px var(--rs-font-ui);
-  letter-spacing: .14em;
-  color: var(--rs-label);
-  text-align: center;
-}
-.rs-plaque span { display: block; }
-.rs-plaque b { display: block; font: 900 15px var(--rs-font-title); letter-spacing: .02em; color: var(--rs-gold); }
-.rs-plaque.is-cleared { border-color: #3a2606; box-shadow: inset 0 1px 0 #6a7290, 0 3px 0 #05060a, 0 0 0 2px rgba(254, 202, 87, .5); }
 /* Rodapé: JOGAR, Talentos, som e ajustes */
 .rs-menu-foot { position: relative; flex: none; width: 100%; max-width: 390px; height: 128px; margin: 0 auto; z-index: 2; }
 .rs-btn-play { position: absolute; left: 4.6%; top: 0; width: 206px; }
@@ -546,8 +530,10 @@
 }
 .rs-band-top {
   top: 0;
-  height: max(var(--rs-field-y), calc(var(--rs-safe-top) + var(--rs-top-h)));
+  /* T-093: cresce para baixo se o conteúdo não couber; nunca sobe para a área segura (barra de status do iPhone). */
+  min-height: max(var(--rs-field-y), calc(var(--rs-safe-top) + var(--rs-top-h)));
   justify-content: flex-end;
+  padding-top: calc(var(--rs-safe-top) + 4px);
   padding-bottom: 8px;
   box-shadow: 0 3px 0 var(--rs-ink), inset 0 -3px 0 #4a5168, inset 0 -5px 0 var(--rs-ink), inset 0 -6px 0 rgba(254, 202, 87, .45), 0 10px 18px rgba(0, 0, 0, .6);
 }
@@ -559,6 +545,9 @@
   box-shadow: 0 -3px 0 var(--rs-ink), inset 0 3px 0 #4a5168, inset 0 5px 0 var(--rs-ink), inset 0 6px 0 rgba(254, 202, 87, .45), 0 -10px 18px rgba(0, 0, 0, .6);
 }
 .rs-band-in { width: min(100%, max(var(--rs-field-w), 360px), var(--rs-hud-max)); padding: 0 12px; display: flex; flex-direction: column; gap: 5px; }
+/* Tempo real (T-093): barra de XP logo abaixo da faixa de cima, sem ocupar altura nela. */
+.rs-band-top .rs-band-in { position: relative; }
+.rs-hud-xp { position: absolute; left: 12px; right: 12px; top: calc(100% + 13px); }
 .rs-hud-row { display: flex; align-items: center; gap: 8px; }
 .rs-hud-row .rs-ib-sq { width: 44px; height: 44px; }
 .rs-hp { position: relative; flex: 0 1 172px; min-width: 110px; height: 44px; }
@@ -676,6 +665,11 @@
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .6));
 }
 .rs-banner .rs-ribbon-text { font: 900 22px var(--rs-font-title); letter-spacing: .08em; }
+/* Chefe (T-093): chamada pequena + nome em até 2 linhas; cabe em 360 px. */
+.rs-banner.is-two { height: 72px; }
+.rs-banner.is-two .rs-ribbon-text { white-space: normal; text-align: center; line-height: 1.05; overflow: visible; }
+.rs-banner-kicker { display: block; font: 800 11px var(--rs-font-ui); letter-spacing: .18em; color: #ffd98a; }
+.rs-banner-name { display: block; margin-top: 2px; font-size: 19px; letter-spacing: .04em; overflow-wrap: anywhere; }
 .rs-banner.is-shown { animation: rs-banner-in .45s cubic-bezier(.2, 1.4, .4, 1); }
 
 /* ---------- Modais (Runas, Fim de run, Pausa, Configurações) ---------- */
@@ -1017,3 +1011,54 @@
 }
 .rs-art.has-art { background: none; }
 .rs-art.has-art .rs-art-img { opacity: 1; }
+/* T-094: a linha do talento recebe foco (sem anel) quando o botão de compra fica desabilitado. */
+.rs-talent:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- T-098: tempo real (decisões 87 e 88) ---------- */
+/* HUD sem Recolher: ATK/Orbes/Crit esticam e o 1× fecha a barra, sem buraco à direita. */
+.rs-hud.is-realtime .rs-hud-foot { gap: 8px; }
+.rs-hud.is-realtime .rs-foot-stats { gap: 8px; }
+.rs-hud.is-realtime .rs-foot-stat { max-width: none; }
+.rs-hud.is-realtime .rs-btn-speed { width: 76px; }
+/* Recorde na tela inicial: pílula discreta à direita do ouro. */
+.rs-record {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 17px;
+  background: linear-gradient(#20242f, #14161f);
+  border: 2px solid var(--rs-ink);
+  box-shadow: inset 0 1.5px 0 #4a5168, 0 3px 0 #05060a;
+  white-space: nowrap;
+}
+.rs-record small { font: 800 9px var(--rs-font-ui); letter-spacing: .14em; color: var(--rs-label); }
+.rs-record b { font: 900 17px var(--rs-font-title); color: var(--rs-cream); text-shadow: 0 2px 0 #000; }
+.rs-record-crown { display: inline-flex; filter: drop-shadow(0 0 4px rgba(254, 202, 87, .55)); }
+/* Fim de run: tempo, nível e abates numa linha; selos de recorde e chefe vencido. */
+.rs-summary-trio { justify-content: space-around; gap: 6px; border-top: 0 !important; }
+.rs-trio-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.rs-trio-cell small { font: 800 10px var(--rs-font-ui); letter-spacing: .12em; color: var(--rs-label); }
+.rs-summary-row .rs-trio-cell b { font-size: 24px; line-height: 1; }
+.rs-end-tags { flex: none; display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.rs-end-tag {
+  font: 800 11px var(--rs-font-ui);
+  letter-spacing: .14em;
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--rs-ink);
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+}
+.rs-end-tag-record { color: #1a1206; text-shadow: none; background: linear-gradient(#ffe7a3, var(--rs-gold)); box-shadow: 0 0 10px rgba(254, 202, 87, .5); }
+.rs-end-tag-boss { color: var(--rs-cream); background: linear-gradient(#a8323e, #6e1620); }
+@media (max-height: 700px) {
+  .rs-modal-end.has-tags .rs-end-sub { display: none; }
+  .rs-summary-row .rs-trio-cell b { font-size: 21px; }
+}
+@media (max-width: 370px) {
+  .rs-hud.is-realtime .rs-btn-speed { width: 64px; }
+  .rs-record { padding: 0 10px; gap: 4px; }
+}

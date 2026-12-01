@@ -11,6 +11,16 @@ import { ATLAS_ENEMIES, hasTexture, medallionScale } from './sprites';
 const FOLLOW = 0.2;
 const DEPTH_ENEMY = 5;
 const FLASH_FRAMES = hitFlashFrames();
+/** Tempo real (T-093): passos do anel de carga do atirador (redesenha só quando muda de passo). */
+export const CHARGE_STEPS = 24;
+const CHARGE_R = 7.5;
+
+/** Fração da carga do disparo do inimigo (0 = acabou de atirar, 1 = vai atirar), quantizada em CHARGE_STEPS. */
+export function chargeStep(shootCd: number, cooldown: number): number {
+  if (cooldown <= 0) return CHARGE_STEPS;
+  const k = 1 - Math.max(0, Math.min(cooldown, shootCd)) / cooldown;
+  return Math.round(k * CHARGE_STEPS);
+}
 
 type Face = 'slits' | 'eye' | 'cross';
 
@@ -109,6 +119,8 @@ export class EnemyView {
   private readonly plate: Phaser.GameObjects.Graphics;
   private readonly hpText: Phaser.GameObjects.Text;
   private readonly cdText: Phaser.GameObjects.Text | null;
+  /** Tempo real: anel que enche até o disparo (no lugar do número). */
+  private readonly charge: Phaser.GameObjects.Graphics | null;
   private readonly def: EnemyDef;
   private readonly burnKey: string;
   private readonly bossKey: string;
@@ -123,7 +135,7 @@ export class EnemyView {
   /** Marca de varredura usada pela cena para descartar views de inimigos mortos. */
   seen = 0;
 
-  constructor(scene: Phaser.Scene, en: EnemyState, res: number, reducedMotion = false) {
+  constructor(scene: Phaser.Scene, en: EnemyState, res: number, reducedMotion = false, realtime = false) {
     this.spring.reduced = reducedMotion;
     const def = en.def;
     const r = def.radius;
@@ -161,7 +173,12 @@ export class EnemyView {
       .setOrigin(0.5);
     this.root.add([this.plate, this.hpText]);
 
-    if (def.shoot) {
+    this.charge = null;
+    if (def.shoot && realtime) {
+      this.charge = scene.add.graphics().setPosition(r - 2, -r + 2);
+      this.root.add(this.charge);
+      this.cdText = null;
+    } else if (def.shoot) {
       this.root.add(scene.add.graphics().fillStyle(COLOR.crimson, 1).fillCircle(r - 2, -r + 2, 8.5));
       this.cdText = scene.add
         .text(r - 2, -r + 2.5, '', { fontFamily: FONT_UI_STACK, fontSize: '9.5px', fontStyle: '800', color: CSS.white, resolution: res })
@@ -225,6 +242,26 @@ export class EnemyView {
       this.cd = en.shootCd;
       this.cdText.setText(String(en.shootCd));
     }
+    if (this.charge && this.def.shoot) {
+      const step = chargeStep(en.shootCd, this.def.shoot.cooldown);
+      if (step !== this.cd) {
+        this.cd = step;
+        this.drawCharge(step / CHARGE_STEPS);
+      }
+    }
+  }
+
+  /** Anel de carga: fundo escuro, trilho e arco carmesim no sentido horário a partir do topo. */
+  private drawCharge(k: number): void {
+    const g = this.charge!;
+    const full = k >= 1;
+    g.clear().fillStyle(COLOR.plate, 0.9).fillCircle(0, 0, CHARGE_R + 2.5);
+    g.lineStyle(3, COLOR.crimson, 0.25).strokeCircle(0, 0, CHARGE_R);
+    if (k > 0) {
+      const a0 = -Math.PI / 2;
+      g.lineStyle(3, COLOR.crimson, 1).beginPath().arc(0, 0, CHARGE_R, a0, a0 + k * Math.PI * 2, false).strokePath();
+    }
+    g.fillStyle(COLOR.crimson, full ? 1 : 0.35 + 0.5 * k).fillCircle(0, 0, full ? 3.5 : 2.5);
   }
 
   private updateFeel(frames: number): void {

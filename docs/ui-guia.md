@@ -50,3 +50,8 @@ Direção C de `docs/mockups/itens-direcoes.html` (usabilidade) com a célula da
 - **Tela:** resumo de bônus no topo (números somados por atributo, runas do Épico em laranja, Lendário pelo nome em vermelho), 6 espaços em cartões (bônus escrito e raridade por extenso), abas por espaço (ponto ciano = pilha pronta para fundir), grade 4 colunas com ×N, seta verde (espaço vazio ou raridade maior que a equipada) e pips n/3 (ciano e aro ciano quando pronta). FUNDIR TUDO (ciano, com o nº de fusões) e BAÚ (ouro) no polegar.
 - **Gaveta comparar:** equipado × novo lado a lado, linhas de atributo com ▲ melhora, ▼ piora, = igual, · sem comparação; prévia 3→1 com o item que sai (ou o efeito do Lendário); EQUIPAR (ouro) e FUNDIR (ciano). Toque no espaço equipado abre o detalhe com TIRAR; no vazio, filtra o inventário.
 - **Revelação:** célula 140 px sobre a coluna de luz e o brilho no chão na cor da raridade, faíscas subindo, pílula da raridade, nome, bônus, runa, efeito e "melhor que o equipado". Na partida segue sozinha (barra de 3,2 s) ou no toque e fica acima das Runas e do Fim de run; no menu (Fundir, baú) segue no toque. "Reduzir movimento" para as animações e esconde as faíscas.
+
+## Tempo real (T-098, decisões 87 e 88)
+- **HUD:** sem Recolher (`.rs-hud.is-realtime`); ATK/Por tiro/Crit esticam e o 1× fecha a barra. No `?modo=ondas`, Recolher volta.
+- **Fim de run:** linha única Tempo (m:ss) · Nível · Abates sobre o Ouro ganho; selos "Novo recorde" (ouro) e "Chefe vencido" (carmesim) acima do resumo. Em telas baixas, com selo, a frase de apoio some.
+- **Tela inicial:** pílula discreta "Recorde m:ss" à direita do ouro, com coroa quando o chefe já foi vencido; some sem recorde. Sem contagem de ondas.

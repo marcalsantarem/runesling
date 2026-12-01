@@ -1,0 +1,5 @@
+# BRF-096 — AG06 — T-104 Bíblia do Bosque das Lápides
+**Leia:** `docs/agentes/AG06_Narrativa.md`, `docs/decisoes.md` 79–81 e 92–97, `docs/narrativa.md` (§5 e §9). **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** em `docs/narrativa.md`: (1) Campo de treino (fase avulsa): lugar, tom, o **boneco de treino** (1 ou 2 variações) e o **Boneco-Mestre** (chefe), com id sugerido e lore de 1 linha. (2) Capítulo 1 — Bosque das Lápides: nome curto das **10 fases** (uma progressão de lugares dentro do bosque), com 1 linha cada; o **chefe da fase 5** (novo, id e lore) e o **Rei Gosma** na fase 10. (3) Revisar os 8 inimigos da §9 para o tempo real: cada um com papel e **sensação de velocidade** (lento, médio, rápido) e em que fase estreia (no máximo 1 papel novo por fase). (4) Renumerar os títulos antigos da §5 para a estrutura de capítulos e fases (decisão 92); Cripta Obsidiana como fase extra (96). Tudo novo marcado **[proposta]**.
+**Permitido:** `docs/narrativa.md`. **Proibido:** o resto.
+**Pronto quando:** sem contradição com as decisões 92–97. **Entrega:** até 4 linhas, com os nomes das 10 fases e dos chefes.

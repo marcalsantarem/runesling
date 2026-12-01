@@ -315,6 +315,11 @@
 .rs-reveal-stat { font: 900 20px var(--rs-font-title); color: var(--rs-gold); text-shadow: 0 2px 0 #000; }
 .rs-reveal-sub { font: 800 10px var(--rs-font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--rs-label); }
 .rs-reveal-rune { margin-top: 3px; font: 800 12px var(--rs-font-ui); color: #ffc48a; }
+.rs-reveal-fuse { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 3px; font: 800 11px var(--rs-font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--rs-label); }
+.rs-reveal-fuse .rs-pips { gap: 5px; padding: 0; }
+.rs-reveal-fuse .rs-pips s { width: 8px; height: 8px; }
+.rs-reveal-fuse.is-ready { color: #88ffff; }
+.rs-reveal-fuse.is-ready .rs-pips s.on { background: #88ffff; box-shadow: 0 0 0 1px var(--rs-ink), 0 0 5px var(--rs-cyan); }
 .rs-reveal-legend { font: 600 12px/1.4 var(--rs-font-ui); color: #ffd6d6; }
 .rs-reveal-better {
   margin-top: 6px; padding: 5px 8px; border-radius: 7px;

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BANNER_MS } from '../../src/ui/hud';
 import { DRAFT_PICK_MS } from '../../src/ui/modals';
-import { flush, MemoryStorage, runState, setup, type Harness } from './helpers';
+import { ended, flush, MemoryStorage, runState, setup, type Harness } from './helpers';
 
 let h: Harness;
 afterEach(() => {
@@ -29,7 +29,6 @@ describe('fluxo de telas', () => {
     // M4-01: sem loja até o M10, o contador de ouro é só placa (sem "+").
     expect(h.q('menu-gold').parentElement?.textContent).toBe('40');
     expect(h.root.querySelector('.rs-plus')).toBeNull();
-    expect(h.q('menu-best').textContent).toBe('0/15');
     expect(h.q('menu-atk').textContent).toBe('3');
     expect(h.q('menu-hp').textContent).toBe('12');
     expect(h.q('menu-orbs').textContent).toBe('2');
@@ -141,7 +140,7 @@ describe('fluxo de telas', () => {
   it('fim de run: vitória e derrota; Menu emite ui:quitRun; Jogar de novo reinicia', async () => {
     await inRun();
     h.bus.emit('run:state', runState({ wave: 9 }));
-    h.bus.emit('run:ended', { won: false, wave: 9, goldEarned: 57, items: [] });
+    h.bus.emit('run:ended', ended({ won: false, wave: 9, goldEarned: 57, items: [] }));
     expect(h.visible('modal-end')).toBe(true);
     expect(h.q('end-title').textContent).toBe('BARREIRA ROMPIDA');
     // M4-02: derrota usa a mesma fita/emblema da vitória, sem o destaque dourado.
@@ -152,7 +151,7 @@ describe('fluxo de telas', () => {
     h.click('end-again');
     expect(names().slice(-1)).toEqual(['ui:startRun']);
     expect(h.visible('modal-end')).toBe(false);
-    h.bus.emit('run:ended', { won: true, wave: 15, goldEarned: 300, items: [] });
+    h.bus.emit('run:ended', ended({ won: true, wave: 15, goldEarned: 300, items: [] }));
     expect(h.q('end-title').textContent).toBe('CRIPTA CONQUISTADA');
     h.click('end-menu');
     expect(names().slice(-1)).toEqual(['ui:quitRun']);
@@ -184,7 +183,7 @@ describe('fluxo de telas', () => {
     h = await setup();
     h.bus.emit('app:ready', {});
     h.bus.emit('draft:open', { choices: ['ignite', 'supernova', 'molten_core'] });
-    h.bus.emit('run:ended', { won: false, wave: 1, goldEarned: 0, items: [] });
+    h.bus.emit('run:ended', ended({ won: false, wave: 1, goldEarned: 0, items: [] }));
     expect(h.visible('modal-draft')).toBe(false);
     expect(h.visible('modal-end')).toBe(false);
     expect(h.ui.screen()).toBe('menu');

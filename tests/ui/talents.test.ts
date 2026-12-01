@@ -46,6 +46,33 @@ describe('Talentos', () => {
     expect(h.q('menu-orbs').textContent).toBe('5');
   });
 
+  it('T-094: comprar mantém a rolagem e o foco da lista', async () => {
+    h = await setup();
+    await h.profile.recordRun({ wave: 1, won: false, goldEarned: 10_000 });
+    h.bus.emit('app:ready', {});
+    h.click('nav-talents');
+    const list = h.root.querySelector<HTMLElement>('.rs-talent-list');
+    if (!list) throw new Error('lista de talentos ausente');
+    list.scrollTop = 120;
+    const before = list.scrollTop;
+    const buy = h.q<HTMLButtonElement>('talent-buy-gold');
+    buy.focus();
+    buy.click();
+    await flush();
+    expect(h.profile.talentLevel('gold')).toBe(1);
+    expect(list.scrollTop).toBe(before);
+    expect(document.activeElement).toBe(h.q('talent-buy-gold'));
+    expect(h.q('talent-buy-gold')).not.toBe(buy); // a lista foi refeita
+  });
+
+  it('T-094: tela inicial sem contagem de ondas', async () => {
+    h = await setup();
+    h.bus.emit('app:ready', {});
+    const play = h.q('tab-play');
+    expect(play.querySelector('[data-ui="menu-best"], [data-ui="menu-plaque"]')).toBeNull();
+    expect(play.textContent ?? '').not.toMatch(/onda|\d+\/15/i);
+  });
+
   it('atributos iniciais somam os talentos', () => {
     const s = startStats({ atk: 2, hp: 3, balls: 1, crit: 2, gold: 0 }, loadGameData());
     expect(s).toMatchObject({ atk: 5, hp: 18, orbs: 3 });

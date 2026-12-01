@@ -159,7 +159,7 @@ describe('fx — contador de combo', () => {
       const c = new ComboCounter();
       c.set(12);
       c.banner();
-      expect(c.y).toBe(COMBO_Y); // contador ao vivo não muda
+      expect(c.y).toBe(COMBO_SAFE_Y); // contador ao vivo também desce (T-085)
       c.end();
       expect(c.y).toBe(COMBO_SAFE_Y);
       expect(clearOfBand(c)).toBeGreaterThan(BANNER_BAND_BOTTOM);
@@ -187,6 +187,41 @@ describe('fx — contador de combo', () => {
       c.set(5);
       c.end();
       expect(c.y).toBe(COMBO_Y);
+    });
+
+    it('contador ao vivo sob o banner (T-085): nasce/desce abaixo da faixa e não pula quando o banner some', () => {
+      // Topo do rótulo "COMBO" (11 px, acima do número) na escala máxima do voo.
+      const labelTop = (c: ComboCounter) => {
+        const s = COMBO_SCALE_MAX;
+        return c.y - (13 + 5.5 + 1) * s - 5.5 * Math.sqrt(s);
+      };
+      const a = new ComboCounter();
+      a.banner();
+      a.set(2);
+      expect(a.y).toBe(COMBO_SAFE_Y);
+      expect(labelTop(a)).toBeGreaterThan(BANNER_BAND_BOTTOM);
+      a.set(3, 180, 250); // y passado pela cena também respeita a faixa
+      expect(a.y).toBe(COMBO_SAFE_Y);
+      a.step(BANNER_FRAMES + 30);
+      expect(a.bannerActive).toBe(false);
+      a.set(4);
+      expect(a.y).toBe(COMBO_SAFE_Y); // sem pulo de volta no meio do voo
+      a.end();
+      a.step(COMBO_END_FRAMES);
+      a.set(2);
+      expect(a.y).toBe(COMBO_Y); // turno seguinte, sem banner: lugar de sempre
+
+      const b = new ComboCounter();
+      b.set(5);
+      expect(b.y).toBe(COMBO_Y);
+      b.banner(); // banner no meio do voo: desce na hora
+      expect(b.y).toBe(COMBO_SAFE_Y);
+      expect(labelTop(b)).toBeGreaterThan(BANNER_BAND_BOTTOM);
+
+      const h = new ComboCounter();
+      h.set(1);
+      h.banner();
+      expect(h.y).toBe(COMBO_Y); // escondido não se move
     });
 
     it('FxDirector.bannerShown liga o desvio e clear desliga', () => {

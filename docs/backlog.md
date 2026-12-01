@@ -19,10 +19,12 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
 | T-012 | Remover o deploy por tag do `deploy.yml` (decisão 11) (tam. P) | M2 | AG07 | feita |
-| T-084 | Ressalva M6-01 do QA: Phaser cria um 2º `AudioContext` antes do 1º toque; usar `audio: { noAudio: true }` (`src/main.ts:29`) (tam. P) | — | AG07 | a fazer |
-| T-085 | Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | a fazer |
+| T-084 | (BRF-081) Ressalva M6-01 do QA: Phaser cria um 2º `AudioContext` antes do 1º toque; usar `audio: { noAudio: true }` (`src/main.ts:29`) (tam. P) | — | AG07 | feita |
+| T-085 | (BRF-082) Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | feita |
 | T-086 | Refazer `item_ring_lightning` e `item_ring_fire` no estilo do `item_ring_spectral` (aro fino, pedra em cima presa em garras); hoje parecem pneus e destoam (dono adiou) (tam. P) | — | AG08 | adiada pelo dono |
-| T-089 | Ressalvas menores do QA do M8: revelação do drop do chefe por cima do Fim de run (`src/ui/index.ts`); linha "Runa inicial" da gaveta com ▲ em vez de "·" (`src/ui/equipment.ts`); linha "Fusão n/3" na revelação (`src/ui/itemReveal.ts`) (tam. P) | — | AG02 | a fazer |
+| T-089 | (BRF-083) Ressalvas menores do QA do M8: revelação do drop do chefe por cima do Fim de run (`src/ui/index.ts`); linha "Runa inicial" da gaveta com ▲ em vez de "·" (`src/ui/equipment.ts`); linha "Fusão n/3" na revelação (`src/ui/itemReveal.ts`) (tam. P) | — | AG02 | feita |
+| T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos nascem sob a faixa do topo; combo atrás do Fim de run (tam. P) | — | AG02 + AG01 | a fazer |
+| T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | — | AG06 | a fazer |
 | T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
 
 ## M2 (v0.3.0): Núcleo puro
@@ -86,7 +88,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-057 | Aplicar a UI validada (decisões 44 e 45): tela inicial em mapa, botão placa de ferro, Partida, Runas, Fim de run e Talentos, com peças em CSS (tam. G) | M5 | AG02 | feita (falta conferir no aparelho) |
 | T-058 | Atualizar os prompts das peças de UI para o estilo validado (botão placa de ferro, fundo e nós do mapa, escudo rachado da derrota) antes de o dono gerar (tam. P) | M5 | AG08 | feita |
 | T-060 | Refazer `ui_card_fire`, `ui_card_spectral` e `ui_card_core` no mesmo estilo da `ui_card_lightning` (geradas em IAs diferentes; dono refaz depois) (tam. P) | M5 | AG08 | adiada pelo dono |
-| T-061 | Botão temporário na tela inicial para resetar o save (testar derrota); remover antes do MVP Web, M11 (tam. P) | M5 | AG02 + AG04 | feita (remover antes do M11) |
+| T-061 | Botão temporário na tela inicial para resetar o save (testar derrota); remover antes do MVP Web, M12 (tam. P) | M5 | AG02 + AG04 | feita (remover antes do M12) |
 | T-062 | Peças de UI não aparecem no Safari/iPhone: URL relativa em variável CSS (tam. P) | M5 | AG02 | feita (falta conferir no iPhone) |
 | T-063 | Recolher sempre visível na barra (desativado quando os orbes estão parados) e faixa de runas zerada ao iniciar nova partida (hoje mostra as da partida anterior até o 1º draft) (tam. P) | M5 | AG02 | feita |
 | T-065 | Ressalvas do QA do M5: fallback CSS da placa se a imagem falhar (M5-01); textos cortados em 360×640 na dica e nos nomes de talentos (M5-02) (tam. P) | M6 | AG02 | feita |
@@ -136,3 +138,34 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-088 | (BRF-078) Implementar a nova UI de itens: direção C com moldura da A e drop da B (decisões 74–75) (tam. M) | M8 | AG02 | feita |
 | T-083 | (BRF-079) Validação do M8 e tag v0.9.0 (tam. P) | M8 | AG03 + AG00 | feita (passa com ressalvas; tag após o merge) |
 
+## M9 (v0.10.0): Tempo real e experiência
+
+| Id | Descrição | Marco | Agente(s) | Estado |
+|---|---|---|---|---|
+| T-091 | (BRF-084) Protótipo da partida em tempo real na Cripta, como padrão do jogo (ondas só com `?modo=ondas`): inimigos contínuos com velocidade, disparo por recarga, XP abre o Draft, ~5 min com mini-chefe e chefe; ondas intactas (decisões 80, 81 e 83) (tam. M) | M9 | AG01 + AG04 | feita (protótipo; espera o teste do dono) |
+| T-093 | (BRF-085) Ajustes do protótipo após teste no iPhone: topo sombreado (HP e ouro ilegíveis), contador do atirador com números quebrados → indicador de carga, nome do chefe cortado, HUD de orbes, recarga 0,8 → 2,0 s (tam. P) | M9 | AG01 | feita (espera novo teste do dono) |
+| T-094 | (BRF-086) Tela inicial sem contagem de ondas; rolagem dos Talentos não volta ao topo ao comprar (pedido do dono) (tam. P) | M9 | AG02 | feita |
+| T-095 | (BRF-087) Textos de runas, itens e talentos para o tempo real: sem "tacada", "turno" e "onda" (pedido do dono) (tam. P) | M9 | AG04 | feita |
+| T-092 | Ajustes do protótipo após o teste do dono e quebra do resto do M9 em tasks (tam. P) | M9 | AG00 | feita (T-093 a T-102) |
+| T-096 | (BRF-088) CDR: talento `cdr`, Botas com redução de recarga, runa Arcana `arcane_flow`; recorde por tempo e chefe vencido no perfil (decisões 82, 86, 87) (tam. M) | M9 | AG04 | feita |
+| T-097 | (BRF-089) Efeitos no tempo real: queimadura e Choque por tempo, tempos próprios de atirador/curandeiro/Capa/invocação, tiro na fila, revelação pausa, `run:ended` com tempo/nível/abates, sem Recolher (decisões 80, 87, 88) (tam. M) | M9 | AG01 | feita |
+| T-098 | (BRF-090) UI do tempo real: Fim de run com tempo/nível/abates, recorde na tela inicial, HUD sem Recolher (decisões 87, 88) (tam. M) | M9 | AG02 | feita |
+| T-099 | (BRF-091) Bíblia, glossário e GDD no tempo real; nome da runa e do talento de recarga (tam. P) | M9 | AG06 | feita (nomes em proposta) |
+| T-100 | (BRF-092) Prompt do ícone da runa de recarga para o dono gerar no Gemini e processamento (tam. P) | M9 | AG08 | feita (prompt pronto; espera a imagem do dono) |
+| T-103 | (BRF-094) Processar o ícone `icon_arcane_flow` e trocar o provisório (tam. P) | M9 | AG08 | feita |
+| T-101 | (BRF-093) Versão 0.10.0 (tam. P) | M9 | AG07 | feita |
+| T-102 | (BRF-095) Validação do M9 e tag v0.10.0 (tam. P) | M9 | AG03 + AG00 | feita (passa com ressalvas; tag após o merge) |
+
+## M10 (v0.11.0): Bosque das Lápides
+
+| Id | Descrição | Marco | Agente(s) | Estado |
+|---|---|---|---|---|
+| T-104 | (BRF-096) Bíblia do Bosque: nomes e lore das 10 fases, dos bonecos de treino e do Boneco-Mestre, chefe da fase 5; revisar os 8 inimigos da §9 para o tempo real (decisões 92–95) (tam. P) | M10 | AG06 | feita (nomes em proposta) |
+| T-105 | (BRF-097) Estrutura de dados capítulo → fases (`chapters.json`), progresso por fase no save (liberadas, vencidas, bônus da 1ª vitória) com migração, Campo de treino avulso e Cripta como fase extra (decisões 92, 93, 96, 97) (tam. M) | M10 | AG04 + AG07 | em andamento |
+| T-106 | Proposta numérica das 11 fases (Campo + Bosque 1–10): inimigos, velocidade, ritmo, duração, chefes 5 e 10, ouro; para o dono aprovar fase a fase (decisão 94) (tam. M) | M10 | AG04 | a fazer (depois da T-104) |
+| T-107 | Inimigos novos no tempo real: 8 do Bosque + boneco de treino + Boneco-Mestre + chefe da fase 5 (tam. M) | M10 | AG01 | a fazer (depois da T-106) |
+| T-108 | UI: fases como nós no mapa da tela inicial, capítulo, bloqueio em sequência, dicas da 1ª vez no Campo de treino, bônus da 1ª vitória no Fim de run (tam. M) | M10 | AG02 | a fazer (depois da T-105) |
+| T-109 | Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | a fazer (depois da T-104) |
+| T-110 | Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | a fazer (espera imagens) |
+| T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
+| T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |

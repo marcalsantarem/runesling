@@ -24,7 +24,7 @@ export const PIERCE_SLOTS = 16;
 function makeBall(): Ball {
   return {
     id: -1, x: 0, y: 0, vx: 0, vy: 0, r: 0, bounced: false, temp: false, ringUsed: false, ceilingHit: false,
-    pierce: false, hitCdIds: new Int32Array(PIERCE_SLOTS).fill(-1), hitCdFrames: new Int32Array(PIERCE_SLOTS),
+    pierce: false, hitCdIds: new Int32Array(PIERCE_SLOTS).fill(-1), hitCdFrames: new Int32Array(PIERCE_SLOTS), age: 0,
   };
 }
 
@@ -121,7 +121,39 @@ export class PhysicsEngine {
     b.pierce = false;
     b.hitCdIds.fill(-1);
     b.hitCdFrames.fill(0);
+    b.age = 0;
     return b;
+  }
+
+  /**
+   * Tempo real (T-091): soma `count` orbes em leque sem tirar os que já voam nem zerar os ticks.
+   * Retorna o índice do primeiro orbe novo (os novos ocupam [retorno, activeCount)).
+   */
+  launchAppend(x: number, y: number, angle: number, power: number, count: number, spread?: number): number {
+    const first = this.ballCount;
+    for (let i = 0; i < count; i++) {
+      const a = spread === undefined ? fanAngle(angle, i, count) : fanAngle(angle, i, count, spread);
+      this.spawnBall(x, y, Math.cos(a) * power, Math.sin(a) * power);
+    }
+    return first;
+  }
+
+  /** Tempo real (T-091): tira os orbes parados (abaixo de stopSpeed), compactando o pool. Retorna quantos saíram. */
+  removeSettled(): number {
+    const stop = this.config.stopSpeed;
+    let w = 0;
+    const n = this.ballCount;
+    for (let r = 0; r < n; r++) {
+      const b = this.pool[r]!;
+      if (Math.hypot(b.vx, b.vy) <= stop) continue;
+      if (w !== r) {
+        this.pool[r] = this.pool[w]!;
+        this.pool[w] = b;
+      }
+      w++;
+    }
+    this.ballCount = w;
+    return n - w;
   }
 
   /** Lança `count` orbes em leque simétrico; zera orbes anteriores e o contador de ticks. */
@@ -174,13 +206,18 @@ export class PhysicsEngine {
     const damp = this.flightTicks > cfg.dampSwitchTick ? cfg.dampLate : cfg.dampEarly;
     const N = cfg.subSteps;
     const subDamp = Math.pow(damp, 1 / N);
+    const perBall = cfg.perBallDamping;
+    const subEarly = perBall ? Math.pow(cfg.dampEarly, 1 / N) : subDamp;
+    const subLate = perBall ? Math.pow(cfg.dampLate, 1 / N) : subDamp;
     // Clones criados neste ciclo entram no fim do pool e só se movem no próximo ciclo.
     const count = this.ballCount;
 
     for (let i = 0; i < count; i++) {
       const b = this.pool[i]!;
+      b.age++;
+      const sd = perBall ? (b.age > cfg.dampSwitchTick ? subLate : subEarly) : subDamp;
       if (b.pierce) this.tickPierce(b);
-      for (let s = 0; s < N; s++) this.subStep(b, subDamp, N);
+      for (let s = 0; s < N; s++) this.subStep(b, sd, N);
     }
   }
 
@@ -235,6 +272,7 @@ export class PhysicsEngine {
         if (c) {
           c.bounced = true;
           c.ceilingHit = true;
+          c.age = b.age;
           cloneId = c.id;
         }
       }
@@ -269,6 +307,7 @@ export class PhysicsEngine {
         const c = this.spawnBall(b.x, b.y, Math.cos(ang) * spd, Math.sin(ang) * spd, cfg.cloneRadius, true);
         if (c) {
           c.bounced = b.bounced;
+          c.age = b.age;
           cloneId = c.id;
         }
       }

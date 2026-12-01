@@ -18,5 +18,9 @@
   "gold": {
     "id": "gold", "name": "Cobiça da Cripta", "desc": "+15% de ouro por run.", "iconKey": "icon_gold_greed",
     "maxLevel": 6, "baseCost": 35, "costStep": 28, "effect": { "stat": "goldMult", "perLevel": 0.15 }
+  },
+  "cdr": {
+    "id": "cdr", "name": "Mão Ligeira", "desc": "−4% de recarga do disparo por nível.", "iconKey": "icon_storm_orb",
+    "maxLevel": 5, "baseCost": 40, "costStep": 30, "effect": { "stat": "cdr", "perLevel": 0.04 }
   }
 }

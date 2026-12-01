@@ -40,8 +40,9 @@ export const COMBO_END_POP = 0.45;
 const END_FADE = 24;
 /**
  * Faixa do anúncio de onda (fita HTML centrada no campo, 54 px CSS, ~1,8 s): em mundo lógico,
- * y 260 ± 36 (folga para telas estreitas). Com o banner ativo, o fecho desce para
- * COMBO_SAFE_Y, abaixo da faixa (o contador ao vivo não muda): mesmo no pop máximo e após a subida, o texto não a alcança.
+ * y 260 ± 36 (folga para telas estreitas). Com o banner ativo, o contador ao vivo e o fecho descem para
+ * COMBO_SAFE_Y, abaixo da faixa (T-067, T-085): mesmo no pop máximo, com o rótulo e após a subida, o texto não a alcança.
+ * Quando o banner some, o contador fica onde está até o fim do turno (não pula de volta).
  */
 export const BANNER_BAND_TOP = 224;
 export const BANNER_BAND_BOTTOM = 296;
@@ -86,10 +87,10 @@ export class ComboCounter {
   /** Frames restantes do banner de onda (0 = sem banner). */
   bannerLeft = 0;
 
-  /** Banner de onda apareceu: por `frames`, o combo fica abaixo da faixa (se o fecho já começou, desce na hora). */
+  /** Banner de onda apareceu: por `frames`, o combo fica abaixo da faixa (se já está na tela, desce na hora). */
   banner(frames = BANNER_FRAMES): void {
     this.bannerLeft = Math.max(0, frames);
-    if (this.ending) this.avoidBanner();
+    if (this.visible) this.avoidBanner();
   }
 
   get bannerActive(): boolean {
@@ -111,6 +112,7 @@ export class ComboCounter {
     }
     if (x !== undefined) this.x = Math.min(360 - MARGIN_X, Math.max(MARGIN_X, x));
     if (y !== undefined) this.y = Math.min(MARGIN_BOTTOM, Math.max(MARGIN_TOP, y));
+    if (this.state === COMBO_STATE.live) this.avoidBanner();
     const prev = this.value;
     if (n === prev) return;
     this.value = n;
@@ -122,6 +124,7 @@ export class ComboCounter {
     }
     const tierUp = comboTier(n) > comboTier(prev);
     this.state = COMBO_STATE.live;
+    this.avoidBanner();
     this.version++;
     if (!this.reduced && n > prev) this.pulse = Math.max(this.pulse, tierUp ? COMBO_PULSE_TIER : COMBO_PULSE);
   }

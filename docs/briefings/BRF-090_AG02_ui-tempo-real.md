@@ -1,0 +1,5 @@
+# BRF-090 — AG02 — T-098 UI do tempo real: Fim de run, recorde e HUD sem Recolher
+**Leia:** `docs/decisoes.md` 87 e 88, `docs/briefings/_contrato-m9-tempo-real.md`, `src/ui/` (HUD, Fim de run em `modals.ts`/`index.ts`, menu), `docs/ui-guia.md`. **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** (1) Fim de run: tempo sobrevivido (m:ss), nível, abates e "Chefe vencido" quando houver, no lugar da onda; ouro e itens como hoje; "Novo recorde" quando `timeSec` passar `bestTimeSec`. (2) Tela inicial: mostrar o recorde (melhor tempo e coroa/marca de chefe vencido) de forma discreta, no estilo atual; sem onda. (3) HUD do tempo real sem o botão Recolher; reorganizar a barra de baixo para não ficar buraco. No modo `?modo=ondas`, tudo como antes. (4) Strings em `strings.ts`. Testes de UI e capturas 390×844 e 360×640 em `docs/qa/`. Use os campos do contrato; se os do AG01/AG04 ainda não existirem, monte com dados falsos nos testes.
+**Permitido:** `src/ui/`, `src/styles/`, `tests/ui/`, `docs/qa/` (capturas), `docs/ui-guia.md`. **Proibido:** o resto.
+**Pronto quando:** typecheck e suíte verdes (depois que os três terminarem). **Entrega:** até 4 linhas.

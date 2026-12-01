@@ -1,0 +1,4 @@
+# BRF-083 — AG02 — T-089 Ressalvas da UI de itens (QA do M8)
+**Leia:** `docs/qa/qa-M8.md` (ressalvas), `docs/mockups/itens-direcoes.html` (direção C), `src/ui/index.ts`, `src/ui/equipment.ts`, `src/ui/itemReveal.ts`. **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** (1) Drop do chefe: a revelação aparece **antes** do Fim de run, que só abre depois que ela fecha (hoje aparece por cima, `src/ui/index.ts:227/230`). (2) Gaveta de comparação: a linha "Runa inicial" termina com ▲ quando o novo traz runa e o equipado não (como no mockup), em vez de "·" (`src/ui/equipment.ts:261`). (3) Revelação: linha "Fusão n/3" como no mockup, contando o item que acabou de chegar (`src/ui/itemReveal.ts:85`). Testes de UI; capturas 390×844 em `docs/qa/`.
+**Permitido:** `src/ui/`, `src/styles/`, `tests/ui/`, `docs/qa/` (capturas). **Proibido:** o resto. **Pronto quando:** typecheck e suíte verdes. **Entrega:** até 3 linhas.

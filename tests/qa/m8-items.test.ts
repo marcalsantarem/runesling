@@ -65,7 +65,7 @@ describe('QA M8: drops e raridade', () => {
     const l = runLoadout(eq, data);
     expect(l.startRunes).toEqual(['molten_core', 'wall_clone']);
     expect(l.legendaryEffects.map((e) => e.effectId)).toEqual(['bounce_kill_gold']);
-    expect(l.stats).toEqual({ atk: 3, goldMult: 0.3 });
+    expect(l.stats).toEqual({ atk: 3, cdr: 0.15 }); // Botas viraram CDR (decisão 86)
   });
 });
 

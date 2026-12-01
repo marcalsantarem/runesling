@@ -42,6 +42,10 @@ export interface PlayerData {
   readonly gold: number;
   readonly bestWave: number;
   readonly cleared: boolean;
+  /** Recorde do tempo real: maior tempo sobrevivido, em segundos inteiros (decisão 87). */
+  readonly bestTimeSec: number;
+  /** Já venceu o chefe da Cripta pelo menos uma vez (marca do recorde; decisão 87). */
+  readonly bossDefeated: boolean;
   readonly talents: Readonly<Record<TalentId, number>>;
   readonly settings: PlayerSettings;
   /** Inventário e equipados (M8; contrato de itens). */
@@ -54,6 +58,10 @@ export interface RunResult {
   won: boolean;
   /** Ouro final da partida, já com Cobiça e bônus de vitória (decisão 17). */
   goldEarned: number;
+  /** Tempo sobrevivido (s), no tempo real. Ausente (modo por ondas) → não mexe no recorde. */
+  timeSec?: number;
+  /** Venceu o chefe nesta run. */
+  bossDefeated?: boolean;
 }
 
 /** Versão do formato do save. Decisão 26: o save do vertical slice não é migrado. v2 (M8): itens. */
@@ -89,7 +97,7 @@ function freeze(d: PlayerData): Readonly<PlayerData> {
 function defaults(data: GameData): PlayerData {
   const talents = {} as Record<TalentId, number>;
   for (const id of talentIds(data)) talents[id] = 0;
-  return { gold: STARTING_GOLD, bestWave: 0, cleared: false, talents, settings: { ...DEFAULT_SETTINGS }, items: emptyItems() };
+  return { gold: STARTING_GOLD, bestWave: 0, cleared: false, bestTimeSec: 0, bossDefeated: false, talents, settings: { ...DEFAULT_SETTINGS }, items: emptyItems() };
 }
 
 const isNonNegInt = (v: unknown): v is number =>
@@ -116,6 +124,9 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
     gold: isNonNegInt(r.gold) ? r.gold : base.gold,
     bestWave: isNonNegInt(r.bestWave) ? r.bestWave : base.bestWave,
     cleared: typeof r.cleared === 'boolean' ? r.cleared : base.cleared,
+    // Save antigo (sem recorde por tempo) → 0 e false.
+    bestTimeSec: isNonNegInt(r.bestTimeSec) ? r.bestTimeSec : base.bestTimeSec,
+    bossDefeated: typeof r.bossDefeated === 'boolean' ? r.bossDefeated : base.bossDefeated,
     talents,
     // Save antigo (só `muted`) ganha os padrões dos campos novos.
     settings: {
@@ -194,17 +205,22 @@ export class PlayerProfile {
     return true;
   }
 
-  /** Soma o ouro ao banco, atualiza melhor onda e capítulo conquistado. */
-  async recordRun({ wave, won, goldEarned }: RunResult): Promise<void> {
+  /** Soma o ouro ao banco, atualiza melhor onda, capítulo conquistado e o recorde por tempo (decisão 87). */
+  async recordRun({ wave, won, goldEarned, timeSec, bossDefeated }: RunResult): Promise<void> {
     if (!isNonNegInt(wave)) throw new RangeError(`Onda inválida: ${wave}`);
     if (!Number.isFinite(goldEarned) || goldEarned < 0) {
       throw new RangeError(`Ouro inválido: ${goldEarned}`);
+    }
+    if (timeSec !== undefined && (!Number.isFinite(timeSec) || timeSec < 0)) {
+      throw new RangeError(`Tempo inválido: ${timeSec}`);
     }
     await this.commit({
       ...this.state,
       gold: this.state.gold + Math.floor(goldEarned),
       bestWave: Math.max(this.state.bestWave, wave),
       cleared: this.state.cleared || won,
+      bestTimeSec: Math.max(this.state.bestTimeSec, Math.floor(timeSec ?? 0)),
+      bossDefeated: this.state.bossDefeated || bossDefeated === true,
     });
   }
 
@@ -266,7 +282,7 @@ export class PlayerProfile {
   }
 
   /**
-   * Volta ao estado inicial (ouro inicial, talentos e itens zerados, melhor onda 0, capítulo não conquistado)
+   * Volta ao estado inicial (ouro inicial, talentos e itens zerados, melhor onda 0, recorde 0, capítulo e chefe não conquistados)
    * e grava no save. Mantém as configurações (som, volume, movimento, velocidade). Usado pelo botão temporário da T-061.
    */
   async reset(): Promise<void> {

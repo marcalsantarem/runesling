@@ -1,0 +1,5 @@
+# BRF-091 — AG06 — T-099 Bíblia, glossário e GDD no tempo real
+**Leia:** `docs/agentes/AG06_Narrativa.md`, `docs/decisoes.md` 77–89, `docs/narrativa.md`, `docs/gdd.md` §2, §3.1 e §9 (só o necessário). **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** (1) Nome e uma linha de lore para a runa Arcana de recarga (`arcane_flow`, provisório "Fluxo Arcano") e para o talento `cdr`; registrar em `docs/narrativa.md`. (2) Glossário: "Relíquia" (cai do mini-chefe e do chefe), "Expedição/run" (~5 min por tempo), e o que mais citar ondas. (3) Bíblia: sequência da campanha da decisão 79 (Cap. 0 Campo de treino → Bosque das Lápides → Entrada da Cripta → Cripta Arcana → Covil), marcando Forja e Santuário como futuros; só o esqueleto, sem detalhar capítulos (isso é do M10). (4) GDD §2 e §3.1: reescrever o loop e a estrutura para tempo real e XP (decisões 80, 81, 86–88), deixando uma nota de que o modo por ondas está guardado (77).
+**Permitido:** `docs/narrativa.md`, `docs/gdd.md`. **Proibido:** o resto.
+**Pronto quando:** sem contradição com as decisões 77–89. **Entrega:** até 3 linhas, com o nome escolhido para a runa e o talento.

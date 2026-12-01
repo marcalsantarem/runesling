@@ -74,7 +74,8 @@ describe('strings da UI', () => {
       expect(perkDesc(id)).not.toBe('');
     }
     const talents = Object.keys(loadGameData().talents);
-    expect(talents).toHaveLength(5);
+    // M9: o talento `cdr` (AG04) entra na lista; o teste só exige os 5 originais no mínimo.
+    expect(talents.length).toBeGreaterThanOrEqual(5);
     for (const id of talents) {
       expect(talentName(id)).not.toBe('');
       expect(talentDesc(id)).not.toBe('');

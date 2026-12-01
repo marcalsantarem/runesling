@@ -34,9 +34,16 @@ export function groupPerks(perks: readonly PerkId[]): { id: PerkId; count: numbe
   return out;
 }
 
-function stat(label: string, key: string): { node: HTMLElement; value: HTMLElement } {
+function stat(label: string, key: string): { node: HTMLElement; label: HTMLElement; value: HTMLElement } {
   const value = el('b', { attrs: { 'data-ui': key } });
-  return { node: el('span', { className: 'rs-foot-stat' }, [el('small', { text: label }), value]), value };
+  const small = el('small', { text: label });
+  return { node: el('span', { className: 'rs-foot-stat' }, [small, value]), label: small, value };
+}
+
+/** Banner de chefe ("MINI-CHEFE: NOME"): separa em chamada + nome para quebrar em 2 linhas (T-093). */
+export function splitBanner(text: string): { kicker: string; name: string } | null {
+  const i = text.indexOf(': ');
+  return i > 0 ? { kicker: text.slice(0, i), name: text.slice(i + 2) } : null;
 }
 
 /** Encaixes da faixa de runas mostrados mesmo vazios (mockup: 4 runas + 3 vazios). */
@@ -47,8 +54,9 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
   const hpText = el('span', { className: 'rs-hp-txt', attrs: { 'data-ui': 'hud-hp' } });
   const waveNum = el('b');
   const waveTotal = el('em');
+  const waveLabel = el('small', { text: t('hud.waveLabel'), attrs: { 'aria-hidden': 'true' } });
   const waveText = el('div', { className: 'rs-wave', attrs: { 'data-ui': 'hud-wave', role: 'status' } }, [
-    el('small', { text: t('hud.waveLabel'), attrs: { 'aria-hidden': 'true' } }),
+    waveLabel,
     el('span', { className: 'rs-wave-num', attrs: { 'aria-hidden': 'true' } }, [waveNum, waveTotal]),
   ]);
   const goldText = el('span', { attrs: { 'data-ui': 'hud-gold' } });
@@ -71,8 +79,22 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     ]),
   ]);
   const strip = el('div', { className: 'rs-rune-strip', attrs: { 'data-ui': 'hud-runes' } });
+  // Tempo real (T-091): barra fina de XP com o nível (estilo inline, sem redesign).
+  const xpFill = el('div', { attrs: { 'data-ui': 'hud-xp-fill' } });
+  xpFill.style.cssText = 'height:100%;width:0;background:var(--rs-gold);border-radius:2px;transition:width .15s';
+  const xpTrack = el('div', {}, [xpFill]);
+  xpTrack.style.cssText = 'flex:1;height:4px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden';
+  const xpLevel = el('small', { attrs: { 'data-ui': 'hud-level' } });
+  xpLevel.style.cssText =
+    'font:800 10px var(--rs-font-ui);letter-spacing:.12em;color:var(--rs-gold);white-space:nowrap;text-shadow:0 1px 0 #000,0 0 3px #000';
+  // T-093: fora do fluxo, logo abaixo da faixa (sobre a borda do campo), para não empurrar pausa/HP/ouro para o topo.
+  const xpRow = el('div', { className: 'rs-hud-xp', attrs: { 'data-ui': 'hud-xp', role: 'status' } }, [xpLevel, xpTrack]);
+  xpRow.style.cssText = 'display:none;align-items:center;gap:6px';
+  const showXp = (on: boolean): void => {
+    xpRow.style.display = on ? 'flex' : 'none';
+  };
   const topBand = el('div', { className: 'rs-band rs-band-top' }, [
-    el('div', { className: 'rs-band-in' }, [top, el('div', { className: 'rs-hud-row rs-hud-row2' }, [strip, waveText])]),
+    el('div', { className: 'rs-band-in' }, [top, el('div', { className: 'rs-hud-row rs-hud-row2' }, [strip, waveText]), xpRow]),
   ]);
 
   const atk = stat(t('hud.atk'), 'hud-atk');
@@ -89,12 +111,18 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     className: 'rs-btn-speed',
     attrs: { 'data-ui': 'hud-speed' },
   });
+  // Recolher só no modo por ondas, sempre visível e desativado fora do voo (BRF-049); some no tempo real (decisão 88).
+  const recallSlot = el('div', { className: 'rs-recall-slot' }, [recallBtn]);
   const bottom = el('div', { className: 'rs-hud-row rs-hud-foot' }, [
     el('div', { className: 'rs-foot-stats' }, [atk.node, orbs.node, crit.node]),
     speedBtn,
-    // Recolher sempre visível; desativado fora do voo (BRF-049).
-    el('div', { className: 'rs-recall-slot' }, [recallBtn]),
+    recallSlot,
   ]);
+  /** Tempo real (T-098): sem Recolher; a barra de baixo redistribui o espaço (CSS `.is-realtime`). */
+  const setRealtime = (on: boolean): void => {
+    root.classList.toggle('is-realtime', on);
+    show(recallSlot, !on);
+  };
   const bottomBand = el('div', { className: 'rs-band rs-band-bottom' }, [el('div', { className: 'rs-band-in' }, [bottom])]);
 
   const bannerText = el('span', { className: 'rs-ribbon-text' });
@@ -147,11 +175,35 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     const ratio = s.maxHp > 0 ? Math.max(0, Math.min(1, s.hp / s.maxHp)) : 0;
     hpFill.style.width = `${ratio * 100}%`;
     hpText.textContent = t('hud.hp', { hp: s.hp, max: s.maxHp });
-    waveNum.textContent = String(s.wave);
-    waveTotal.textContent = t('hud.waveTotal', { total: s.totalWaves });
-    waveText.setAttribute('aria-label', t('hud.wave', { wave: s.wave, total: s.totalWaves }));
+    if (s.clock !== undefined) {
+      const m = Math.floor(s.clock / 60);
+      const ss = String(s.clock % 60).padStart(2, '0');
+      waveLabel.textContent = t('hud.clockLabel');
+      waveNum.textContent = t('hud.clock', { m, ss });
+      waveTotal.textContent = '';
+      waveText.setAttribute('aria-label', t('hud.clockAria', { m, ss }));
+      const level = s.level ?? 1;
+      const xp = s.xp ?? 0;
+      const next = s.xpNext ?? 1;
+      xpLevel.textContent = t('hud.level', { level });
+      xpFill.style.width = `${Math.max(0, Math.min(1, xp / next)) * 100}%`;
+      xpRow.setAttribute('aria-label', t('hud.xpAria', { level, xp, next }));
+      showXp(true);
+      setRealtime(true);
+    } else {
+      waveLabel.textContent = t('hud.waveLabel');
+      waveNum.textContent = String(s.wave);
+      waveTotal.textContent = t('hud.waveTotal', { total: s.totalWaves });
+      waveText.setAttribute('aria-label', t('hud.wave', { wave: s.wave, total: s.totalWaves }));
+      showXp(false);
+      setRealtime(false);
+    }
     goldText.textContent = String(s.gold);
     atk.value.textContent = String(s.atk);
+    // Tempo real: `s.orbs` já é orbes por disparo (T-093: rótulo "POR TIRO").
+    const perShot = s.clock !== undefined;
+    orbs.label.textContent = t(perShot ? 'hud.orbsShot' : 'hud.orbs');
+    orbs.label.style.cssText = perShot ? 'letter-spacing:.04em;white-space:nowrap' : '';
     orbs.value.textContent = String(s.orbs);
     crit.value.textContent = t('hud.critValue', { pct: pct(s.crit) });
     setSpeed(s.speed);
@@ -168,7 +220,14 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
 
   function banner(text: string): void {
     hideBanner();
-    bannerText.textContent = text;
+    const parts = splitBanner(text);
+    if (parts) {
+      bannerText.replaceChildren(
+        el('small', { className: 'rs-banner-kicker', text: parts.kicker }),
+        el('span', { className: 'rs-banner-name', text: parts.name }),
+      );
+    } else bannerText.textContent = text;
+    bannerEl.classList.toggle('is-two', parts !== null);
     show(bannerEl, true);
     bannerEl.classList.add('is-shown');
     bannerTimer = setTimeout(hideBanner, BANNER_MS);
@@ -186,7 +245,11 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     lastPerks = '';
     hpFill.style.width = '100%';
     for (const n of [hpText, waveNum, waveTotal, goldText, atk.value, orbs.value, crit.value]) n.textContent = '';
+    orbs.label.textContent = t('hud.orbs');
     waveText.removeAttribute('aria-label');
+    showXp(false);
+    setRealtime(false);
+    xpFill.style.width = '0';
     setSpeed(speed);
     recallBtn.disabled = true;
     // Limpa a faixa antes de redesenhar: sem isso o atalho de renderRunes manteria as runas da run anterior.

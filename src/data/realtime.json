@@ -1,0 +1,16 @@
+{
+  "durationSec": 300,
+  "minibossAtSec": 150,
+  "bossAtSec": 300,
+  "secondsPerTurn": 4,
+  "secondsPerWave": 20,
+  "spawn": { "firstSpawnSec": 1, "startIntervalSec": 2.4, "endIntervalSec": 0.9, "rampSec": 270 },
+  "fire": { "cooldownSec": 2.0, "baseOrbs": 1 },
+  "comboIdleSec": 1.5,
+  "xp": { "perGold": 1, "firstLevel": 6, "perLevel": 4 },
+  "burnTickSec": 1,
+  "burnTicks": 3,
+  "shockSec": 2,
+  "timers": { "stormCloakSec": 4, "healerSec": 4, "shooterSec": 8, "summonSec": 8 },
+  "dropRevealHoldSec": 3.2
+}

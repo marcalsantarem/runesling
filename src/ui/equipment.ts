@@ -8,7 +8,7 @@
  */
 import { ITEM_RARITIES, ITEM_SLOTS, type GameData, type ItemDef, type ItemRarity, type ItemSlot, type PerkId } from '../data/types';
 import type { PlayerData, PlayerProfile } from '../meta/profile';
-import { canFuse, fuse, itemValue, nextRarity, type ItemRef, type ItemsState, type ItemStack } from '../meta/items';
+import { canFuse, countOf, fuse, itemValue, nextRarity, type ItemRef, type ItemsState, type ItemStack } from '../meta/items';
 import { artIcon, el, icon, iconButton, ICONS, plate, ribbon, RUNES, show } from './dom';
 import { createItemReveal } from './itemReveal';
 import { isBetter, itemArt, itemBonus, itemCell, itemDef, itemShortBonus, rarityName, rarityRank, tint } from './items';
@@ -33,6 +33,7 @@ const SUM_ORDER = [
   'schoolDamage.lightning',
   'schoolDamage.spectral',
   'shotBlockChance',
+  'cdr',
 ] as const;
 type SumKey = (typeof SUM_ORDER)[number];
 
@@ -44,6 +45,7 @@ function sumKey(it: ItemDef): SumKey {
 function statValue(it: ItemDef, rarity: ItemRarity): string {
   const v = itemValue(it, rarity);
   if (it.stat === 'schoolDamage') return itemShortBonus(it, rarity);
+  if (it.stat === 'cdr') return t('items.sumCdr', { v: pct(v) });
   return it.stat === 'atk' || it.stat === 'maxHp' ? t('items.sumValue', { v }) : t('items.sumPct', { v: pct(v) });
 }
 
@@ -234,6 +236,11 @@ export function createEquipment(game: GameData, onBack: () => void): EquipmentVi
     return profile ? profile.data().items.equipped : null;
   }
 
+  /** Iguais no inventário (o item já foi gravado): linha "Fusão n/3" da revelação. */
+  function ownedNow(ref: ItemRef): number {
+    return profile ? countOf(profile.data().items, ref.itemId, ref.rarity) : 1;
+  }
+
   function setFilter(f: SlotFilter): void {
     filter = f;
     if (data && profile) renderGrid(data, profile);
@@ -363,7 +370,7 @@ export function createEquipment(game: GameData, onBack: () => void): EquipmentVi
           act(async (pp) => {
             if (!(await pp.fuseItem(s.itemId, s.rarity)) || !to) return;
             closeSheet();
-            reveal.open([{ itemId: s.itemId, rarity: to }], { source: 'fuse', equipped: equippedNow() });
+            reveal.open([{ itemId: s.itemId, rarity: to }], { source: 'fuse', equipped: equippedNow(), owned: ownedNow });
           }),
         {
           size: 'mini',
@@ -416,14 +423,14 @@ export function createEquipment(game: GameData, onBack: () => void): EquipmentVi
       for (const step of plan) if (!(await p.fuseItem(step.itemId, step.rarity))) break;
       show(fuseAllModal, false);
       const gained = gainedItems(before, p.data().items);
-      if (gained.length > 0) reveal.open(gained, { source: 'fuse', equipped: equippedNow() });
+      if (gained.length > 0) reveal.open(gained, { source: 'fuse', equipped: equippedNow(), owned: ownedNow });
     });
   }
 
   function buyChest(): void {
     act(async (p) => {
       const drops = await p.openChest();
-      if (drops && drops.length > 0) reveal.open(drops, { source: 'chest', equipped: equippedNow() });
+      if (drops && drops.length > 0) reveal.open(drops, { source: 'chest', equipped: equippedNow(), owned: ownedNow });
     });
   }
 
@@ -461,7 +468,12 @@ export function createEquipment(game: GameData, onBack: () => void): EquipmentVi
     }
     const stats = SUM_ORDER.filter((k) => totals.has(k)).map((k) => {
       const v = totals.get(k) ?? 0;
-      const value = k === 'atk' || k === 'maxHp' ? t('items.sumValue', { v }) : t('items.sumPct', { v: pct(v) });
+      const value =
+        k === 'atk' || k === 'maxHp'
+          ? t('items.sumValue', { v })
+          : k === 'cdr'
+            ? t('items.sumCdr', { v: pct(v) })
+            : t('items.sumPct', { v: pct(v) });
       const label = t(`items.sum.${k}`);
       return el('span', { attrs: { 'aria-label': t('items.sumLabel', { label, value }) } }, [
         el('small', { text: label, attrs: { 'aria-hidden': 'true' } }),

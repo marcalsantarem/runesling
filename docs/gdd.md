@@ -28,21 +28,17 @@
 
 ## 2. Core Gameplay Loop & Controles
 
-### 2.1 Fluxo do Turno
-1. **Fase de Mira:** O jogador toca e arrasta em **qualquer ponto da arena** (não precisa tocar exatamente no lançador, evitando que o dedo tampe a visão). Uma linha pontilhada projeta a trajetória com $1$ quique de parede (ou $2$ quiques com o perk *Visão Espectral*).
-2. **Disparo:** Ao soltar o dedo, os orbes são lançados em leque simétrico a partir da base $(x_0, y_0)$.
-3. **Voo e Ricochete:** Os orbes colidem com paredes, bumpers, pilares, anéis multiplicadores e inimigos, disparando efeitos elementais, críticos e combos em tempo real.
-4. **Controles Auxiliares em Voo:**
-   * **Velocidade $2\times$:** Duplica os passos de física por frame para acelerar turnos longos.
-   * **Botão Recolher:** Permite abortar o voo imediatamente caso reste apenas um orbe perdido quicando sem impacto relevante.
-5. **Resolução de Fim de Turno:**
-   * Aplica dano de queimadura (*Ignite*) nos inimigos afetados.
-   * Clérigos curam aliados feridos no raio de alcance.
-   * Chefes verificam recarga de invocação de reforços.
-   * Todos os inimigos avançam verticalmente em direção à Linha da Barreira.
-   * Atiradores com contador zerado disparam contra a base do jogador.
-   * Inimigos que cruzam a barreira causam dano direto e desaparecem (chefes causam dano e recuam para continuarem na luta).
-6. **Progressão da Onda:** Se a onda atual for um marco de *Draft*, abre-se a seleção de 1 entre 3 Runas (Perks). Caso contrário, a próxima onda surge no topo da arena.
+### 2.1 Fluxo da Partida (Tempo Real)
+> A campanha é **por tempo e experiência** (decisões 77, 80 e 81). O modo por ondas e turnos está **guardado** para um modo futuro: código e testes mantidos, UI escondida, acessível só com `?modo=ondas` (decisões 77 e 85). Os valores abaixo ficam em `src/data/realtime.json`.
+
+1. **Avanço contínuo:** Os inimigos nascem no topo em intervalos cada vez menores e descem sem parar em direção à Linha da Barreira, cada um com velocidade própria.
+2. **Mira:** O jogador toca e arrasta em **qualquer ponto da arena** (não precisa tocar no lançador, evitando que o dedo tampe a visão). Uma linha pontilhada projeta a trajetória com $1$ quique de parede (ou $2$ com a runa *Visão Espectral*).
+3. **Disparo com recarga:** Ao soltar o dedo, a leva de orbes é lançada em leque a partir da base $(x_0, y_0)$. Um novo disparo só é possível quando o **tempo de recarga** termina (base de $2\text{ s}$). A recarga é reduzida pelo atributo de **redução de recarga (CDR)**, que vem do talento de recarga, das Botas e da runa Arcana repetível (decisões 82 e 86).
+4. **Voo e Ricochete:** Os orbes colidem com paredes, bumpers, pilares, anéis multiplicadores e inimigos, disparando efeitos elementais, críticos e combos. O combo acaba após $1{,}5\text{ s}$ sem acerto.
+5. **Efeitos por tempo** (antes "fim de turno"): queimadura causa dano a cada $1\text{ s}$; clérigos curam, atiradores disparam contra a base e chefes invocam reforços conforme a própria recarga, em segundos. Inimigos que cruzam a Barreira causam dano direto e desaparecem (chefes causam dano e recuam para continuar na luta).
+6. **Experiência e Draft:** Cada abate dá XP. Com a barra cheia, a partida pausa e abre a escolha de $1$ entre $3$ Runas; a barra seguinte é maior (decisão 81).
+7. **Velocidade:** Botão $1\times$ / $1{,}5\times$ acelera a partida; a escolha fica gravada no save (T-090).
+8. **Sem Recolher:** O botão Recolher não existe no tempo real (decisão 88). Habilidades com recarga própria ficam para o futuro.
 
 ### 2.2 Ergonomia e Travas de Segurança no Toque
 * **Ângulo Mínimo de Disparo:** O ângulo de lançamento $\theta$ é limitado para apontar sempre para cima, respeitando o intervalo:
@@ -66,11 +62,15 @@ Para evitar a imprecisão de motores pesados (Box2D/Matter.js) em múltiplos ric
 ## 3. Estrutura de Capítulos, Inimigos e Elementos de Arena
 
 ### 3.1 Estrutura de Capítulo
-* **Duração Alvo:** $4$ a $6$ minutos por expedição.
-* **Cadência:** $15$ ondas por capítulo.
-  * **Onda 7:** Mini-Chefe (*Guardião de Ferro*) + recompensa de Relíquia/Draft garantida.
-  * **Onda 15:** Chefe Final (*Senhor Obsidiana*). A vitória exige eliminar o chefe e todos os inimigos restantes na arena.
-* **Ondas de Draft:** Ondas $2, 4, 6, 7, 9, 11, 13$ (total de $7$ escolhas de build por run).
+* **Duração:** run de cerca de $5$ minutos, medida por tempo (decisão 80).
+* **Cadência:**
+  * **~2:30:** Mini-Chefe (na Cripta, o *Guardião de Ferro*) + recompensa de Relíquia.
+  * **5:00:** Chefe Final (na Cripta, o *Senhor Obsidiana*). **Vence quem derrota o chefe**, que solta $1$ a $2$ Relíquias (como no M8).
+  * A pressão cresce com o tempo: nascimentos mais frequentes e inimigos mais fortes.
+* **Draft por experiência:** sem ondas fixas de Draft; cada nível de XP abre uma escolha (decisão 81).
+* **Fim de run:** mostra tempo sobrevivido, nível alcançado e abates. O recorde é o melhor tempo, com marca de chefe vencido (decisão 87).
+* **Campanha:** Cap. 0 Campo de treino → Cap. 1 Bosque das Lápides → Cap. 2 Entrada da Cripta → Cap. 3 Cripta Obsidiana → Cap. 4 Covil; cada capítulo libera ao vencer o chefe do anterior (decisão 79). Forja Abissal e Santuário Espectral (§5.3) são conteúdo futuro (decisão 78).
+* **Modo por ondas (guardado, decisão 77):** $15$ ondas, mini-chefe na onda $7$, chefe na $15$, Draft nas ondas $2, 4, 6, 7, 9, 11, 13$. Fica disponível só com `?modo=ondas` (decisão 85).
 
 ### 3.2 Curva de Escalonamento de HP
 Para o inimigo do tipo $k$ na onda $w$, o HP base é calculado pela fórmula:
