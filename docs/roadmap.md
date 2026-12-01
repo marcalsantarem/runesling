@@ -13,13 +13,14 @@ Marcos pequenos; cada um vira uma versão com PR e tag. Fases do GDD (§9.1) ent
 | M6 | v0.7.0 | Game feel | Partículas aditivas, áudio com pitch dinâmico, haptics, screen shake (Fase 2) |
 | M7 | v0.8.0 | Lore básica | Mini história de contexto: fases, bosses e base para os equipamentos futuros |
 | M8 | v0.9.0 | Retenção | Equipamentos e fusão |
-| M9 | v0.10.0 | Capítulos 2 e 3 | Forja Abissal e Santuário Espectral, Portais Gêmeos |
-| M10 | v0.11.0 | Balanceamento | Balanceamento das ondas dos capítulos 1 a 3 (bot) |
-| M11 | v1.0.0 | MVP Web | Build < 4 MB, publicação web |
-| M12 | v1.1.0 | Dungeon infinita | Modo de ondas sem fim |
-| M13 | v1.2.0 | Backend | Servidor e contas (Supabase) |
-| M14 | v1.3.0 | Desafio Diário | Desafio Diário |
-| M15 | v1.4.0 | Rankings | Rankings do modo infinito e do Desafio Diário |
-| M16 | v1.5.0 | Novos capítulos | Capítulos além do 3 |
-| M17 | v2.0.0 | Mobile nativo | Capacitor (Android e iOS) |
-| M18 | v2.1.0 | Monetização | Anúncios recompensados e compras (IAPs) |
+| M9 | v0.10.0 | Tempo real e experiência | Campanha por tempo: inimigos contínuos, disparo por recarga, XP abre o Draft, chefe no fim; aplicado à Cripta (decisões 77–83) |
+| M10 | v0.11.0 | Nova campanha (caps. 0–2) | Campo de treino, Bosque das Lápides e Entrada da Cripta; desbloqueio por chefe (decisão 79) |
+| M11 | v0.12.0 | Balanceamento | Balanceamento da campanha (bot) |
+| M12 | v1.0.0 | MVP Web | Build < 4 MB, publicação web |
+| M13 | v1.1.0 | Dungeon infinita | Modo sem fim (pode usar as ondas guardadas, decisão 77) |
+| M14 | v1.2.0 | Backend | Servidor e contas (Supabase) |
+| M15 | v1.3.0 | Desafio Diário | Desafio Diário |
+| M16 | v1.4.0 | Rankings | Rankings do modo infinito e do Desafio Diário |
+| M17 | v1.5.0 | Novos capítulos | Cripta Arcana, Covil e depois Forja Abissal e Santuário Espectral (decisões 78, 79 e 84) |
+| M18 | v2.0.0 | Mobile nativo | Capacitor (Android e iOS) |
+| M19 | v2.1.0 | Monetização | Anúncios recompensados e compras (IAPs) |
