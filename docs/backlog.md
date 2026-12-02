@@ -185,5 +185,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-130 | (BRF-116) Fim do tempo em fase sem chefe: parar de nascer monstros, aviso "Derrote os inimigos restantes", vitória só sem inimigos (decisão 112) (tam. P) | M10 | AG01 | feita |
 | T-131 | (BRF-117) Inimigos 10% maiores: sprite e área de acerto (decisão 113) (tam. P) | M10 | AG01 | a fazer (depois da T-130) |
 | T-132 | (BRF-118) Após vitória, seleção pula para a fase recém-liberada (decisão 111) (tam. P) | M10 | AG02 | feita |
+| T-133 | (BRF-119) Botão "Próxima fase" no Fim de run, só quando a vitória acabou de liberar a próxima; "Jogar de novo" repete a fase jogada (decisão 114) (tam. P) | M10 | AG02 | a fazer |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
 | T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |

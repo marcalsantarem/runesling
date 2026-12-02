@@ -1,0 +1,5 @@
+# BRF-119 — AG02 — T-133 Botão "Próxima fase"
+**Leia:** `docs/decisoes.md` 111 e 114, `src/ui/index.ts` (handler de `run:ended`, mudado na T-132), `src/ui/modals.ts` (Fim de run), `src/ui/strings.ts`. **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** (1) No Fim de run, botão **"Próxima fase"** acima de "Jogar de novo", só quando a vitória **acabou de liberar** a próxima fase (`newlyUnlocked`); inicia essa fase. Mesmo estilo de botão principal; "Jogar de novo" passa a secundário quando os dois aparecem. (2) **"Jogar de novo" sempre repete a fase que acabou de ser jogada**, mesmo com a seleção do mapa já na fase nova (hoje ele lê `selectedStageId` e começa a fase nova: corrigir). (3) Rejogar uma fase cuja próxima já estava liberada: sem "Próxima fase". (4) Conferir que a tela compacta (T-117) não corta o botão Sair em 390×844 e 360×640. Testes de UI e captura em `docs/qa/`.
+**Permitido:** `src/ui/`, `src/styles/`, `src/scenes/` (só se o reinício precisar receber o id da fase), `tests/ui/`, `docs/qa/`. **Proibido:** o resto.
+**Pronto quando:** typecheck e suíte verdes. **Entrega:** até 2 linhas.
