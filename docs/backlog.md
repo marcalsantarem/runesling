@@ -192,19 +192,19 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-136 | (BRF-125) Revelação diz "CHEFE DERROTADO" em fase sem chefe (`src/match/Match.ts:216`); anel do Cogumelo-Avô sai com 2 em vez de 4 quando ele está no alto (`src/match/enemyRealtime.ts:94,101`) (tam. P) | M10 | AG01 | feita |
 | T-137 | (BRF-126) Monstros visíveis desde o segundo 1 da partida (decisão 116) (tam. P) | M10 | AG01 | feita |
 | T-111 | (BRF-122) Versão 0.11.0 (tam. P) | M10 | AG07 | feita |
-| T-112 | (BRF-123) Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | em andamento |
+| T-112 | (BRF-123) Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | feita (tag v0.11.0 com o dono) |
 
 ## M11 (v0.12.0): Balanceamento I
 
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
-| T-138 | (BRF-127) Metas do balanceamento: tabela por fase (vitória na 1ª tentativa, tentativas até vencer, nível no fim, ouro, talentos esperados) para Cap. 0, Cap. 1 (puxado) e Cripta, em `docs/balanceamento-m11.md` (decisões 117–119) (tam. P) | M11 | AG04 | a fazer |
-| T-139 | (BRF-128) Bot de balanceamento: Match sem tela, política de mira simples, perfis de save por estágio, `npm run sim` com relatório por fase (vitória, tempo, nível, ouro, itens) (tam. M) | M11 | AG07 + AG01 | a fazer |
+| T-138 | (BRF-127) Metas do balanceamento: tabela por fase (vitória na 1ª tentativa, tentativas até vencer, nível no fim, ouro, talentos esperados) para Cap. 0, Cap. 1 (puxado) e Cripta, em `docs/balanceamento-m11.md` (decisões 117–119) (tam. P) | M11 | AG04 | em andamento |
+| T-139 | (BRF-128) Bot de balanceamento: Match sem tela, política de mira simples, perfis de save por estágio, `npm run sim` com relatório por fase (vitória, tempo, nível, ouro, itens) (tam. M) | M11 | AG07 + AG01 | em andamento |
 | T-140 | (BRF-129) Ajuste de combate dos Caps. 0 e 1 e da Cripta pelo bot: HP, dano, velocidade, ritmo de nascimento, chefes (tam. M) | M11 | AG04 | a fazer (depois da T-138 e T-139) |
 | T-141 | (BRF-130) Ajuste de economia pelo bot: ouro por fase, custo dos talentos, raridade dos drops, preço do baú, XP e Drafts por fase (tam. M) | M11 | AG04 | a fazer (depois da T-140) |
-| T-113 | (BRF-131) Ressalvas do QA do M9 (ver Fora de marco) | M11 | AG01 + AG02 | a fazer |
-| T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | a fazer |
-| T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | a fazer |
-| T-118 | (BRF-133) Esteira de arte com opção de emenda para chão (ver Fora de marco) | M11 | AG08 | a fazer |
+| T-113 | (BRF-131) Ressalvas do QA do M9 (ver Fora de marco) | M11 | AG01 + AG02 | em andamento |
+| T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | em andamento |
+| T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | em andamento |
+| T-118 | (BRF-133) Esteira de arte com opção de emenda para chão (ver Fora de marco) | M11 | AG08 | em andamento |
 | T-143 | Versão 0.12.0 (tam. P) | M11 | AG07 | a fazer |
 | T-144 | Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | a fazer |
