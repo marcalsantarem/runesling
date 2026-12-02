@@ -171,6 +171,7 @@ export type RealtimeArrival = 'miniboss' | 'boss' | null;
  */
 export class RealtimeSpawner {
   private nextSpawn: number;
+  private firstPending = true;
   private readonly minibossId: string | null;
   private readonly bossId: string | null;
   readonly clock: StageClock;
@@ -217,7 +218,9 @@ export class RealtimeSpawner {
     if (!rt.bossSpawned) state.wave = realtimeWave(cfg, this.chapter, t);
     while (!rt.bossSpawned && this.nextSpawn <= t && this.nextSpawn < spawnEnd) {
       const type = pickWeighted(poolForWave(this.chapter, realtimeWave(cfg, this.chapter, this.nextSpawn)), rng);
-      this.spawnTop(state, type, rng);
+      // Decisão 116: o 1º nasce já dentro da arena (abaixo do HUD), visível no segundo 1; os demais entram pelo topo.
+      this.spawnTop(state, type, rng, this.firstPending);
+      this.firstPending = false;
       this.nextSpawn += spawnInterval(cfg, this.nextSpawn, ck.spawn);
     }
     if (!rt.minibossSpawned && ck.minibossAtSec !== null && t >= ck.minibossAtSec) {
@@ -249,11 +252,14 @@ export class RealtimeSpawner {
     addEnemy(state, this.data, id, pos ? pos.x : this.data.rules.world.width / 2, -enemyRadius(def, this.data));
   }
 
-  /** Nasce logo acima do topo, num x livre de quem ainda está entrando. */
-  private spawnTop(state: RunState, type: string, rng: RandomSource): void {
+  /**
+   * Nasce logo acima do topo, num x livre de quem ainda está entrando. `inside`: nasce na borda de cima da área
+   * válida (`normalY[0]`, abaixo do HUD), já visível; usado no 1º nascimento (decisão 116).
+   */
+  private spawnTop(state: RunState, type: string, rng: RandomSource, inside = false): void {
     const L = this.chapter.spawnLayout;
     const r = enemyRadius(this.data.enemies[type]!, this.data);
-    const y = -r;
+    const y = inside ? L.normalY[0] : -r;
     let x = L.minX + rng.next() * (L.maxX - L.minX);
     for (let a = 0; a < FREE_X_ATTEMPTS; a++) {
       let free = true;

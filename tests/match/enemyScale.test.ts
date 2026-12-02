@@ -38,8 +38,8 @@ describe('enemyScale', () => {
     const m = new Match(data, 'forest_1', new Rng(2), {}, undefined, { realtime: loadRealtimeDef() });
     m.state.hp = m.state.maxHp = 1e9;
     const M1 = data.rules.speed.multipliers[0]!;
-    while (m.state.enemies.length === 0) m.step(M1);
-    const en = m.state.enemies[0]!;
+    while (m.state.enemies.length < 2) m.step(M1); // o 1º nasce dentro da arena (decisão 116)
+    const en = m.state.enemies[1]!;
     expect(en.r).toBeCloseTo(en.def.radius * 1.1, 9);
     expect(en.y).toBeLessThan(0);
     expect(en.y).toBeGreaterThan(-en.r - 1);

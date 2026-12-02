@@ -12,6 +12,9 @@ import type { GameData, RealtimeDef, StageContentDef } from '../data/types';
 import { speedMult } from './realtime';
 import { addEnemy, enemyRadius, type EnemyState, type RunState } from './RunState';
 
+/** Raios tentados (× `radiusPx`) quando o anel não cabe na volta do chefe. */
+const RING_RADIUS_MULTS = [1, 1.5, 2] as const;
+
 export class EnemyRealtimeBehaviors {
   /** Segundos até o próximo anel, por id de inimigo. */
   private readonly ringLeft = new Map<number, number>();
@@ -85,7 +88,11 @@ export class EnemyRealtimeBehaviors {
     return en.y + en.r >= this.barrierY - en.def.holdRange!.barrierGapPx - 1e-6;
   }
 
-  /** Anel de `count` à volta (diagonais primeiro), dentro da arena e abaixo do HUD, sem sobrepor ninguém, até o limite. */
+  /**
+   * Anel de `count` à volta (diagonais primeiro), dentro da arena e abaixo do HUD, sem sobrepor ninguém, até o limite.
+   * Posição fora da área válida (chefe no alto ou no canto) gira em volta do chefe até caber; sem lugar no raio,
+   * tenta raios maiores. Só pula quando não acha lugar livre (QA M10, achado 3).
+   */
   private spawnRing(state: RunState, en: EnemyState): void {
     const ring = en.def.ringSummon!;
     const L = this.stage.spawnLayout;
@@ -97,19 +104,34 @@ export class EnemyRealtimeBehaviors {
     for (const o of state.enemies) if (o.hp > 0 && !o.dead) live++;
     for (let k = 0; k < ring.count && live < ring.maxArenaCount; k++) {
       const a = ((k + 0.5) * 2 * Math.PI) / ring.count;
-      const x = Math.max(L.minX, Math.min(L.maxX, en.x + Math.cos(a) * ring.radiusPx));
-      const y = Math.max(minY, Math.min(maxY, en.y + Math.sin(a) * ring.radiusPx));
-      let free = true;
-      for (const o of state.enemies) {
-        if (o.hp > 0 && !o.dead && Math.hypot(o.x - x, o.y - y) < o.r + r) {
-          free = false;
-          break;
-        }
-      }
-      if (!free) continue;
-      addEnemy(state, this.data, ring.spawnId, x, y);
+      const spot = this.ringSpot(state, en, a, r, L.minX, L.maxX, minY, maxY);
+      if (!spot) continue;
+      addEnemy(state, this.data, ring.spawnId, spot.x, spot.y);
       live++;
     }
+  }
+
+  /** 1º ponto válido e livre: ângulo `a0`, depois ±passos até meia volta; no raio do anel e em raios maiores. */
+  private ringSpot(state: RunState, en: EnemyState, a0: number, r: number, minX: number, maxX: number, minY: number, maxY: number): { x: number; y: number } | null {
+    const R = en.def.ringSummon!.radiusPx;
+    const steps = 36;
+    for (const mult of RING_RADIUS_MULTS) {
+      for (let j = 0; j <= steps; j++) {
+        for (const sign of j === 0 ? [1] : [1, -1]) {
+          const a = a0 + (sign * j * Math.PI) / steps;
+          const x = en.x + Math.cos(a) * R * mult;
+          const y = en.y + Math.sin(a) * R * mult;
+          if (x < minX - 1e-6 || x > maxX + 1e-6 || y < minY - 1e-6 || y > maxY + 1e-6) continue;
+          if (this.isFree(state, x, y, r)) return { x, y };
+        }
+      }
+    }
+    return null;
+  }
+
+  private isFree(state: RunState, x: number, y: number, r: number): boolean {
+    for (const o of state.enemies) if (o.hp > 0 && !o.dead && Math.hypot(o.x - x, o.y - y) < o.r + r) return false;
+    return true;
   }
 
   /** Dispara os limiares cruzados; devolve se houve nuvem (mortes resolvidas depois, em cadeia). */

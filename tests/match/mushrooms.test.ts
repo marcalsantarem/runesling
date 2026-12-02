@@ -87,6 +87,36 @@ describe('Cogumelo-Avô (ring_summon + spore_cloud)', () => {
     expect(rings).toBe(2);
   });
 
+  it.each([
+    [60, 20],
+    [180, 20],
+    [300, 30],
+    [180, 300],
+  ])('no alto ou no canto (%i, %i) o anel ainda sai com count cogumelos, válidos e sem sobrepor (QA M10, achado 3)', (bx, by) => {
+    const m = match('forest_5');
+    const boss = addEnemy(m.state, data, 'miniboss_mushroom', bx, by);
+    boss.hp = boss.maxHp = 1e9;
+    const L = m.stage.spawnLayout;
+    let kids: EnemyState[] = [];
+    for (let f = 0; f < Math.round(60 * (ring.intervalSec + 0.1)); f++) {
+      const before = new Set(m.state.enemies.map((e) => e.id));
+      boss.x = bx; // segura o chefe no lugar
+      boss.y = by;
+      frame(m);
+      const fresh = m.state.enemies.filter((e) => !before.has(e.id) && e.typeId === ring.spawnId && Math.hypot(e.x - boss.x, e.y - boss.y) <= 2 * ring.radiusPx + 1);
+      if (fresh.length > kids.length) kids = fresh;
+    }
+    expect(kids.length).toBe(ring.count);
+    for (const k of kids) {
+      expect(k.x).toBeGreaterThanOrEqual(L.minX);
+      expect(k.x).toBeLessThanOrEqual(L.maxX);
+      expect(k.y).toBeGreaterThanOrEqual(L.normalY[0]);
+    }
+    const all = [boss, ...kids];
+    for (let i = 0; i < all.length; i++)
+      for (let j = i + 1; j < all.length; j++) expect(Math.hypot(all[i]!.x - all[j]!.x, all[i]!.y - all[j]!.y)).toBeGreaterThanOrEqual(all[i]!.r + all[j]!.r - 1);
+  });
+
   it('respeita maxArenaCount', () => {
     const m = match('forest_5');
     const boss = addEnemy(m.state, data, 'miniboss_mushroom', 180, 200);

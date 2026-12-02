@@ -99,13 +99,18 @@ describe('Tempo real — Match', () => {
     run(m, 0.2);
     expect(m.state.enemies.length).toBe(1);
     const en = m.state.enemies[0]!;
-    expect(en.y).toBeLessThan(0);
+    // Decisão 116: o 1º já nasce dentro da arena, abaixo do HUD.
+    expect(en.y).toBeGreaterThanOrEqual(chapter.spawnLayout.normalY[0]);
+    expect(en.y).toBeLessThan(chapter.spawnLayout.normalY[0] + enemySpeed(en.def, cfg) * 0.2);
     const y0 = en.y;
     run(m, 1);
     expect(en.y - y0).toBeCloseTo(enemySpeed(en.def, cfg), 1);
+    run(m, 2.4);
+    const second = m.state.enemies[1]!;
+    expect(second.y).toBeLessThan(0); // os demais entram pelo topo
     run(m, 20);
     expect(m.state.enemies.length).toBeGreaterThan(5);
-    expect(m.state.realtime!.clock).toBeCloseTo(cfg.spawn.firstSpawnSec + 21.1, 1);
+    expect(m.state.realtime!.clock).toBeCloseTo(cfg.spawn.firstSpawnSec + 23.5, 1);
   });
 
   it('determinístico com a mesma semente', () => {
@@ -256,5 +261,17 @@ describe('Tempo real — RunController', () => {
     expect(banners).toContain('MINI-CHEFE: GUARDIÃO DE FERRO');
     expect(states.at(-1)!.clock).toBe(Math.floor(rc.state.realtime!.clock));
     rc.dispose();
+  });
+});
+
+describe('decisão 116: monstro visível no segundo 1', () => {
+  it.each(Object.keys(data.stages))('%s: no 1º segundo há inimigo vivo dentro da arena, abaixo do HUD', (id) => {
+    const m = new Match(data, id, new Rng(5), {}, undefined, { realtime: cfg });
+    const L = data.stages[id]!.spawnLayout;
+    const frames = Math.round(FPS * (data.stages[id]!.spawn ?? cfg.spawn).firstSpawnSec) + 1;
+    for (let i = 0; i < frames; i++) m.step(M1);
+    expect(m.state.realtime!.clock).toBeLessThan(1.1);
+    const seen = m.state.enemies.filter((e) => e.hp > 0 && !e.dead && e.y >= L.normalY[0] && e.y - e.r >= 0);
+    expect(seen.length).toBeGreaterThan(0);
   });
 });
