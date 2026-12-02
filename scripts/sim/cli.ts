@@ -1,5 +1,6 @@
 /**
  * CLI do bot (T-139): `npm run sim -- --stage <id|all> --profile <perfil|all> --runs N --seed S [--out nome]`.
+ * Habilidade (T-146): `--aim graus --react s --jitter s --power fração` trocam a padrão de `profiles.json` (só para calibrar).
  * Grava `docs/qa/sim/<nome>.txt` e `.json`. Carregado por `run.mjs` (módulo da Vite, resolve os imports do src).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { join } from 'node:path';
 import { loadGameData } from '../../src/data/types';
 import { loadRealtimeDef } from '../../src/match/realtime';
 import { stageOrder } from '../../src/meta/stages';
-import { formatReport, loadProfiles, simulateStage, type StageSummary } from './bot';
+import { formatReport, loadProfiles, simulateStage, type SimProfiles, type StageSummary } from './bot';
 
 function arg(argv: readonly string[], name: string, def: string): string {
   const i = argv.indexOf(`--${name}`);
@@ -17,9 +18,19 @@ function arg(argv: readonly string[], name: string, def: string): string {
 export function main(argv: readonly string[], root: string): void {
   const data = loadGameData();
   const cfg = loadRealtimeDef();
-  const profiles = loadProfiles();
+  const base = loadProfiles();
+  const num = (name: string, def: number): number => (argv.includes(`--${name}`) ? Number(arg(argv, name, String(def))) : def);
+  const profiles: SimProfiles = {
+    ...base,
+    skill: {
+      aimErrorDeg: num('aim', base.skill.aimErrorDeg),
+      reactionSec: num('react', base.skill.reactionSec),
+      reactionJitterSec: num('jitter', base.skill.reactionJitterSec),
+      powerVar: num('power', base.skill.powerVar),
+    },
+  };
   const stageArg = arg(argv, 'stage', 'all');
-  const profileArg = arg(argv, 'profile', 'novo');
+  const profileArg = arg(argv, 'profile', 'P0');
   const runs = Math.max(1, Number(arg(argv, 'runs', '100')) | 0);
   const seed = Number(arg(argv, 'seed', '1')) >>> 0;
   const stages = stageArg === 'all' ? stageOrder(data).map((s) => s.id) : stageArg.split(',');

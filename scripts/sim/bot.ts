@@ -17,21 +17,61 @@ export interface SimProfile {
   /** Talento → nível. */
   readonly talents: Readonly<Record<string, number>>;
   readonly equipped: Readonly<Partial<Record<ItemSlot, ItemRef>>>;
+  /** Habilidade própria (senão a padrão de `skill`). */
+  readonly skill?: SimSkill;
 }
+
+/**
+ * Habilidade do bot (T-146, decisão 121). Sorteada por um Rng próprio (seed da partida), sem tocar no Rng do jogo.
+ * - `aimErrorDeg`: desvio-padrão (normal) do erro do ângulo, em graus.
+ * - `reactionSec` ± `reactionJitterSec`: demora (uniforme) entre a recarga pronta e o disparo.
+ * - `powerVar`: a potência perde até essa fração do bônus de puxada (uniforme em [1 − powerVar, 1]).
+ */
+export interface SimSkill {
+  readonly aimErrorDeg: number;
+  readonly reactionSec: number;
+  readonly reactionJitterSec: number;
+  readonly powerVar: number;
+}
+
+/** Bot perfeito (mira exata, sem demora, potência máxima): o comportamento da T-139. */
+export const PERFECT_SKILL: SimSkill = Object.freeze({ aimErrorDeg: 0, reactionSec: 0, reactionJitterSec: 0, powerVar: 0 });
 
 export interface SimProfiles {
   readonly draftPriority: readonly string[];
+  /** Habilidade padrão (humana, calibrada na T-146). */
+  readonly skill: SimSkill;
   readonly profiles: Readonly<Record<string, SimProfile>>;
 }
 
-/** Perfis de `scripts/sim/profiles.json` (provisórios até `docs/balanceamento-m11.md`). */
+function skillOf(raw: Partial<SimSkill> | undefined, def: SimSkill): SimSkill {
+  return {
+    aimErrorDeg: raw?.aimErrorDeg ?? def.aimErrorDeg,
+    reactionSec: raw?.reactionSec ?? def.reactionSec,
+    reactionJitterSec: raw?.reactionJitterSec ?? def.reactionJitterSec,
+    powerVar: raw?.powerVar ?? def.powerVar,
+  };
+}
+
+/** Perfis P0–P4 de `scripts/sim/profiles.json` (`docs/balanceamento-m11.md`). */
 export function loadProfiles(raw: unknown = profilesJson): SimProfiles {
-  const r = raw as { draftPriority?: string[]; profiles?: Record<string, Omit<SimProfile, 'id'>> };
+  const r = raw as {
+    draftPriority?: string[];
+    skill?: Partial<SimSkill>;
+    profiles?: Record<string, Omit<SimProfile, 'id' | 'skill'> & { skill?: Partial<SimSkill> }>;
+  };
+  const skill = skillOf(r.skill, PERFECT_SKILL);
   const profiles: Record<string, SimProfile> = {};
   for (const [id, p] of Object.entries(r.profiles ?? {})) {
-    profiles[id] = { id, label: p.label ?? id, talents: p.talents ?? {}, equipped: p.equipped ?? {} };
+    profiles[id] = {
+      id,
+      label: p.label ?? id,
+      talents: p.talents ?? {},
+      equipped: p.equipped ?? {},
+      ...(p.skill ? { skill: skillOf(p.skill, skill) } : {}),
+    };
   }
-  return { draftPriority: r.draftPriority ?? [], profiles };
+  return { draftPriority: r.draftPriority ?? [], skill, profiles };
 }
 
 export interface RunResultSim {
@@ -107,7 +147,16 @@ export function pickDraft(options: readonly PerkId[], priority: readonly string[
   return options[0]!;
 }
 
-/** Uma partida completa. `maxExtraSec`: folga após a duração da fase antes de contar como timeout. */
+/** Normal padrão (Box-Muller). */
+function gauss(rng: Rng): number {
+  const u = 1 - rng.next();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng.next());
+}
+
+/**
+ * Uma partida completa. `skill`: habilidade (padrão: perfeita). `maxExtraSec`: folga após a duração da fase
+ * antes de contar como timeout.
+ */
 export function runOnce(
   data: GameData,
   cfg: RealtimeDef,
@@ -115,21 +164,30 @@ export function runOnce(
   p: SimProfile,
   draftPriority: readonly string[],
   seed: number,
+  skill: SimSkill = PERFECT_SKILL,
   maxExtraSec = 180,
 ): RunResultSim {
   const m = buildMatch(data, cfg, stageId, p, seed);
   const aim = aimConfigFromRules(data);
-  const power = aim.basePower + aim.powerBonus;
   const launch = m.arenaDef.launch;
   const speed = data.rules.speed.multipliers[0]!;
   const s = m.state;
   const rt = s.realtime!;
   const limit = (m.stage.timing?.durationSec ?? 300) + maxExtraSec;
+  const hand = new Rng((seed ^ 0x5bd1e995) >>> 0); // Rng do "jogador", separado do jogo
+  const aimErr = (skill.aimErrorDeg * Math.PI) / 180;
+  let fireAt = -1; // relógio em que o jogador dispara (−1: recarga ainda não pronta)
   while (s.phase !== 'won' && s.phase !== 'lost' && rt.clock < limit) {
     if (s.phase === 'draft') m.pickPerk(pickDraft(s.draftOptions, draftPriority));
     if (m.canFire()) {
-      const t = pickTarget(s.enemies);
-      if (t) m.launch(clampAimAngle(Math.atan2(t.y - launch.y, t.x - launch.x), aim), power);
+      if (fireAt < 0) fireAt = rt.clock + Math.max(0, skill.reactionSec + (hand.next() * 2 - 1) * skill.reactionJitterSec);
+      const t = rt.clock + 1e-9 >= fireAt ? pickTarget(s.enemies) : null;
+      if (t) {
+        const angle = Math.atan2(t.y - launch.y, t.x - launch.x) + (aimErr ? gauss(hand) * aimErr : 0);
+        const power = aim.basePower + aim.powerBonus * (1 - skill.powerVar * hand.next());
+        m.launch(clampAimAngle(angle, aim), power);
+        fireAt = -1;
+      }
     }
     m.step(speed);
   }
@@ -171,7 +229,8 @@ export function simulateStage(
   if (!p) throw new Error(`Perfil desconhecido: ${profileId} (há: ${Object.keys(profiles.profiles).join(', ')})`);
   if (!data.stages[stageId]) throw new Error(`Fase desconhecida: ${stageId}`);
   const rs: RunResultSim[] = [];
-  for (let i = 0; i < runs; i++) rs.push(runOnce(data, cfg, stageId, p, profiles.draftPriority, runSeed(seed, i)));
+  const skill = p.skill ?? profiles.skill;
+  for (let i = 0; i < runs; i++) rs.push(runOnce(data, cfg, stageId, p, profiles.draftPriority, runSeed(seed, i), skill));
   return summarize(stageId, profileId, rs);
 }
 

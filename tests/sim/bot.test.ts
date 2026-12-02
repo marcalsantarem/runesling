@@ -1,34 +1,50 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data/types';
 import { loadRealtimeDef } from '../../src/match/realtime';
-import { buildMatch, formatReport, loadProfiles, pickDraft, runOnce, runSeed, simulateStage } from '../../scripts/sim/bot';
+import { buildMatch, formatReport, loadProfiles, PERFECT_SKILL, pickDraft, runOnce, runSeed, simulateStage } from '../../scripts/sim/bot';
 
 const data = loadGameData();
 const cfg = loadRealtimeDef();
 const profiles = loadProfiles();
 
 describe('Bot de balanceamento (T-139)', () => {
-  it('perfis provisórios existem e montam a Match com talentos/itens', () => {
-    for (const id of ['novo', 'pos_cap0', 'meio_cap1', 'fim_cap1']) expect(profiles.profiles[id]).toBeDefined();
-    const novo = buildMatch(data, cfg, 'forest_1', profiles.profiles['novo']!, 1).state;
-    const fim = buildMatch(data, cfg, 'forest_1', profiles.profiles['fim_cap1']!, 1).state;
-    expect(fim.atk).toBeGreaterThan(novo.atk);
-    expect(fim.maxHp).toBeGreaterThan(novo.maxHp);
-    expect(fim.cooldownMult).toBeLessThan(1);
-    expect(fim.perkOrder.length).toBeGreaterThan(0); // runa do Épico
+  it('perfis P0–P4 existem e montam a Match com talentos/itens', () => {
+    expect(Object.keys(profiles.profiles)).toEqual(['P0', 'P1', 'P2', 'P3', 'P4']);
+    const p0 = buildMatch(data, cfg, 'forest_1', profiles.profiles['P0']!, 1).state;
+    const p3 = buildMatch(data, cfg, 'forest_1', profiles.profiles['P3']!, 1).state;
+    const p4 = buildMatch(data, cfg, 'forest_1', profiles.profiles['P4']!, 1).state;
+    expect(p3.atk).toBeGreaterThan(p0.atk);
+    expect(p4.atk).toBeGreaterThan(p3.atk);
+    expect(p4.maxHp).toBeGreaterThan(p3.maxHp);
+    expect(p3.cooldownMult).toBeLessThan(1);
+  });
+
+  it('habilidade humana (T-146): padrão de profiles.json, determinística e diferente da perfeita', () => {
+    const sk = profiles.skill;
+    expect(sk.aimErrorDeg).toBeGreaterThan(0);
+    expect(sk.reactionSec).toBeGreaterThan(0);
+    expect(sk.powerVar).toBeGreaterThan(0);
+    expect(loadProfiles({ profiles: { a: {} } }).skill).toEqual(PERFECT_SKILL);
+    const own = loadProfiles({ skill: { aimErrorDeg: 5 }, profiles: { a: { skill: { reactionSec: 1 } } } });
+    expect(own.profiles['a']!.skill).toEqual({ aimErrorDeg: 5, reactionSec: 1, reactionJitterSec: 0, powerVar: 0 });
+    const p = profiles.profiles['P0']!;
+    const h1 = runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7, sk);
+    expect(runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7, sk)).toEqual(h1);
+    const perfect = runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7);
+    expect(h1.kills).toBeLessThan(perfect.kills); // mais lento: menos abates
   });
 
   it('mesma seed → mesmo resultado; seeds diferentes → partidas diferentes', () => {
-    const p = profiles.profiles['novo']!;
+    const p = profiles.profiles['P0']!;
     const a = runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7);
     const b = runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7);
     expect(a).toEqual(b);
     expect(a.outcome).not.toBe('timeout');
     expect(runSeed(1, 0)).not.toBe(runSeed(1, 1));
-    const s1 = simulateStage(data, cfg, 'training_1', profiles, 'novo', 3, 1);
-    expect(simulateStage(data, cfg, 'training_1', profiles, 'novo', 3, 1)).toEqual(s1);
+    const s1 = simulateStage(data, cfg, 'training_1', profiles, 'P0', 3, 1);
+    expect(simulateStage(data, cfg, 'training_1', profiles, 'P0', 3, 1)).toEqual(s1);
     expect(s1.runs).toBe(3);
-    expect(formatReport([s1], { profile: 'novo', runs: 3, seed: 1 })).toContain('training_1');
+    expect(formatReport([s1], { profile: 'P0', runs: 3, seed: 1 })).toContain('training_1');
   });
 
   it('Draft segue a prioridade fixa', () => {
@@ -38,6 +54,6 @@ describe('Bot de balanceamento (T-139)', () => {
 
   it('erros claros para perfil e fase desconhecidos', () => {
     expect(() => simulateStage(data, cfg, 'training_1', profiles, 'x', 1, 1)).toThrow(/Perfil/);
-    expect(() => simulateStage(data, cfg, 'nada', profiles, 'novo', 1, 1)).toThrow(/Fase/);
+    expect(() => simulateStage(data, cfg, 'nada', profiles, 'P0', 1, 1)).toThrow(/Fase/);
   });
 });
