@@ -1252,7 +1252,7 @@ Generate one square 1:1 image. grumpy toadstool mushroom creature head, wide mag
 - Arquivo a devolver: `art-source/raw/bosses/boss_gravedigger.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 384 px
-- Situação: pendente
+- Situação: recebida (pá e barra do manto passam do aro, como chefe com chifres; fragmentos soltos sob o aro)
 
 **Variação A**
 
