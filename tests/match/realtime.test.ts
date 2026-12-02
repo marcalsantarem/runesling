@@ -16,7 +16,7 @@ import {
 } from '../../src/match/realtime';
 import { Rng } from '../../src/match/rng';
 import { RunController } from '../../src/match/RunController';
-import { createRunState } from '../../src/match/RunState';
+import { addEnemy, createRunState } from '../../src/match/RunState';
 import { matchModeFrom } from '../../src/scenes/matchMode';
 
 const data = loadGameData();
@@ -48,7 +48,7 @@ describe('Tempo real — fórmulas (realtime.json)', () => {
     expect(realtimeWave(cfg, chapter, 10_000)).toBe(chapter.totalWaves - 1);
     expect(spawnInterval(cfg, 0)).toBe(cfg.spawn.startIntervalSec);
     expect(spawnInterval(cfg, cfg.spawn.rampSec * 2)).toBeCloseTo(cfg.spawn.endIntervalSec);
-    expect(enemySpeed(data.enemies['goblin']!, cfg)).toBe(data.enemies['goblin']!.advancePx / cfg.secondsPerTurn);
+    expect(enemySpeed(data.enemies['goblin']!, cfg)).toBeCloseTo((data.enemies['goblin']!.advancePx / cfg.secondsPerTurn) * 1.3);
     expect([xpCost(cfg, 1), xpCost(cfg, 2), xpCost(cfg, 3)]).toEqual([
       cfg.xp.firstLevel,
       cfg.xp.firstLevel + cfg.xp.perLevel,
@@ -75,6 +75,21 @@ describe('Tempo real — fórmulas (realtime.json)', () => {
 });
 
 describe('Tempo real — Match', () => {
+  it('decisão 115: normais × enemySpeedMult (1,3), chefe e mini-chefe × bossSpeedMult (1,15)', () => {
+    expect([cfg.enemySpeedMult, cfg.bossSpeedMult]).toEqual([1.3, 1.15]);
+    const m = match();
+    m.state.hp = m.state.maxHp = 1e9;
+    const ids = ['goblin', 'miniboss_iron', 'boss_obsidian'];
+    const ens = ids.map((id, i) => addEnemy(m.state, data, id, 60 + i * 120, -200));
+    for (const en of ens) en.hp = en.maxHp = 1e9;
+    const y0 = ens.map((en) => en.y);
+    for (let f = 0; f < FPS; f++) m.step(M1);
+    const base = (id: string): number => data.enemies[id]!.advancePx / cfg.secondsPerTurn;
+    expect(ens[0]!.y - y0[0]!).toBeCloseTo(base('goblin') * 1.3, 1);
+    expect(ens[1]!.y - y0[1]!).toBeCloseTo(base('miniboss_iron') * 1.15, 1);
+    expect(ens[2]!.y - y0[2]!).toBeCloseTo(base('boss_obsidian') * 1.15, 1);
+  });
+
   it('começa sem inimigos; nascem por tempo no topo e descem sem parar', () => {
     const m = match();
     expect(m.state.enemies.length).toBe(0);

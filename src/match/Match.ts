@@ -146,7 +146,7 @@ export class Match {
       this.timers = { secondsPerTurn: this.realtime.secondsPerTurn, shooterSec: this.timing.shooterSec, summonSec: this.timing.summonSec };
       this.timersOver = { ...this.timers, summonSec: Number.POSITIVE_INFINITY };
       this.combat.enableRealtime(this.timing.burnTicks, this.timing.shockSec);
-      this.behaviors = new EnemyRealtimeBehaviors(data, chapter, arenaDef.barrierY);
+      this.behaviors = new EnemyRealtimeBehaviors(data, chapter, arenaDef.barrierY, this.realtime);
       return;
     }
     spawnWave(this.state, data, chapter, 1, rng);

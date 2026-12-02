@@ -679,6 +679,9 @@ export interface RealtimeDef {
   readonly bossAtSec: number;
   /** Duração equivalente de um turno (s): velocidade = advancePx / secondsPerTurn; recargas em turnos × isto. */
   readonly secondsPerTurn: number;
+  /** Fator de velocidade dos inimigos normais e dos chefes/mini-chefes (`isBoss`) (decisão 115). Ausente = 1. */
+  readonly enemySpeedMult?: number;
+  readonly bossSpeedMult?: number;
   /** Onda equivalente = 1 + floor(t / secondsPerWave) (mistura de `poolByWave` e HP), até totalWaves − 1 antes do chefe. */
   readonly secondsPerWave: number;
   /** Intervalo entre nascimentos: de startIntervalSec a endIntervalSec, linear em rampSec; o 1º em firstSpawnSec. */

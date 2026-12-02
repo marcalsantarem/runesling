@@ -53,9 +53,14 @@ export function spawnInterval(cfg: RealtimeDef, t: number, sp: StageSpawn = cfg.
   return sp.startIntervalSec + (sp.endIntervalSec - sp.startIntervalSec) * k;
 }
 
-/** Velocidade de descida (px/s): o avanço por turno espalhado em secondsPerTurn. */
+/** Fator de velocidade do tempo real (decisão 115): `bossSpeedMult` p/ chefe e mini-chefe, `enemySpeedMult` p/ o resto. */
+export function speedMult(def: EnemyDef, cfg: RealtimeDef): number {
+  return (def.isBoss ? cfg.bossSpeedMult : cfg.enemySpeedMult) ?? 1;
+}
+
+/** Velocidade de descida (px/s): o avanço por turno espalhado em secondsPerTurn, × speedMult. */
 export function enemySpeed(def: EnemyDef, cfg: RealtimeDef): number {
-  return def.advancePx / cfg.secondsPerTurn;
+  return (def.advancePx / cfg.secondsPerTurn) * speedMult(def, cfg);
 }
 
 /** Custo do nível `level` → `level + 1` (nível começa em 1). */

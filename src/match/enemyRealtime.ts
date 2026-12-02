@@ -4,10 +4,12 @@
  * - `shoot.intervalSec`: ciclo próprio do tiro (em vez de `timers.shooterSec`);
  * - `ring_summon` (Cogumelo-Avô): anel de `spawnId` à volta a cada `intervalSec` s (não brota após o tempo, decisão 112);
  * - `spore_cloud` (Cogumelo-Avô): nuvem de esporos uma vez por limiar de HP, fere os inimigos ao redor (como o `explode`).
- * O CombatResolver move e atira; aqui só se corrige o ciclo antes e se prende/invoca/explode depois.
+ * - velocidade (decisão 115): o CombatResolver anda advancePx / secondsPerTurn; aqui soma o resto até × speedMult.
+ * O CombatResolver move e atira; aqui só se corrige o ciclo/velocidade antes e se prende/invoca/explode depois.
  */
 import type { CombatEvent, CombatResolver } from '../core/CombatResolver';
-import type { GameData, StageContentDef } from '../data/types';
+import type { GameData, RealtimeDef, StageContentDef } from '../data/types';
+import { speedMult } from './realtime';
 import { addEnemy, enemyRadius, type EnemyState, type RunState } from './RunState';
 
 export class EnemyRealtimeBehaviors {
@@ -22,23 +24,34 @@ export class EnemyRealtimeBehaviors {
     private readonly data: GameData,
     private readonly stage: StageContentDef,
     private readonly barrierY: number,
+    /** Sem cfg (ou sem os fatores): velocidade base, × 1. */
+    private readonly cfg: RealtimeDef | null = null,
   ) {}
 
-  /** Antes de `advanceRealtime`: compensa o ciclo do tiro (intervalo próprio; parado só a partir do alcance). */
+  /**
+   * Antes de `advanceRealtime`: compensa o ciclo do tiro (intervalo próprio; parado só a partir do alcance) e soma
+   * a parte extra da descida (speedMult − 1); `holds_range` é preso depois, em afterAdvance.
+   */
   beforeAdvance(state: RunState, dt: number, shooterSec: number): void {
     this.events.length = 0;
     const list = state.enemies;
+    const cfg = this.cfg;
     for (let i = 0; i < list.length; i++) {
       const en = list[i]!;
+      if (en.hp <= 0) continue;
       const sh = en.def.shoot;
-      if (!sh || en.hp <= 0) continue;
-      const base = (dt * sh.cooldown) / shooterSec; // o que advanceRealtime vai descontar
-      if (en.def.holdRange && !this.holding(en)) {
-        en.shootCd += base; // ainda descendo: não carrega
-        continue;
-      }
-      if (sh.intervalSec) en.shootCd -= (dt * sh.cooldown) / sh.intervalSec - base;
+      if (sh) this.shootCycle(en, sh, dt, shooterSec);
+      if (cfg) en.y += (en.def.advancePx / cfg.secondsPerTurn) * (speedMult(en.def, cfg) - 1) * dt; // o resto vem de advanceRealtime
     }
+  }
+
+  private shootCycle(en: EnemyState, sh: NonNullable<EnemyState['def']['shoot']>, dt: number, shooterSec: number): void {
+    const base = (dt * sh.cooldown) / shooterSec; // o que advanceRealtime vai descontar
+    if (en.def.holdRange && !this.holding(en)) {
+      en.shootCd += base; // ainda descendo: não carrega
+      return;
+    }
+    if (sh.intervalSec) en.shootCd -= (dt * sh.cooldown) / sh.intervalSec - base;
   }
 
   /** Depois de `advanceRealtime`: prende quem segura distância, brota anéis e solta nuvens. `over` = tempo esgotado. */
