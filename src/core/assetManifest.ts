@@ -4,6 +4,7 @@
  * (caminhos relativos a essa pasta); a Boot só carrega o que existe, sem 404 no console.
  */
 declare const __RS_ASSETS__: readonly string[] | undefined;
+declare const __RS_ASSET_VERSIONS__: Readonly<Record<string, string>> | undefined;
 
 export interface AtlasAsset {
   kind: 'atlas';
@@ -37,6 +38,19 @@ export const OPTIONAL_ASSETS: readonly OptionalAsset[] = [
 export const AVAILABLE_ASSETS: readonly string[] =
   typeof __RS_ASSETS__ !== 'undefined' ? __RS_ASSETS__ : [];
 
+/** Hash curto do conteúdo de cada arquivo de `public/assets/` (T-120; vazio fora do Vite). */
+export const ASSET_VERSIONS: Readonly<Record<string, string>> =
+  typeof __RS_ASSET_VERSIONS__ !== 'undefined' ? __RS_ASSET_VERSIONS__ : {};
+
+/**
+ * Caminho relativo a `public/assets/` com a versão do conteúdo (`?v=<hash>`), para o cache HTTP e o
+ * service worker não servirem um arquivo antigo com o mesmo nome (T-120). Sem versão conhecida, sai igual.
+ */
+export function versionedAsset(rel: string, versions: Readonly<Record<string, string>> = ASSET_VERSIONS): string {
+  const v = versions[rel];
+  return v ? `${rel}?v=${v}` : rel;
+}
+
 /** Assets cujos arquivos (textura e, no atlas, o JSON) existem todos. */
 export function planAssetLoads(
   available: readonly string[] = AVAILABLE_ASSETS,
@@ -56,11 +70,13 @@ export interface AssetLoader {
 export function queueOptionalAssets(
   loader: AssetLoader,
   available: readonly string[] = AVAILABLE_ASSETS,
+  versions: Readonly<Record<string, string>> = ASSET_VERSIONS,
 ): string[] {
   const plan = planAssetLoads(available);
+  const url = (rel: string): string => ASSET_BASE + versionedAsset(rel, versions);
   for (const a of plan) {
-    if (a.kind === 'atlas') loader.atlas(a.key, ASSET_BASE + a.texture, ASSET_BASE + a.data);
-    else loader.image(a.key, ASSET_BASE + a.texture);
+    if (a.kind === 'atlas') loader.atlas(a.key, url(a.texture), url(a.data));
+    else loader.image(a.key, url(a.texture));
   }
   return plan.map((a) => a.key);
 }
