@@ -1330,3 +1330,65 @@ Generate one square 1:1 image. huge royal moss-green jelly slime king (#7BC74D t
 ```text
 Generate one square 1:1 image. huge royal moss-green jelly slime king (#7BC74D to #1F4A1A), a crooked old gold crown sunk in the top of the gel (#FECA57 to #B87B14) with one crimson gem (#FF5E57), small slimes bubbling inside, glowing amber eyes (#FFF3B0), smug royal face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold round blob, crown as the main accent. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
 ```
+
+**Arte nova do Cap. 1 — Campo das Gosmas (M10, T-129, decisão 110)**
+
+> Escrito à mão (BRF-115), mesmo formato do resto da seção 5. Anexe `art-source/anchors/medallion_anchor.png` nos medalhões e `art-source/raw/tiles/floor_crypt.png` no chão. Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`.
+
+**Ordem para gerar:** 1. `floor_slime_field` · 2. `enemy_mushroom_thorn` · 3. `miniboss_mushroom` (4 variações)
+
+### 5.12 `floor_slime_field` [proposta]
+
+- Arquivo a devolver: `art-source/raw/tiles/floor_slime_field.png`
+- Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
+- Fundo: nenhum · tamanho final 512 px
+- Situação: **a gerar** (T-129; entrada pronta no manifesto, o pipeline só avisa "faltando" até o PNG chegar)
+- Por quê: o `floor_forest` é chão de cemitério-floresta (fica para o Cap. 3); o Campo das Gosmas é pasto azedo. Para usar, o `theme.floorTile` das fases do Cap. 1 precisa mudar para `floor_slime_field` (fora do AG08). Se o dono preferir, o Cap. 1 segue com `floor_forest`.
+
+```text
+Generate one square 1:1 image. abandoned sour pasture ground, dark damp mud with patches of short sour grass and moss, small flat puddles of green slime goo (#3E6B2A), a few toadstool caps squashed flat into the mud, old fence splinters pressed flush into the soil, muted dark olive and mud palette (#1A2214 to #0A0D08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
+```
+
+### 5.13 `enemy_mushroom_thorn`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_mushroom_thorn.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: **a gerar** (T-129; entrada pronta no manifesto, o pipeline só avisa "faltando" até o PNG chegar)
+- Cogumelo Espinhoso: atirador fraco, acento violeta como o `enemy_shooter`.
+
+```text
+Generate one square 1:1 image. spiteful thorny mushroom creature head, narrow pointed dark violet cap bristling with sharp bramble thorns (#9C6BFF to #2D1459), lilac rim highlights (#D1B3FF), a pale stem wrapped in old fence bramble (#C9B89A to #4A3A2A), one long thorn spike ready to be spat, glowing red eyes (#FF5E57), squinting sniper glare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.14 `miniboss_mushroom`
+
+- Arquivo a devolver: `art-source/raw/bosses/miniboss_mushroom.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 384 px
+- Situação: **a gerar** (T-129; entrada pronta no manifesto, o pipeline só avisa "faltando" até o PNG chegar)
+- Cogumelo-Avô, chefe da fase 5. Gere as 4 variações, devolva só a escolhida; nada sai do aro (sem chifres).
+
+**Variação A**
+
+```text
+Generate one square 1:1 image. ancient grandfather mushroom bust, huge wide old magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), the cap cracked and mossy with age, a long drooping white root beard (#E8DCC0), a ring of small toadstools sprouting around its base, heavy-lidded glowing orange eyes (#FFB86B), grumpy patriarch face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação B**
+
+```text
+Generate one square 1:1 image. ancient grandfather mushroom bust, huge wide old magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), the cap cracked and mossy with age, a long drooping white root beard (#E8DCC0), a ring of small toadstools sprouting around its base, heavy-lidded glowing orange eyes (#FFB86B), grumpy patriarch face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: a cloud of spores puffing from under the cap, the tiny toadstools around it look like grandchildren, a walking stick made of a root. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação C**
+
+```text
+Generate one square 1:1 image. ancient grandfather mushroom bust, huge wide old magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), the cap cracked and mossy with age, a long drooping white root beard (#E8DCC0), a ring of small toadstools sprouting around its base, heavy-lidded glowing orange eyes (#FFB86B), grumpy patriarch face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: the cap sagging over one eye, fence posts and roots tangled into the stem, a few spores glowing softly inside the cap gills. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação D**
+
+```text
+Generate one square 1:1 image. ancient grandfather mushroom bust, huge wide old magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), the cap cracked and mossy with age, a long drooping white root beard (#E8DCC0), a ring of small toadstools sprouting around its base, heavy-lidded glowing orange eyes (#FFB86B), grumpy patriarch face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold round cap as the main shape, beard and eyes as the accents. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
