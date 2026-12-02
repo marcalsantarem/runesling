@@ -107,7 +107,8 @@ describe('Tempo real — Match', () => {
     expect(en.y - y0).toBeCloseTo(enemySpeed(en.def, cfg), 1);
     run(m, 2.4);
     const second = m.state.enemies[1]!;
-    expect(second.y).toBeLessThan(0); // os demais entram pelo topo
+    // T-113: os demais também nascem dentro da arena (nenhum sob a faixa do topo).
+    expect(second.y).toBeGreaterThanOrEqual(chapter.spawnLayout.normalY[0]);
     run(m, 20);
     expect(m.state.enemies.length).toBeGreaterThan(5);
     expect(m.state.realtime!.clock).toBeCloseTo(cfg.spawn.firstSpawnSec + 23.5, 1);

@@ -171,7 +171,6 @@ export type RealtimeArrival = 'miniboss' | 'boss' | null;
  */
 export class RealtimeSpawner {
   private nextSpawn: number;
-  private firstPending = true;
   private readonly minibossId: string | null;
   private readonly bossId: string | null;
   readonly clock: StageClock;
@@ -218,9 +217,8 @@ export class RealtimeSpawner {
     if (!rt.bossSpawned) state.wave = realtimeWave(cfg, this.chapter, t);
     while (!rt.bossSpawned && this.nextSpawn <= t && this.nextSpawn < spawnEnd) {
       const type = pickWeighted(poolForWave(this.chapter, realtimeWave(cfg, this.chapter, this.nextSpawn)), rng);
-      // Decisão 116: o 1º nasce já dentro da arena (abaixo do HUD), visível no segundo 1; os demais entram pelo topo.
-      this.spawnTop(state, type, rng, this.firstPending);
-      this.firstPending = false;
+      // Decisão 116 + T-113: todos nascem já dentro da arena (abaixo do HUD), visíveis; nenhum sob a faixa do topo.
+      this.spawnTop(state, type, rng);
       this.nextSpawn += spawnInterval(cfg, this.nextSpawn, ck.spawn);
     }
     if (!rt.minibossSpawned && ck.minibossAtSec !== null && t >= ck.minibossAtSec) {
@@ -247,19 +245,20 @@ export class RealtimeSpawner {
   }
 
   private spawnFixed(state: RunState, id: string): void {
-    const pos = this.chapter.spawnLayout.fixedSpawnPos[id];
-    const def = this.data.enemies[id]!;
-    addEnemy(state, this.data, id, pos ? pos.x : this.data.rules.world.width / 2, -enemyRadius(def, this.data));
+    // T-113: nasce na posição fixa da fase (ou na borda de cima da área válida), visível e abaixo do HUD.
+    const L = this.chapter.spawnLayout;
+    const pos = L.fixedSpawnPos[id];
+    addEnemy(state, this.data, id, pos ? pos.x : this.data.rules.world.width / 2, pos ? pos.y : L.normalY[0]);
   }
 
   /**
-   * Nasce logo acima do topo, num x livre de quem ainda está entrando. `inside`: nasce na borda de cima da área
-   * válida (`normalY[0]`, abaixo do HUD), já visível; usado no 1º nascimento (decisão 116).
+   * Nasce na borda de cima da área válida (`normalY[0]`, abaixo do HUD), já visível (decisão 116; T-113: todos,
+   * não só o 1º), num x livre de quem ainda está perto do topo.
    */
-  private spawnTop(state: RunState, type: string, rng: RandomSource, inside = false): void {
+  private spawnTop(state: RunState, type: string, rng: RandomSource): void {
     const L = this.chapter.spawnLayout;
     const r = enemyRadius(this.data.enemies[type]!, this.data);
-    const y = inside ? L.normalY[0] : -r;
+    const y = L.normalY[0];
     let x = L.minX + rng.next() * (L.maxX - L.minX);
     for (let a = 0; a < FREE_X_ATTEMPTS; a++) {
       let free = true;

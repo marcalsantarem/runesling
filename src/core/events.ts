@@ -39,14 +39,17 @@ export interface RunState {
  * Contrato único entre o jogo (Phaser) e a UI HTML (BRF-014).
  * `app:*`, `run:*` e `draft:*`: jogo → UI. `ui:*`: UI → jogo.
  */
+/** Origem do drop na partida (T-142): `stage` = vitória em fase sem chefe (revelação "FASE CONCLUÍDA"). */
+export type ItemDropSource = 'miniboss' | 'boss' | 'stage';
+
 export type GameEvents = {
   // Jogo → UI
   'app:ready': Empty;
   'run:state': RunState;
   'run:banner': { text: string };
   'draft:open': { choices: PerkId[] };
-  // Onda 7 (mini-chefe) e vitória sobre o chefe; emitido pela T-078.
-  'run:itemDrop': { items: ItemDrop[]; source: 'miniboss' | 'boss' };
+  // Mini-chefe, vitória sobre o chefe (`boss`) ou vitória em fase sem chefe (`stage`, T-142); emitido pela T-078.
+  'run:itemDrop': { items: ItemDrop[]; source: ItemDropSource };
   // `items`: o que entra no inventário (todos os drops da run; vazio = nenhum).
   // Contrato M9 (T-097): `timeSec` = segundos sobrevividos (inteiro; 0 no modo por ondas), `level` (1 no modo
   // por ondas), `kills` = abates da run, `bossDefeated` = venceu o chefe final. `wave` segue (onda equivalente).

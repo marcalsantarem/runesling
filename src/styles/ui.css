@@ -618,7 +618,7 @@
 .rs-hud-gold { margin-left: auto; height: 44px; }
 .rs-hud-row2 { height: 38px; gap: 8px; }
 .rs-rune-strip {
-  flex: 1; min-width: 0; height: 38px; padding: 0 6px; border-radius: 12px;
+  flex: 1; min-width: 0; height: 38px; padding: 0 9px 0 6px; border-radius: 12px; /* direita: selo ×N da última */
   background: var(--rs-recess);
   box-shadow: inset 0 0 0 2px var(--rs-ink), inset 0 3px 6px rgba(0, 0, 0, .8), 0 0 0 1.5px #4a5168;
   display: flex; gap: 6px; align-items: center;
@@ -629,16 +629,18 @@
 .rs-rune-hint { font: 600 10px var(--rs-font-ui); color: var(--rs-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
 .rs-rune {
   position: relative;
-  flex: none;
-  width: 30px;
-  height: 30px;
+  /* T-113: encolhe para caber (7ª runa em 360 px); quadrada pelo aspect-ratio. */
+  flex: 0 1 30px;
+  min-width: 20px;
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 40%, #2b3040, var(--rs-recess));
   box-shadow: inset 0 0 0 2px var(--rs-ink), inset 0 0 0 4px var(--rs-syn, #4a5168), inset 0 0 0 5px var(--rs-ink);
   animation: rs-pop-in .3s ease-out backwards;
 }
 .rs-rune-empty { background: none; box-shadow: inset 0 0 0 2px var(--rs-ink); border: 1.5px dashed #3b4157; animation: none; }
-.rs-rune .rs-rune-icon { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--rs-syn) 0 5px, transparent 6px); }
+.rs-rune .rs-rune-icon { position: absolute; left: 13.3%; top: 13.3%; width: 73.4%; height: 73.4%; border-radius: 50%; background: radial-gradient(circle, var(--rs-syn) 0 5px, transparent 6px); }
 .rs-rune-count {
   position: absolute;
   right: -7px;

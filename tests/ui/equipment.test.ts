@@ -254,10 +254,16 @@ describe('Itens na partida (T-088)', () => {
 
     // Chefe: 2 itens em fila; o toque segue um a um.
     h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'orb_spectral', rarity: 'common' }], source: 'boss' });
-    expect(h.q('run-reveal').textContent).toContain('FASE CONCLUÍDA');
+    expect(h.q('run-reveal').textContent).toContain('CHEFE DERROTADO');
     expect(h.q('run-reveal').textContent).toContain('1/2');
     h.q('run-reveal').click();
     expect(h.q('run-reveal-name').textContent).toBe('Orbe do Além');
+    h.q('run-reveal').click();
+    expect(h.visible('run-reveal')).toBe(false);
+    // T-142: vitória em fase sem chefe.
+    h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }], source: 'stage' });
+    expect(h.q('run-reveal').textContent).toContain('FASE CONCLUÍDA');
+    expect(h.q('run-reveal').textContent).not.toContain('CHEFE');
     h.q('run-reveal').click();
     expect(h.visible('run-reveal')).toBe(false);
     vi.useRealTimers();
@@ -283,12 +289,27 @@ describe('Itens na partida (T-088)', () => {
     const order = [...root.children];
     expect(order.indexOf(h.q('run-reveal'))).toBeGreaterThan(order.indexOf(h.q('modal-draft')));
     expect(h.visible('run-reveal')).toBe(true);
+    expect(h.visible('modal-draft')).toBe(false); // T-113: o Draft espera a revelação fechar
     h.q('run-reveal').click();
     expect(h.visible('modal-draft')).toBe(true);
     h.bus.emit('run:itemDrop', { items: [{ itemId: 'boots_fire', rarity: 'common' }], source: 'miniboss' });
     h.ui.destroy();
     h = await setup();
     expect(h.visible('run-reveal')).toBe(false);
+  });
+
+  it('Draft na fila da revelação não vaza para a run seguinte (T-113)', async () => {
+    h = await setup();
+    h.bus.emit('app:ready', {});
+    h.click('menu-play');
+    h.bus.emit('run:state', runState());
+    h.bus.emit('run:itemDrop', { items: [{ itemId: 'boots_fire', rarity: 'common' }], source: 'miniboss' });
+    h.bus.emit('draft:open', { choices: ['chain_lightning', 'fire_splash', 'ghost_ball'] });
+    h.bus.emit('run:ended', ended({ won: false, wave: 2, goldEarned: 1, items: [] }));
+    h.q('run-reveal').click();
+    expect(h.visible('modal-draft')).toBe(false);
+    h.click('end-again');
+    expect(h.visible('modal-draft')).toBe(false);
   });
 
   it('revelação: linha "Fusão n/3" conta o item que acabou de chegar (T-089)', async () => {

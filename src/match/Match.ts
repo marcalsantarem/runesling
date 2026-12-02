@@ -5,7 +5,8 @@
  */
 import { CombatResolver, type CombatEvent, type RealtimeTimers, type TurnOutcome } from '../core/CombatResolver';
 import { PhysicsEngine } from '../core/PhysicsEngine';
-import type { ArenaDef, DropSource, GameData, PerkId, RealtimeDef } from '../data/types';
+import type { ItemDropSource as MatchDropSource } from '../core/events';
+import type { ArenaDef, GameData, PerkId, RealtimeDef } from '../data/types';
 import { rollDrop, type ItemRef } from '../meta/items';
 import { EnemyRealtimeBehaviors } from './enemyRealtime';
 import { emptyRunItems, type RunItems } from './loadout';
@@ -82,7 +83,7 @@ export class Match {
   private readonly rng: RandomSource;
   /** Todos os itens que caíram na run (vão para o inventário no fim, decisão 63). */
   readonly itemDrops: ItemRef[] = [];
-  private readonly pendingDrops: { source: Exclude<DropSource, 'chest'>; items: ItemRef[] }[] = [];
+  private readonly pendingDrops: { source: MatchDropSource; items: ItemRef[] }[] = [];
   private minibossDropped = false;
   private bossDropped = false;
   /** Tempo real (T-091); null no modo por ondas. */
@@ -197,7 +198,7 @@ export class Match {
   }
 
   /** Drops novos desde a última chamada (para `run:itemDrop`); esvazia a fila. */
-  takeDrops(): { source: Exclude<DropSource, 'chest'>; items: ItemRef[] }[] {
+  takeDrops(): { source: MatchDropSource; items: ItemRef[] }[] {
     return this.pendingDrops.splice(0, this.pendingDrops.length);
   }
 
@@ -213,7 +214,8 @@ export class Match {
     }
     if (s.phase === 'won' && !this.bossDropped) {
       this.bossDropped = true;
-      this.addDrop('boss');
+      // T-142: vitória em fase sem chefe é `stage` (mesmas chances do chefe; só muda o rótulo da revelação).
+      this.addDrop(this.spawner?.clock.bossAtSec === null ? 'stage' : 'boss');
     }
   }
 
@@ -226,16 +228,17 @@ export class Match {
     return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null;
   }
 
-  private addDrop(source: Exclude<DropSource, 'chest'>): void {
+  private addDrop(source: MatchDropSource): void {
     const cap = this.itemDropCap;
     const left = cap === null ? Infinity : cap - this.itemDrops.length;
     if (left <= 0) return;
-    let items = rollDrop(source, this.rng, this.data);
+    const win = source !== 'miniboss';
+    let items = rollDrop(win ? 'boss' : 'miniboss', this.rng, this.data);
     if (cap !== null) {
       // Vitória completa o total da fase; mini-chefe só consome o que couber.
-      while (source === 'boss' && items.length < left) items.push(...rollDrop('boss', this.rng, this.data));
+      while (win && items.length < left) items.push(...rollDrop('boss', this.rng, this.data));
       items = items.slice(0, left);
-    } else if (source === 'boss' && this.spawner?.clock.bossAtSec === null) {
+    } else if (source === 'stage') {
       // Sem chefe: mesma tabela de raridade da vitória, mas só 1 item (decisão 105).
       items = items.slice(0, 1);
     }

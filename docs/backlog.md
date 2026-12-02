@@ -202,8 +202,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-139 | (BRF-128) Bot de balanceamento: Match sem tela, política de mira simples, perfis de save por estágio, `npm run sim` com relatório por fase (vitória, tempo, nível, ouro, itens) (tam. M) | M11 | AG07 + AG01 | em andamento |
 | T-140 | (BRF-129) Ajuste de combate dos Caps. 0 e 1 e da Cripta pelo bot: HP, dano, velocidade, ritmo de nascimento, chefes (tam. M) | M11 | AG04 | a fazer (depois da T-138 e T-139) |
 | T-141 | (BRF-130) Ajuste de economia pelo bot: ouro por fase, custo dos talentos, raridade dos drops, preço do baú, XP e Drafts por fase (tam. M) | M11 | AG04 | a fazer (depois da T-140) |
-| T-113 | (BRF-131) Ressalvas do QA do M9 (ver Fora de marco) | M11 | AG01 + AG02 | em andamento |
-| T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | em andamento |
+| T-113 | (BRF-131) Ressalvas do QA do M9 (ver Fora de marco) | M11 | AG01 + AG02 | feita (inimigos comuns agora nascem dentro da arena; conferir no bot) |
+| T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | feita |
 | T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | feita |
 | T-118 | (BRF-133) Esteira de arte com opção de emenda para chão (ver Fora de marco) | M11 | AG08 | feita |
 | T-145 | (BRF-134) Atlas `enemies` sem a limpeza da T-110: o AG00 rodou `assets:cut`/`pack` ao pôr a arte dos cogumelos e o atlas foi refeito sem apagar os fragmentos soltos (Coveiro, pontinhos). Levar a limpeza (componentes fora do aro, quadro centrado no aro dos chefes) para dentro da esteira e reempacotar (tam. P) | M11 | AG08 | em andamento |

@@ -223,8 +223,11 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     return (data ? countOf(data.items, ref.itemId, ref.rarity) : 0) + got;
   }
 
+  // Muda a cada troca de tela: o que ficou na fila (Draft após a revelação) não vaza para a run seguinte.
+  let screenSeq = 0;
   function setScreen(next: Screen): void {
     screen = next;
+    screenSeq++;
     pendingEnd = null;
     container.setAttribute('data-screen', next);
     show(menu.root, next === 'menu');
@@ -283,10 +286,18 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     }),
     bus.on('draft:open', ({ choices }) => {
       if (screen !== 'run') return;
-      draft.open(choices, lastState?.perks ?? []);
-      hud.tips.draft();
-      sfx.play('draft_open');
-      refreshPause();
+      const openDraft = (): void => {
+        draft.open(choices, lastState?.perks ?? []);
+        hud.tips.draft();
+        sfx.play('draft_open');
+        refreshPause();
+      };
+      // T-113: o nível e o drop do mini-chefe chegam no mesmo frame; o Draft espera a revelação fechar.
+      if (!reveal.visible) return openDraft();
+      const seq = screenSeq;
+      reveal.afterClose(() => {
+        if (screen === 'run' && seq === screenSeq && !end.visible && !pendingEnd) openDraft();
+      });
     }),
     bus.on('run:itemDrop', ({ items, source }) => {
       if (screen !== 'run') return;

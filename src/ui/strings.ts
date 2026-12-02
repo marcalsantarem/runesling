@@ -165,7 +165,8 @@ const ptBR = {
   'items.endLabel': '{name} ({rarity})',
 
   'reveal.src.miniboss': 'MINI-CHEFE DERROTADO',
-  'reveal.src.boss': 'FASE CONCLUÍDA',
+  'reveal.src.boss': 'CHEFE DERROTADO',
+  'reveal.src.stage': 'FASE CONCLUÍDA',
   'reveal.src.fuse': 'FUSÃO',
   'reveal.src.chest': 'BAÚ ABERTO',
   'reveal.title': 'Item ganho',
