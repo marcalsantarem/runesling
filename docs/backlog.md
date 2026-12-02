@@ -187,5 +187,5 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-132 | (BRF-118) Após vitória, seleção pula para a fase recém-liberada (decisão 111) (tam. P) | M10 | AG02 | feita |
 | T-133 | (BRF-119) Botão "Próxima fase" no Fim de run, só quando a vitória acabou de liberar a próxima; "Jogar de novo" repete a fase jogada (decisão 114) (tam. P) | M10 | AG02 | feita |
 | T-134 | (BRF-121) Velocidade: normais +30%, chefes e mini-chefes +15% (decisão 115) (tam. P) | M10 | AG01 | em andamento |
-| T-111 | (BRF-122) Versão 0.11.0 (tam. P) | M10 | AG07 | em andamento |
+| T-111 | (BRF-122) Versão 0.11.0 (tam. P) | M10 | AG07 | feita |
 | T-112 | (BRF-123) Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |
