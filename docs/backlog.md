@@ -204,7 +204,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-141 | (BRF-130) Ajuste de economia pelo bot: ouro por fase, custo dos talentos, raridade dos drops, preço do baú, XP e Drafts por fase (tam. M) | M11 | AG04 | a fazer (depois da T-140) |
 | T-113 | (BRF-131) Ressalvas do QA do M9 (ver Fora de marco) | M11 | AG01 + AG02 | em andamento |
 | T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | em andamento |
-| T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | em andamento |
+| T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | feita |
 | T-118 | (BRF-133) Esteira de arte com opção de emenda para chão (ver Fora de marco) | M11 | AG08 | em andamento |
 | T-143 | Versão 0.12.0 (tam. P) | M11 | AG07 | a fazer |
 | T-144 | Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | a fazer |
