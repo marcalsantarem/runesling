@@ -1,0 +1,5 @@
+# BRF-135 — AG07 — T-146 Bot com habilidade humana
+**Leia:** `docs/decisoes.md` 117, 120 e 121, `docs/balanceamento-m11.md` (perfis P0–P4), `scripts/sim/` (bot, perfis), `docs/qa/sim/exemplo-m11.txt`. **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** (1) Parâmetros de habilidade em `scripts/sim/profiles.json`: erro de mira (desvio do ângulo, em graus, por seed), demora de reação (s entre recarga pronta e disparo) e potência com variação. (2) Calibrar um padrão **humano** para que o perfil P0 (novo) vença ~95% (±3) no Campo de treino 1–3 com os números atuais do jogo; reportar os valores escolhidos. (3) Trocar os perfis provisórios pelos P0–P4 de `docs/balanceamento-m11.md`. (4) Rodar todas as fases × perfis (100 partidas, pode paralelizar em processos para caber em poucos minutos) e salvar `docs/qa/sim/base-m11.txt`/`.json` como linha de base da T-140. Testes.
+**Permitido:** `scripts/sim/`, `tests/sim/`, `docs/qa/sim/`. **Proibido:** o resto (sem mexer em `src/`).
+**Pronto quando:** calibração ok, linha de base gerada, typecheck e suíte verdes. **Entrega:** até 3 linhas, com a tabela-resumo da linha de base por fase (perfil de chegada).
