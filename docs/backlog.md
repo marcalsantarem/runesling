@@ -177,5 +177,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-122 | (BRF-108) Capítulo 0 em 3 fases: dados (`training_1..3`, `itemDrops`), capítulo `training` e migração do save (decisão 106) (tam. P) | M10 | AG04 | feita |
 | T-123 | (BRF-109) Drops por fase respeitando `itemDrops` (decisão 106) (tam. P) | M10 | AG01 | feita |
 | T-124 | (BRF-110) Capítulo 0 no mapa e dicas só na Fase 1 (decisão 106) (tam. P) | M10 | AG02 | feita |
+| T-125 | (BRF-111) Arenas do Capítulo 0: fases 1 e 2 sem obstáculos; fase 3 com dois anéis 2× no lugar dos bumpers (decisão 107) (tam. P) | M10 | AG04 | em andamento |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
 | T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |

@@ -1,0 +1,5 @@
+# BRF-111 — AG04 — T-125 Arenas do Capítulo 0
+**Leia:** `docs/decisoes.md` 107, `src/data/arenas.json`, `src/data/stages.json` (`training_1..3`), `src/data/types.ts` (validação de arenas). **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** (1) Arena `arena_training_empty`: mesma base da `arena_crypt_standard` (lançador, barreira), com `bumpers`, `pillars` e `rings` vazios; usada por `training_1` e `training_2`. (2) Arena `arena_training_rings`: sem bumpers e sem pilar, com dois `rings` 2× em `{x:76,y:282,r:21}` e `{x:284,y:282,r:21}`; usada por `training_3`. (3) Conferir que o motor e a validação aceitam listas vazias (se algum ponto do `src/match/`/`src/core/` quebrar com lista vazia, não editar: reportar o arquivo e a linha). Testes de dados.
+**Permitido:** `src/data/arenas.json`, `src/data/stages.json` (só o `arenaId` das 3 fases), `src/data/types.ts` (só se a validação recusar lista vazia), `tests/data/`. **Proibido:** o resto.
+**Pronto quando:** typecheck e suíte verdes. **Entrega:** até 2 linhas.
