@@ -1305,7 +1305,7 @@ Generate one square 1:1 image. big fat moss-green jelly slime, darker deeper gel
 - Arquivo a devolver: `art-source/raw/bosses/miniboss_slime.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 384 px
-- Situação: pendente
+- Situação: recebida (coroa passa do aro, como chefe com chifres)
 
 **Variação A**
 
