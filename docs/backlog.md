@@ -187,7 +187,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-132 | (BRF-118) Após vitória, seleção pula para a fase recém-liberada (decisão 111) (tam. P) | M10 | AG02 | feita |
 | T-133 | (BRF-119) Botão "Próxima fase" no Fim de run, só quando a vitória acabou de liberar a próxima; "Jogar de novo" repete a fase jogada (decisão 114) (tam. P) | M10 | AG02 | feita |
 | T-134 | (BRF-121) Velocidade: normais +30%, chefes e mini-chefes +15% (decisão 115) (tam. P) | M10 | AG01 | feita |
-| T-135 | (BRF-124) Chão do Campo das Gosmas não carrega: `floor_slime_field` falta em `src/core/assetManifest.ts`; juntar a T-121 (ícones avulsos sem `?v=`, `src/ui/dom.ts:231`, `index.html:47`) (tam. P) | M10 | AG07 | a fazer |
-| T-136 | (BRF-125) Revelação diz "CHEFE DERROTADO" em fase sem chefe (`src/match/Match.ts:216`); anel do Cogumelo-Avô sai com 2 em vez de 4 quando ele está no alto (`src/match/enemyRealtime.ts:94,101`) (tam. P) | M10 | AG01 | a fazer |
+| T-135 | (BRF-124) Chão do Campo das Gosmas não carrega: `floor_slime_field` falta em `src/core/assetManifest.ts`; juntar a T-121 (ícones avulsos sem `?v=`, `src/ui/dom.ts:231`, `index.html:47`) (tam. P) | M10 | AG07 | em andamento |
+| T-136 | (BRF-125) Revelação diz "CHEFE DERROTADO" em fase sem chefe (`src/match/Match.ts:216`); anel do Cogumelo-Avô sai com 2 em vez de 4 quando ele está no alto (`src/match/enemyRealtime.ts:94,101`) (tam. P) | M10 | AG01 | em andamento |
+| T-137 | (BRF-126) Monstros visíveis desde o segundo 1 da partida (decisão 116) (tam. P) | M10 | AG01 | em andamento |
 | T-111 | (BRF-122) Versão 0.11.0 (tam. P) | M10 | AG07 | feita |
 | T-112 | (BRF-123) Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | em andamento |
