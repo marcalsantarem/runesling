@@ -171,7 +171,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-116 | (BRF-103) Drop de 1 item nas fases sem chefe; com chefe segue 1–2 (decisão 105) (tam. P) | M10 | AG01 | feita |
 | T-110 | (BRF-104 parte 1: Campo de treino) Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | em andamento (Campo e chão do Bosque feitos; inimigos e chefes do Bosque esperam imagens) |
 | T-117 | (BRF-105) Fim de run compacto: tirar frase, selos de recorde/chefe e linhas de 1ª vitória/fase liberada; botão de sair visível no iPhone (pedido do dono) (tam. P) | M10 | AG02 | feita |
-| T-119 | (BRF-106) Medalhões do atlas vazios no Safari do iPhone (nó do mapa e Fim de run): trocar o `calc` com variáveis por valores calculados em JS (tam. P) | M10 | AG02 | em andamento |
+| T-119 | (BRF-106) Medalhões do atlas vazios no Safari do iPhone (nó do mapa e Fim de run): trocar o `calc` com variáveis por valores calculados em JS (tam. P) | M10 | AG02 | feita (a causa real era o cache, T-120) |
 | T-120 | (BRF-107) Assets novos não chegam ao iPhone: `/assets/*` imutável sem hash no nome; revalidar e versionar as URLs (tam. P) | M10 | AG07 | em andamento |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
 | T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |

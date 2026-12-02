@@ -413,10 +413,7 @@
 }
 .rs-fog-2 { top: 130px; opacity: .6; animation-duration: 12s; animation-delay: -4s; }
 .rs-atlas { display: block; background-repeat: no-repeat; }
-.rs-atlas.has-art {
-  background-size: calc(var(--aw) / var(--fw) * 100%) calc(var(--ah) / var(--fw) * 100%);
-  background-position: calc(var(--fx) / (var(--aw) - var(--fw)) * 100%) calc(var(--fy) / (var(--ah) - var(--fw)) * 100%);
-}
+/* .rs-atlas.has-art: tamanho e posição do quadro vêm prontos do JS (atlasBackground, T-119). */
 .rs-node { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); z-index: 1; }
 .rs-node-lock {
   display: grid;
