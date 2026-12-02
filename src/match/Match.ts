@@ -195,7 +195,7 @@ export class Match {
 
   /**
    * Mini-chefe abatido → 1 drop; vitória sobre o chefe → 1–2 (RNG da run); vitória por tempo em fase sem chefe
-   * (`timing.bossAtSec` null) → 1 (decisão 105). Cada um uma vez.
+   * (`timing.bossAtSec` null) → 1 (decisão 105). Cada um uma vez. Com `stage.itemDrops`, total exato (decisão 106).
    */
   private checkDrops(): void {
     const s = this.state;
@@ -209,10 +209,28 @@ export class Match {
     }
   }
 
+  /**
+   * `stage.itemDrops` (decisão 106): total exato de itens da fase (0 = nenhum, nem do chefe); ausente ou
+   * inválido = null (regra da decisão 105). Lido de forma tolerante: o campo é opcional em `StageDef`.
+   */
+  private get itemDropCap(): number | null {
+    const v = (this.chapter as { itemDrops?: unknown }).itemDrops;
+    return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null;
+  }
+
   private addDrop(source: Exclude<DropSource, 'chest'>): void {
+    const cap = this.itemDropCap;
+    const left = cap === null ? Infinity : cap - this.itemDrops.length;
+    if (left <= 0) return;
     let items = rollDrop(source, this.rng, this.data);
-    // Sem chefe: mesma tabela de raridade da vitória, mas só 1 item (decisão 105).
-    if (source === 'boss' && this.spawner?.clock.bossAtSec === null) items = items.slice(0, 1);
+    if (cap !== null) {
+      // Vitória completa o total da fase; mini-chefe só consome o que couber.
+      while (source === 'boss' && items.length < left) items.push(...rollDrop('boss', this.rng, this.data));
+      items = items.slice(0, left);
+    } else if (source === 'boss' && this.spawner?.clock.bossAtSec === null) {
+      // Sem chefe: mesma tabela de raridade da vitória, mas só 1 item (decisão 105).
+      items = items.slice(0, 1);
+    }
     if (items.length === 0) return;
     this.itemDrops.push(...items);
     this.pendingDrops.push({ source, items });

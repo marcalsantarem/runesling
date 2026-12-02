@@ -12,7 +12,9 @@ import {
   applyStageWin,
   defaultSelectedStage,
   isUnlocked,
+  migrateSelectedStageId,
   migrateStagesFromV2,
+  migrateTrainingStages,
   sanitizeStagesProgress,
   type StagesProgress,
 } from './stages';
@@ -88,7 +90,7 @@ export interface RecordRunOutcome {
 
 /**
  * Versão do formato do save. Decisão 26: o save do vertical slice não é migrado. v2 (M8): itens.
- * M10 (fases) continua v2: campos novos e aditivos; save sem `stages` é migrado no sanitize (Cripta mantida, decisão 96).
+ * M10 (fases) continua v2: campos novos e aditivos; save sem `stages` é migrado no sanitize (Cripta mantida, decisão 96); `training_ground` → Capítulo 0 (decisão 106).
  */
 export const PROFILE_SAVE_VERSION = 2;
 
@@ -147,7 +149,9 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
   const settingsRaw =
     typeof r.settings === 'object' && r.settings !== null ? (r.settings as Record<string, unknown>) : {};
   // Save anterior ao M10 (sem `stages`): quem já venceu a Cripta mantém o acesso.
-  const stages = sanitizeStagesProgress(r.stages === undefined ? migrateStagesFromV2(r) : r.stages, data);
+  // Save anterior à decisão 106: `training_ground` vira as 3 fases do Capítulo 0.
+  const stages = sanitizeStagesProgress(r.stages === undefined ? migrateStagesFromV2(r) : migrateTrainingStages(r.stages, data), data);
+  const selected = migrateSelectedStageId(r.selectedStageId, stages, data);
   return {
     gold: isNonNegInt(r.gold) ? r.gold : base.gold,
     bestWave: isNonNegInt(r.bestWave) ? r.bestWave : base.bestWave,
@@ -168,8 +172,8 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
     items: sanitizeItems(r.items, data),
     stages,
     selectedStageId:
-      typeof r.selectedStageId === 'string' && isUnlocked(r.selectedStageId, stages, data)
-        ? r.selectedStageId
+      typeof selected === 'string' && isUnlocked(selected, stages, data)
+        ? selected
         : defaultSelectedStage(stages, data),
   };
 }

@@ -32,11 +32,10 @@ const ptBR = {
   // M10 (decisões 92, 93, 96, 100): capítulos e fases.
   'stage.phase': 'Fase {n}',
   'stage.full': '{chapter} — Fase {n}',
-  'stage.training': 'Campo de treino',
   'stage.extra': 'Fase extra · {name}',
   'stage.extraShort': 'FASE EXTRA',
 
-  // Dicas do Campo de treino (decisão 93): só enquanto ele não foi vencido.
+  // Dicas da 1ª vez (decisões 93 e 106): só na Fase 1 do Campo de treino, enquanto ela não foi vencida.
   'tips.aim': 'Mire arrastando o dedo na arena e solte para lançar o orbe.',
   'tips.reload': 'Depois do disparo vem a recarga: espere e lance de novo.',
   'tips.xp': 'Abates dão XP. Ao subir de nível, escolha uma runa no Draft.',
@@ -342,7 +341,7 @@ export function stageShortName(id: string): string {
   const n = stageNumber(id);
   if (n !== null) return t('stage.phase', { n });
   const s = loadGameData().stages[id];
-  return s?.kind === 'training' ? t('stage.training') : (s?.name ?? id);
+  return s?.name ?? id;
 }
 
 /** Nome completo: "Bosque das Lápides — Fase N" no capítulo; senão o nome da fase. */
@@ -355,10 +354,11 @@ export function stageFullName(id: string): string {
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 export function roman(n: number): string {
-  return ROMAN[n] ?? String(n);
+  // Capítulo 0 (Campo de treino, decisão 106) fica "0".
+  return ROMAN[n] || String(n);
 }
 
-/** Título da fita do mapa: capítulo da fase, "Campo de treino" ou "Fase extra · nome". */
+/** Título da fita do mapa: capítulo da fase (inclui "Capítulo 0 · Campo de treino") ou "Fase extra · nome". */
 export function stageChapterTitle(id: string): string {
   const d = loadGameData();
   const s = d.stages[id];

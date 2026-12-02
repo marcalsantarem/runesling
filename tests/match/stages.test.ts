@@ -62,8 +62,10 @@ describe('Fases M10 — tempo real (T-107)', () => {
   });
 
   it('chefe no fim (Campo de treino): Boneco-Mestre entra em bossAtSec e a vitória exige vencê-lo', () => {
-    const st = data.stages.training_ground!;
-    const m = match('training_ground');
+    // Fase do Capítulo 0 com chefe no fim (decisão 106: `training_1..3`).
+    const id = ['training_1', 'training_2', 'training_3'].find((k) => data.stages[k]?.timing.bossAtSec != null)!;
+    const st = data.stages[id]!;
+    const m = match(id);
     jumpTo(m, st.timing.bossAtSec! - 0.01);
     frame(m);
     frame(m);
@@ -194,7 +196,7 @@ describe('Fases M10 — RunController e cena', () => {
 
   it('battleStageId: fase do perfil; ondas, sem perfil ou id inválido → Cripta', () => {
     expect(battleStageId(data, 'realtime', 'forest_1')).toBe('forest_1');
-    expect(battleStageId(data, 'realtime', 'training_ground')).toBe('training_ground');
+    expect(battleStageId(data, 'realtime', 'training_1')).toBe('training_1');
     expect(battleStageId(data, 'waves', 'forest_1')).toBe(LEGACY_STAGE_ID);
     expect(battleStageId(data, 'realtime', undefined)).toBe(LEGACY_STAGE_ID);
     expect(battleStageId(data, 'realtime', 'nao_existe')).toBe(LEGACY_STAGE_ID);

@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data/types';
 import { stageOrder } from '../../src/meta/stages';
-import { stageBoss, trailLayout } from '../../src/ui/menu';
+import { stageBoss, TRAIL_GAP, TRAIL_STEP, trailLayout } from '../../src/ui/menu';
 import { stageChapterTitle, stageFullName, stageShortName, t } from '../../src/ui/strings';
 import { createTips, TIP_AIM_MAX_SEC, TIP_GAP_SEC, TIP_SHOW_SEC } from '../../src/ui/tips';
 import { ended, flush, runState, setup, type Harness } from './helpers';
@@ -21,10 +21,12 @@ async function menu(): Promise<Harness> {
 }
 
 describe('nomes das fases (decisão 100)', () => {
-  it('Bosque sem nome próprio; Campo de treino e Cripta pelo nome', () => {
+  it('Capítulo 0 e Bosque em "Fase N"; Cripta pelo nome', () => {
     expect(stageShortName('forest_5')).toBe('Fase 5');
     expect(stageFullName('forest_5')).toBe('Bosque das Lápides — Fase 5');
-    expect(stageFullName('training_ground')).toBe('Campo de treino');
+    expect(stageShortName('training_2')).toBe('Fase 2');
+    expect(stageFullName('training_3')).toBe('Campo de treino — Fase 3');
+    expect(stageChapterTitle('training_1')).toBe('Capítulo 0 · Campo de treino');
     expect(stageFullName('crypt_obsidian')).toBe('Cripta Obsidiana');
     expect(stageChapterTitle('forest_3')).toBe('Capítulo I · Bosque das Lápides');
     expect(stageChapterTitle('crypt_obsidian')).toBe('Fase extra · Cripta Obsidiana');
@@ -34,6 +36,9 @@ describe('nomes das fases (decisão 100)', () => {
   it('chefe só nas fases com chefe (decisão 95)', () => {
     const game = loadGameData();
     expect(stageBoss(game, 'forest_1')).toBeUndefined();
+    expect(stageBoss(game, 'training_1')).toBeUndefined();
+    expect(stageBoss(game, 'training_2')).toBeUndefined();
+    expect(stageBoss(game, 'training_3')).toBe('boss_training_dummy');
     expect(stageBoss(game, 'crypt_obsidian')).toBe('boss_obsidian');
     for (const s of stageOrder(game)) expect(stageBoss(game, s.id) !== undefined).toBe(s.timing.bossAtSec !== null);
   });
@@ -44,34 +49,43 @@ describe('nomes das fases (decisão 100)', () => {
     expect(points.map((p) => p.id)).toEqual(order.map((s) => s.id));
     for (let i = 1; i < points.length; i++) expect(points[i]!.y).toBeGreaterThan(points[i - 1]!.y);
     expect(height).toBeGreaterThan(points[points.length - 1]!.y);
+    expect(points.slice(0, 4).map((p) => p.id)).toEqual(['training_1', 'training_2', 'training_3', 'forest_1']);
+    expect(points[0]?.header).toBe('CAPÍTULO 0 · CAMPO DE TREINO');
+    // O cabeçalho do 1º grupo (abaixo do 1º nó) cabe dentro da trilha.
+    expect(points[0]!.y - (TRAIL_STEP + TRAIL_GAP) / 2).toBeGreaterThan(0);
     expect(points.find((p) => p.id === 'forest_1')?.header).toBe('CAPÍTULO I · BOSQUE DAS LÁPIDES');
     expect(points.find((p) => p.id === 'crypt_obsidian')?.header).toBe(t('stage.extraShort'));
-    expect(points.filter((p) => p.header).length).toBe(2);
+    expect(points.filter((p) => p.header).length).toBe(3);
   });
 });
 
 describe('mapa da tela inicial (decisão 97)', () => {
-  it('save novo: Campo de treino liberado e escolhido; o resto trancado', async () => {
+  it('save novo: Fase 1 do Campo de treino liberada e escolhida; o resto trancado', async () => {
     const x = await menu();
     const order = stageOrder(loadGameData());
     expect(x.q('menu-trail').querySelectorAll('.rs-stage-node')).toHaveLength(order.length);
-    const tg = x.q<HTMLButtonElement>('stage-training_ground');
+    const tg = x.q<HTMLButtonElement>('stage-training_1');
     expect(tg.disabled).toBe(false);
     expect(tg.classList.contains('rs-node-cur')).toBe(true);
     expect(tg.getAttribute('aria-pressed')).toBe('true');
+    expect(tg.getAttribute('aria-label')).toBe('Campo de treino — Fase 1: NOVA');
+    expect(x.q<HTMLButtonElement>('stage-training_2').disabled).toBe(true);
+    expect(x.q<HTMLButtonElement>('stage-training_3').getAttribute('aria-label')).toBe(
+      'Campo de treino — Fase 3: TRANCADA. Chefe: Boneco-Mestre',
+    );
     const f1 = x.q<HTMLButtonElement>('stage-forest_1');
     expect(f1.disabled).toBe(true);
     expect(f1.classList.contains('rs-node-lock')).toBe(true);
     expect(f1.getAttribute('aria-label')).toBe('Bosque das Lápides — Fase 1: TRANCADA');
-    expect(x.q('menu-chapter').textContent).toBe('Campo de treino');
-    expect(x.q('menu-stage').textContent).toBe('Campo de treino · Chefe: Boneco-Mestre');
+    expect(x.q('menu-chapter').textContent).toBe('Capítulo 0 · Campo de treino');
+    expect(x.q('menu-stage').textContent).toBe('Fase 1');
   });
 
   it('vencer libera a próxima; tocar seleciona; Jogar começa a fase escolhida', async () => {
     const x = await menu();
-    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_ground' });
+    for (const id of ['training_1', 'training_2', 'training_3']) await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: id });
     await flush();
-    const tg = x.q<HTMLButtonElement>('stage-training_ground');
+    const tg = x.q<HTMLButtonElement>('stage-training_3');
     expect(tg.classList.contains('is-won')).toBe(true);
     expect(tg.getAttribute('aria-label')).toContain('VENCIDA');
     const f1 = x.q<HTMLButtonElement>('stage-forest_1');
@@ -93,7 +107,7 @@ describe('mapa da tela inicial (decisão 97)', () => {
   });
 });
 
-describe('dicas do Campo de treino (decisão 93)', () => {
+describe('dicas da Fase 1 do Campo de treino (decisões 93 e 106)', () => {
   it('1ª vez: mirar até o 1º disparo, depois recarga, XP/Draft e chefe; somem sozinhas', async () => {
     const x = await menu();
     x.click('menu-play');
@@ -118,10 +132,15 @@ describe('dicas do Campo de treino (decisão 93)', () => {
     expect(x.visible('hud-tip')).toBe(false);
   });
 
-  it('Campo de treino já vencido: sem dicas', async () => {
+  it('Fase 1 já vencida: sem dicas, nem nela nem na Fase 2', async () => {
     const x = await menu();
-    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_ground' });
-    await x.profile.selectStage('training_ground');
+    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_1' });
+    await x.profile.selectStage('training_1');
+    x.click('menu-play');
+    expect(x.visible('hud-tip')).toBe(false);
+    x.click('hud-pause');
+    x.click('pause-quit');
+    await x.profile.selectStage('training_2');
     x.click('menu-play');
     expect(x.visible('hud-tip')).toBe(false);
   });
@@ -141,8 +160,8 @@ describe('fim de run e aviso do chefe com a fase', () => {
     const x = await menu();
     x.click('menu-play');
     x.bus.emit('run:state', runState({ clock: 100, totalWaves: 7 }));
-    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 12, stageId: 'training_ground' });
-    const gold = loadGameData().stages.training_ground!.firstWinGold;
+    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 12, stageId: 'training_1' });
+    const gold = loadGameData().stages.training_1!.firstWinGold;
     x.bus.emit('run:ended', ended({ won: true, wave: 7, goldEarned: 12, items: [], timeSec: 100, bossDefeated: true }));
     expect(x.q('end-title').textContent).toBe('FASE VENCIDA');
     expect(x.q('end-gold').textContent).toBe(`+${12 + gold}`);
@@ -150,7 +169,7 @@ describe('fim de run e aviso do chefe com a fase', () => {
     expect(x.q('modal-end').textContent).not.toMatch(/banco|1ª vitória|Fase liberada/);
     // Repetir a fase: sem bônus.
     x.click('end-again');
-    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 5, stageId: 'training_ground' });
+    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 5, stageId: 'training_1' });
     x.bus.emit('run:ended', ended({ won: true, wave: 7, goldEarned: 5, items: [] }));
     expect(x.q('end-gold').textContent).toBe('+5');
   });
@@ -158,7 +177,7 @@ describe('fim de run e aviso do chefe com a fase', () => {
   it('derrota: ouro sem bônus da fase', async () => {
     const x = await menu();
     x.click('menu-play');
-    await x.profile.recordRun({ wave: 2, won: false, goldEarned: 1, stageId: 'training_ground' });
+    await x.profile.recordRun({ wave: 2, won: false, goldEarned: 1, stageId: 'training_1' });
     x.bus.emit('run:ended', ended({ won: false, wave: 2, goldEarned: 1, items: [] }));
     expect(x.q('end-title').textContent).toBe('BARREIRA ROMPIDA');
     expect(x.q('end-gold').textContent).toBe('+1');
@@ -166,11 +185,11 @@ describe('fim de run e aviso do chefe com a fase', () => {
 
   it('aviso do chefe mostra o nome da fase; banner comum não', async () => {
     const x = await menu();
-    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_ground' });
+    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_1' });
     x.click('menu-play');
     x.bus.emit('run:banner', { text: 'CHEFE FINAL: BONECO-MESTRE' });
     expect(x.visible('hud-banner-stage')).toBe(true);
-    expect(x.q('hud-banner-stage').textContent).toBe('Campo de treino');
+    expect(x.q('hud-banner-stage').textContent).toBe('Campo de treino — Fase 1');
     x.bus.emit('run:banner', { text: 'ONDA 3/7' });
     expect(x.visible('hud-banner-stage')).toBe(false);
   });

@@ -108,3 +108,42 @@ export function migrateStagesFromV2(raw: Record<string, unknown>): StagesProgres
   const beatCrypt = raw.cleared === true || raw.bossDefeated === true;
   return beatCrypt ? { [LEGACY_STAGE_ID]: { unlocked: true, won: true, firstWinPaid: true } } : {};
 }
+
+/** Id da fase avulsa de treino anterior à decisão 106 (só existe em saves antigos). */
+export const LEGACY_TRAINING_STAGE_ID = 'training_ground';
+/** Fases do Capítulo 0 que substituem `training_ground` (decisão 106). */
+export const TRAINING_STAGE_IDS = ['training_1', 'training_2', 'training_3'] as const;
+const FIRST_TRAINING = TRAINING_STAGE_IDS[0];
+const LAST_TRAINING = TRAINING_STAGE_IDS[2];
+
+const wonEntry = (v: unknown): boolean =>
+  typeof v === 'object' && v !== null && (v as Record<string, unknown>).won === true;
+
+/**
+ * Migração do save (decisão 106): quem venceu `training_ground` passa a ter as 3 fases do Capítulo 0
+ * vencidas e pagas e a fase seguinte (`forest_1`) liberada. A entrada antiga sai. Entrada não-objeto → sem mudança.
+ */
+export function migrateTrainingStages(raw: unknown, data: GameData = loadGameData()): unknown {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return raw;
+  const r = raw as Record<string, unknown>;
+  if (!(LEGACY_TRAINING_STAGE_ID in r)) return raw;
+  const { [LEGACY_TRAINING_STAGE_ID]: old, ...rest } = r;
+  if (!wonEntry(old)) return rest;
+  const out: Record<string, unknown> = { ...rest };
+  for (const id of TRAINING_STAGE_IDS) out[id] = { unlocked: true, won: true, firstWinPaid: true };
+  for (const n of stagesUnlockedBy(LAST_TRAINING, data)) {
+    const cur = typeof out[n.id] === 'object' && out[n.id] !== null ? (out[n.id] as Record<string, unknown>) : {};
+    out[n.id] = { ...cur, unlocked: true };
+  }
+  return out;
+}
+
+/**
+ * Seleção salva `training_ground` (decisão 106) → a próxima fase liberada depois do Capítulo 0 (quem já o venceu)
+ * ou `training_1`. Outros valores passam sem mudança.
+ */
+export function migrateSelectedStageId(raw: unknown, progress: StagesProgress, data: GameData = loadGameData()): unknown {
+  if (raw !== LEGACY_TRAINING_STAGE_ID) return raw;
+  const next = isWon(LAST_TRAINING, progress) ? nextStage(LAST_TRAINING, data) : undefined;
+  return next && isUnlocked(next.id, progress, data) ? next.id : FIRST_TRAINING;
+}

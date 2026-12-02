@@ -7,6 +7,8 @@ import {
   chapterList,
   defaultSelectedStage,
   isUnlocked,
+  migrateSelectedStageId,
+  migrateTrainingStages,
   nextStage,
   sanitizeStagesProgress,
   stageById,
@@ -30,17 +32,25 @@ const KEY = 'test.stages';
 const load = (storage: SaveStorage) => PlayerProfile.load({ storage, key: KEY });
 const data = loadGameData();
 const forest = Array.from({ length: 10 }, (_, i) => `forest_${i + 1}`);
+const training = ['training_1', 'training_2', 'training_3'];
+const WON = { unlocked: true, won: true, firstWinPaid: true };
 
 describe('fases e capítulos (decisões 92–97)', () => {
-  it('estrutura: Campo de treino avulso, Bosque com 10 fases, Cripta extra após forest_10', () => {
-    expect(chapterList(data).map((c) => [c.id, c.number, c.stageIds])).toEqual([['forest', 1, forest]]);
-    expect(stageOrder(data).map((s) => s.id)).toEqual(['training_ground', ...forest, 'crypt_obsidian']);
-    expect(stageById('training_ground', data)).toMatchObject({ kind: 'training', chapterId: null, unlockAfter: null });
+  it('estrutura: Capítulo 0 (Campo de treino, 3 fases), Bosque com 10 fases, Cripta extra após forest_10', () => {
+    expect(chapterList(data).map((c) => [c.id, c.number, c.name, c.stageIds])).toEqual([
+      ['training', 0, 'Campo de treino', training],
+      ['forest', 1, 'Bosque das Lápides', forest],
+    ]);
+    expect(stageOrder(data).map((s) => s.id)).toEqual([...training, ...forest, 'crypt_obsidian']);
+    expect(stageById('training_ground', data)).toBeUndefined();
+    expect(stageById('training_1', data)).toMatchObject({ kind: 'chapter', chapterId: 'training', unlockAfter: null });
+    expect(stageById('training_3', data)).toMatchObject({ kind: 'chapter', chapterId: 'training', unlockAfter: 'training_2' });
+    expect(stageById('forest_1', data)?.unlockAfter).toBe('training_3');
     expect(stageById('crypt_obsidian', data)).toMatchObject({ kind: 'extra', chapterId: null, unlockAfter: 'forest_10' });
     expect(nextStage('forest_3', data)?.id).toBe('forest_4');
     expect(nextStage('forest_10', data)?.id).toBe('crypt_obsidian');
     expect(nextStage('crypt_obsidian', data)).toBeUndefined();
-    for (const id of ['training_ground', ...forest]) expect(stageById(id, data)?.placeholder).toBeUndefined();
+    for (const id of [...training, ...forest]) expect(stageById(id, data)?.placeholder).toBeUndefined();
   });
 
   it('Cripta = capítulo antigo, sem mudar o jogo; alias chapters.chapter_1 continua', () => {
@@ -55,15 +65,20 @@ describe('fases e capítulos (decisões 92–97)', () => {
   });
 
   it('liberação em sequência e bônus só na 1ª vitória', () => {
-    expect(isUnlocked('training_ground', {}, data)).toBe(true);
+    expect(isUnlocked('training_1', {}, data)).toBe(true);
+    expect(isUnlocked('training_2', {}, data)).toBe(false);
     expect(isUnlocked('forest_1', {}, data)).toBe(false);
     expect(isUnlocked('nope', {}, data)).toBe(false);
-    const a = applyStageWin('training_ground', {}, data);
-    expect(a.firstWinGold).toBe(data.stages.training_ground!.firstWinGold);
+    const t1 = applyStageWin('training_1', {}, data);
+    expect(t1.newlyUnlocked).toEqual(['training_2']);
+    const t2 = applyStageWin('training_2', t1.progress, data);
+    expect(isUnlocked('forest_1', t2.progress, data)).toBe(false);
+    const a = applyStageWin('training_3', t2.progress, data);
+    expect(a.firstWinGold).toBe(data.stages.training_3!.firstWinGold);
     expect(a.newlyUnlocked).toEqual(['forest_1']);
     expect(isUnlocked('forest_1', a.progress, data)).toBe(true);
     expect(isUnlocked('forest_2', a.progress, data)).toBe(false);
-    const b = applyStageWin('training_ground', a.progress, data);
+    const b = applyStageWin('training_3', a.progress, data);
     expect(b.firstWinGold).toBe(0);
     expect(b.newlyUnlocked).toEqual([]);
     expect(defaultSelectedStage(a.progress, data)).toBe('forest_1');
@@ -84,20 +99,21 @@ describe('fases e capítulos (decisões 92–97)', () => {
         ...raw.stages,
         forest_2: { ...raw.stages.forest_2!, unlockAfter: 'forest_3', firstWinGold: -1, timing: { durationSec: 60, minibossAtSec: 90, bossAtSec: null } },
         forest_3: { ...raw.stages.forest_3!, unlockAfter: 'forest_2', chapterId: null },
+        forest_4: { ...raw.stages.forest_4!, itemDrops: 2 },
       },
       campaignChapters: { forest: { ...raw.campaignChapters.forest!, stageIds: [...forest, 'ghost'] } },
     };
     const errs = validateStages(broken).join('\n');
-    for (const s of ['ciclo', 'firstWinGold', 'minibossAtSec', '"ghost"', 'forest_3: listada']) expect(errs).toContain(s);
+    for (const s of ['ciclo', 'firstWinGold', 'minibossAtSec', '"ghost"', 'forest_3: listada', 'forest_4.itemDrops']) expect(errs).toContain(s);
     expect(validateGameData(data)).toEqual([]);
   });
 });
 
 describe('progresso das fases no perfil', () => {
-  it('save novo: nada vencido, fase selecionada = Campo de treino', async () => {
+  it('save novo: nada vencido, fase selecionada = Campo de treino 1', async () => {
     const p = await load(new MemoryStorage());
     expect(p.data().stages).toEqual({});
-    expect(p.data().selectedStageId).toBe('training_ground');
+    expect(p.data().selectedStageId).toBe('training_1');
     expect(p.isStageUnlocked('crypt_obsidian')).toBe(false);
   });
 
@@ -105,12 +121,16 @@ describe('progresso das fases no perfil', () => {
     const storage = new MemoryStorage();
     const p = await load(storage);
     const g0 = p.data().gold;
-    const bonus = data.stages.training_ground!.firstWinGold;
-    await p.recordRun({ wave: 15, won: true, goldEarned: 10, stageId: 'training_ground' });
-    expect(p.data().gold).toBe(g0 + 10 + bonus);
+    await p.recordRun({ wave: 15, won: true, goldEarned: 0, stageId: 'training_1' });
+    await p.recordRun({ wave: 15, won: true, goldEarned: 0, stageId: 'training_2' });
+    const g1 = p.data().gold;
+    expect(g1).toBe(g0 + data.stages.training_1!.firstWinGold + data.stages.training_2!.firstWinGold);
+    const bonus = data.stages.training_3!.firstWinGold;
+    await p.recordRun({ wave: 15, won: true, goldEarned: 10, stageId: 'training_3' });
+    expect(p.data().gold).toBe(g1 + 10 + bonus);
     expect(p.lastRunOutcome()).toEqual({ firstWinGold: bonus, newlyUnlocked: ['forest_1'] });
-    await p.recordRun({ wave: 15, won: true, goldEarned: 10, stageId: 'training_ground' });
-    expect(p.data().gold).toBe(g0 + 20 + bonus);
+    await p.recordRun({ wave: 15, won: true, goldEarned: 10, stageId: 'training_3' });
+    expect(p.data().gold).toBe(g1 + 20 + bonus);
     expect(p.lastRunOutcome()).toEqual({ firstWinGold: 0, newlyUnlocked: [] });
     await p.recordRun({ wave: 3, won: false, goldEarned: 5, stageId: 'forest_1' });
     expect(p.data().stages.forest_1).toEqual({ unlocked: true, won: false, firstWinPaid: false });
@@ -118,7 +138,7 @@ describe('progresso das fases no perfil', () => {
     expect(await p.selectStage('forest_1')).toBe(true);
     const again = await load(storage);
     expect(again.data().selectedStageId).toBe('forest_1');
-    expect(again.data().stages.training_ground).toEqual({ unlocked: true, won: true, firstWinPaid: true });
+    expect(again.data().stages.training_3).toEqual({ unlocked: true, won: true, firstWinPaid: true });
     await expect(p.recordRun({ wave: 1, won: true, goldEarned: 0, stageId: 'nope' })).rejects.toThrow(RangeError);
   });
 
@@ -143,5 +163,35 @@ describe('progresso das fases no perfil', () => {
     const fresh = new MemoryStorage();
     fresh.items.set(KEY, { version: PROFILE_SAVE_VERSION, savedAt: 0, data: { gold: 5, cleared: false } });
     expect((await load(fresh)).data().stages).toEqual({});
+  });
+
+  it('decisão 106: quem venceu training_ground tem o Capítulo 0 vencido e pago e forest_1 liberada', async () => {
+    const storage = new MemoryStorage();
+    storage.items.set(KEY, {
+      version: PROFILE_SAVE_VERSION,
+      savedAt: 0,
+      data: { gold: 90, stages: { training_ground: { unlocked: true, won: true, firstWinPaid: true }, forest_1: { unlocked: true, won: false, firstWinPaid: false } }, selectedStageId: 'training_ground' },
+    });
+    const p = await load(storage);
+    expect(p.data().stages).toEqual({ training_1: WON, training_2: WON, training_3: WON, forest_1: { unlocked: true, won: false, firstWinPaid: false } });
+    expect(p.data().selectedStageId).toBe('forest_1');
+    expect(p.data().gold).toBe(90);
+    await p.recordRun({ wave: 15, won: true, goldEarned: 0, stageId: 'training_3' });
+    expect(p.lastRunOutcome()).toEqual({ firstWinGold: 0, newlyUnlocked: [] });
+  });
+
+  it('decisão 106: training_ground não vencida some; seleção vira training_1', async () => {
+    const storage = new MemoryStorage();
+    storage.items.set(KEY, {
+      version: PROFILE_SAVE_VERSION,
+      savedAt: 0,
+      data: { stages: { training_ground: { unlocked: true, won: false, firstWinPaid: false } }, selectedStageId: 'training_ground' },
+    });
+    const p = await load(storage);
+    expect(p.data().stages).toEqual({});
+    expect(p.data().selectedStageId).toBe('training_1');
+    expect(migrateTrainingStages({ training_ground: { won: true } }, data)).toEqual({ training_1: WON, training_2: WON, training_3: WON, forest_1: { unlocked: true } });
+    expect(migrateTrainingStages({ forest_1: { won: true } }, data)).toEqual({ forest_1: { won: true } });
+    expect(migrateSelectedStageId('forest_2', {}, data)).toBe('forest_2');
   });
 });

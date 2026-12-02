@@ -41,7 +41,7 @@ describe('PlayerProfile', () => {
       settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
       stages: {},
-      selectedStageId: 'training_ground',
+      selectedStageId: 'training_1',
     });
     expect(STARTING_GOLD).toBe(40);
     expect(Object.isFrozen(p.data())).toBe(true);
@@ -186,7 +186,7 @@ describe('PlayerProfile', () => {
       settings: { muted: false, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
       stages: {},
-      selectedStageId: 'training_ground',
+      selectedStageId: 'training_1',
     });
   });
 
@@ -238,7 +238,7 @@ describe('PlayerProfile', () => {
       settings: { muted: true, sfxVolume: 0.8, reducedMotion: 'system', runSpeed: 1 },
       items: emptyItems(),
       stages: {},
-      selectedStageId: 'training_ground',
+      selectedStageId: 'training_1',
     };
     expect(p.data()).toEqual(expected);
     expect(Object.isFrozen(p.data())).toBe(true);

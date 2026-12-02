@@ -49,6 +49,8 @@ export interface MountOptions {
 }
 
 const SFX_ATTR = 'data-sfx';
+/** Fase com as dicas da 1ª vez (decisão 106). */
+const TIPS_STAGE_ID = 'training_1';
 const UI_SFX = new Set(['ui_tap', 'ui_back', 'pick'] as const);
 type UiSfx = typeof UI_SFX extends Set<infer K> ? K : never;
 
@@ -245,8 +247,8 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     runStageId = data.selectedStageId;
     hud.setStage(game.stages[runStageId] ? stageFullName(runStageId) : '');
     setScreen('run');
-    // Dicas só enquanto o Campo de treino não foi vencido (decisão 93). Depois do setScreen (que esconde modais).
-    hud.tips.start(game.stages[runStageId]?.kind === 'training' && !isWon(runStageId, data.stages));
+    // Dicas só na Fase 1 do Campo de treino, enquanto não vencida (decisão 106). Depois do setScreen (que esconde modais).
+    hud.tips.start(runStageId === TIPS_STAGE_ID && !isWon(runStageId, data.stages));
     bus.emit('ui:startRun', {});
   }
 

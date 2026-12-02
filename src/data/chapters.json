@@ -1,4 +1,14 @@
 {
+  "training": {
+    "id": "training",
+    "number": 0,
+    "name": "Campo de treino",
+    "stageIds": [
+      "training_1",
+      "training_2",
+      "training_3"
+    ]
+  },
   "forest": {
     "id": "forest",
     "number": 1,

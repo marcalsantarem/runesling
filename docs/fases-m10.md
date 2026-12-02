@@ -1,6 +1,6 @@
 # Fases do M10 — proposta numérica (T-106, AG04)
 
-Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101, 103 (duração fixa por tipo de fase, T-115). Dados em `src/data/stages.json` e `src/data/enemies.json`; testes em `tests/data/stages-m10.test.ts`.
+Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101, 103 (duração fixa por tipo de fase, T-115) e 106 (Campo de treino = Capítulo 0 em 3 fases, T-122). Dados em `src/data/stages.json` e `src/data/enemies.json`; testes em `tests/data/stages-m10.test.ts`.
 
 ## Como ler
 - **Tempo:** duração da fase; com chefe, ele entra no fim do tempo (como na Cripta) e a fase acaba ao vencê-lo. Sem chefe: sobreviveu ao tempo, venceu (decisão 95).
@@ -13,7 +13,9 @@ Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101, 103 (du
 
 | Fase | Tempo | Inimigos (pesos) | Nascimento | HP × | Chefe | Ouro 1ª vitória |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Campo de treino | 2:00 + chefe | Boneco 100 → 40 s: Boneco 70, B. Escudo 30 | 3,0 → 2,0 s | 0,60 | Boneco-Mestre (HP ~84) | 30 |
+| Treino 1 (Cap. 0) | 2:30 | Boneco 100 | 3,2 → 2,4 s | 0,50 | — | 25 |
+| Treino 2 (Cap. 0) | 2:30 | Boneco 100 → 40 s: Boneco 70, B. Escudo 30 | 3,0 → 2,2 s | 0,55 | — | 25 |
+| Treino 3 (Cap. 0) | 3:00 + chefe | Boneco 70, B. Escudo 30 → 60 s: 60/40 | 2,9 → 2,0 s | 0,60 | Boneco-Mestre | 30 |
 | Bosque 1 | 3:00 | **Gosma** 100 | 2,8 → 1,8 s | 0,60 | — | 30 |
 | Bosque 2 | 3:00 | Gosma 100 | 2,7 → 1,7 s | 0,65 | — | 35 |
 | Bosque 3 | 3:00 | Gosma 100 → 40 s: Gosma 70, **Cogumelo** 30 → 120 s: 60/40 | 2,6 → 1,6 s | 0,65 | — | 40 |
@@ -26,7 +28,7 @@ Proposta para o dono aprovar **fase a fase**. Decisões 93, 95, 97, 101, 103 (du
 | Bosque 10 | 5:00 + chefe | Gosma 45, Cog. 20, Jav. 20, G. Grande 15 → 120 s: 30/20/25/25 | 2,3 → 1,1 s | 0,90 | **Rei Gosma** (HP ~538) | 100 |
 | *Cripta (extra, sem mudança)* | *5:00 + chefe* | *6 tipos + Guardião aos 2:30* | *2,4 → 0,9 s* | *1,00* | *Senhor Obsidiana (HP ~623)* | *100* |
 
-Negrito = estreia (decisão 101). A Cripta segue mais difícil que o Bosque 10 em HP, ritmo, tipos e mini-chefe (mesma duração desde a decisão 103) (o ajuste da Cripta fácil, `qa-M9`, fica para o M11, decisão 98).
+Negrito = estreia (decisão 101). Capítulo 0 (decisão 106): ouro da 1ª vitória proporcional à duração na escala do Bosque 1 (30 por 3:00); itens no drop da vitória `itemDrops` 0 / 0 / 1; chão `floor_training`; `forest_1` libera após `training_3`. A Cripta segue mais difícil que o Bosque 10 em HP, ritmo, tipos e mini-chefe (mesma duração desde a decisão 103) (o ajuste da Cripta fácil, `qa-M9`, fica para o M11, decisão 98).
 
 ## Inimigos novos
 
@@ -49,5 +51,6 @@ Todas as mecânicas usam comportamentos que já existem (`front_shield`, `explod
 ## Campos novos da fase (para o AG01, T-107)
 - `hpMult` (opcional, padrão 1): HP = max(minHp, round(HP_base(w) · M_k · hpMult)).
 - `spawn` (opcional, padrão `realtime.json` `spawn`): `firstSpawnSec`, `startIntervalSec`, `endIntervalSec`, `rampSec` (= duração).
-- `timing.bossAtSec = durationSec` nas fases 5, 10 e no Campo; `null` nas outras. `minibossAtSec` sempre `null` no Bosque.
-- `totalWaves` = duração/20 + 2 (a onda equivalente cobre a fase; o chefe usa a última onda para o HP).
+- `timing.bossAtSec = durationSec` nas fases 5, 10 e no Treino 3; `null` nas outras. `minibossAtSec` sempre `null` no Bosque e no Capítulo 0.
+- `totalWaves` = ⌈duração/20⌉ + 2 (a onda equivalente cobre a fase; o chefe usa a última onda para o HP).
+- `itemDrops` (opcional, decisão 106): `0` = sem item, `1` = exatamente 1; ausente = regra da decisão 105 (com chefe 1–2, sem chefe 1).

@@ -202,6 +202,8 @@ export interface ArenaDef {
 /** Tipo de fase: avulsa de treino, fase de capítulo ou extra fora de capítulo (Cripta, decisão 96). */
 export type StageKind = 'training' | 'chapter' | 'extra';
 export const STAGE_KINDS: readonly StageKind[] = ['training', 'chapter', 'extra'];
+/** Valores aceitos em `StageDef.itemDrops` (decisão 106). */
+export const ITEM_DROP_COUNTS: readonly number[] = [0, 1];
 
 /** Tempos da fase no tempo real (substituem os de `realtime.json`). null = sem miniboss/chefe (decisão 95). */
 export interface StageTiming {
@@ -262,6 +264,11 @@ export interface StageDef extends StageContentDef {
   readonly hpMult?: number;
   /** Ritmo de nascimento da fase (substitui `realtime.json` `spawn`). Ausente = o de `realtime.json` (T-106). */
   readonly spawn?: StageSpawn;
+  /**
+   * Itens no drop da vitória (decisão 106): 0 = sem item; 1 = exatamente 1 item.
+   * Ausente = regra padrão (com chefe 1–2, sem chefe 1; decisão 105).
+   */
+  readonly itemDrops?: number;
   /** Números provisórios, a definir na task indicada (ex.: "T-106"). */
   readonly placeholder?: string;
 }
@@ -269,7 +276,7 @@ export interface StageDef extends StageContentDef {
 /** Capítulo = grupo ordenado de fases (decisão 92). */
 export interface CampaignChapterDef {
   readonly id: string;
-  /** Número exibido ("Capítulo 1"). */
+  /** Número exibido ("Capítulo 1"); 0 = Campo de treino (decisão 106). */
   readonly number: number;
   readonly name: string;
   readonly stageIds: readonly string[];
@@ -501,7 +508,7 @@ export function validateStages(data: GameData): string[] {
     const p = `campaignChapters.${key}`;
     if (ch.id !== key) errs.push(`${p}: id "${ch.id}" difere da chave`);
     if (!ch.name) errs.push(`${p}: name vazio`);
-    if (!Number.isInteger(ch.number) || ch.number < 1 || numbers.has(ch.number)) errs.push(`${p}.number inválido ou repetido`);
+    if (!Number.isInteger(ch.number) || ch.number < 0 || numbers.has(ch.number)) errs.push(`${p}.number inválido ou repetido`);
     numbers.add(ch.number);
     if (!Array.isArray(ch.stageIds) || ch.stageIds.length === 0) errs.push(`${p}.stageIds vazio`);
     for (const id of ch.stageIds ?? []) {
@@ -527,6 +534,7 @@ export function validateStages(data: GameData): string[] {
         if (v !== null && !(isPosNum(v) && v <= t.durationSec)) errs.push(`${p}.timing.${k} fora de (0, durationSec]`);
       }
     }
+    if (s.itemDrops !== undefined && !ITEM_DROP_COUNTS.includes(s.itemDrops)) errs.push(`${p}.itemDrops deve ser 0 ou 1`);
     if (s.hpMult !== undefined && !isPosNum(s.hpMult)) errs.push(`${p}.hpMult deve ser número > 0`);
     if (s.spawn !== undefined) {
       const sp = s.spawn;

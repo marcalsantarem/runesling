@@ -84,7 +84,7 @@ export function stageBoss(game: GameData, stageId: string): string | undefined {
   return undefined;
 }
 
-/** Trilha do mapa (decisão 97): um nó por fase, de baixo (Campo de treino) para cima (fase extra). */
+/** Trilha do mapa (decisão 97): um nó por fase, de baixo (Capítulo 0) para cima (fase extra). */
 export const TRAIL_STEP = 84;
 export const TRAIL_GAP = 46;
 export const TRAIL_PAD = 56;
@@ -110,7 +110,8 @@ export function trailLayout(order: readonly StageDef[]): { points: TrailPoint[];
   order.forEach((s, i) => {
     const group = s.kind === 'chapter' ? `c:${s.chapterId ?? ''}` : s.kind;
     let header: string | null = null;
-    if (i > 0 && group !== prevGroup && s.kind !== 'training') {
+    // Todo grupo novo tem cabeçalho, inclusive o 1º (Capítulo 0 · Campo de treino, decisão 106).
+    if (group !== prevGroup) {
       header = s.kind === 'extra' ? t('stage.extraShort') : stageChapterTitle(s.id).toUpperCase();
       y += TRAIL_GAP;
     }
