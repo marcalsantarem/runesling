@@ -10,6 +10,7 @@ import {
   cutBackground,
   ingest,
   loadManifest,
+  makeSeamless,
   normalizeSprite,
   normalizeUiPiece,
   packAtlas,
@@ -143,6 +144,43 @@ describe('recorte de fundo', () => {
     const { px } = await rgba(await cutBackground(img));
     expect(px(10, 10)[3]).toBe(0);
     expect(px(200, 200)[3]).toBe(255);
+  });
+});
+
+describe('chão tileável (T-118)', () => {
+  it('makeSeamless: some a emenda das bordas, preserva o miolo e o tom médio', async () => {
+    // Degradê horizontal + listras verticais: borda esquerda escura, direita clara (emenda forte).
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><defs><linearGradient id="g"><stop offset="0" stop-color="#101820"/><stop offset="1" stop-color="#90a0b0"/></linearGradient></defs><rect width="256" height="256" fill="url(#g)"/><rect x="0" y="40" width="256" height="12" fill="#304050"/></svg>`;
+    const src = await sharp(Buffer.from(svg)).png().toBuffer();
+    const a = await rgba(src);
+    const b = await rgba(await makeSeamless(src, { blend: 32 }));
+    expect(b.info.width).toBe(256);
+    expect(b.info.height).toBe(256);
+    const seam = (r: Awaited<ReturnType<typeof rgba>>) => {
+      let d = 0;
+      for (let y = 0; y < 256; y++) d += Math.abs(r.px(0, y)[0] - r.px(255, y)[0]) + Math.abs(r.px(y, 0)[0] - r.px(y, 255)[0]);
+      return d / 512;
+    };
+    expect(seam(a)).toBeGreaterThan(60);
+    expect(seam(b)).toBeLessThan(4);
+    expect(Math.abs(b.px(128, 128)[0] - a.px(128, 128)[0])).toBeLessThanOrEqual(3);
+    const mean = (r: Awaited<ReturnType<typeof rgba>>) => {
+      let m = 0;
+      for (let i = 0; i < r.data.length; i += 4) m += r.data[i]!;
+      return m / (256 * 256);
+    };
+    expect(Math.abs(mean(b) - mean(a))).toBeLessThan(1);
+  });
+
+  it('manifesto real: os 4 chãos usam o preset floor_tile com emenda', () => {
+    const root = fileURLToPath(new URL('../..', import.meta.url));
+    const { items } = loadManifest(resolvePaths({ root }));
+    const floors = items.filter((it) => it.preset === 'floor_tile').map((it) => it.key).sort();
+    expect(floors).toEqual(['floor_crypt', 'floor_forest', 'floor_slime_field', 'floor_training']);
+    for (const it of items.filter((i) => i.preset === 'floor_tile')) {
+      expect(it.seamless?.blend).toBe(110);
+      expect(it.removeBg).toBe(false);
+    }
   });
 });
 

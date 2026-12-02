@@ -74,6 +74,8 @@ export function loadManifest(paths) {
       enclosedMinArea: it.enclosedMinArea ?? preset.enclosedMinArea ?? null,
       eraseHaze: it.eraseHaze ?? null,
       despill: it.despill ?? preset.despill ?? null,
+      // Chão tileável (T-118): { blend } = faixa de mescla da emenda, em px da imagem raw.
+      seamless: it.seamless !== undefined ? it.seamless : (preset.seamless ?? null),
       nineSlice: it.nineSlice !== undefined ? it.nineSlice : (preset.nineSlice ?? null),
       // Peça inteira de UI: margem transparente (fração do lado) e grupo de trim compartilhado
       // (mesmo recorte para peças que precisam alinhar, ex.: som liga/desliga).
@@ -361,6 +363,45 @@ export async function cutBackground(input, opts = {}) {
   return sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
 }
 
+/**
+ * Emenda de chão tileável (T-118; antes feita à mão na T-110). Desloca meia peça (as bordas
+ * passam a ser o miolo, contínuo ao repetir), mescla essa versão nas bordas numa faixa de
+ * `blend` px com smoothstep, preserva o contraste na faixa e repõe o tom médio original.
+ */
+export async function makeSeamless(input, opts = {}) {
+  const { data, info } = await sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width, H = info.height, C = info.channels;
+  const blend = Math.max(1, Math.min(opts.blend ?? 110, Math.floor(Math.min(W, H) / 2)));
+  const hx = Math.floor(W / 2), hy = Math.floor(H / 2);
+  const mean = new Float64Array(C);
+  for (let i = 0; i < data.length; i++) mean[i % C] += data[i];
+  for (let c = 0; c < C; c++) mean[c] /= W * H;
+  const ramp = (d) => {
+    const t = Math.min(1, Math.max(0, 1 - d / blend));
+    return t * t * (3 - 2 * t);
+  };
+  const tmp = new Float64Array(data.length);
+  const outMean = new Float64Array(C);
+  for (let y = 0; y < H; y++) {
+    const wy = ramp(Math.min(y, H - 1 - y));
+    const sy = (y + hy) % H;
+    for (let x = 0; x < W; x++) {
+      const w = Math.max(wy, ramp(Math.min(x, W - 1 - x)));
+      const norm = 1 / Math.sqrt((1 - w) * (1 - w) + w * w);
+      const i = (y * W + x) * C, j = (sy * W + ((x + hx) % W)) * C;
+      for (let c = 0; c < C; c++) {
+        const v = mean[c] + ((1 - w) * (data[i + c] - mean[c]) + w * (data[j + c] - mean[c])) * norm;
+        tmp[i + c] = v;
+        outMean[c] += v;
+      }
+    }
+  }
+  const out = Buffer.alloc(data.length);
+  for (let c = 0; c < C; c++) outMean[c] = mean[c] - outMean[c] / (W * H);
+  for (let i = 0; i < data.length; i++) out[i] = Math.max(0, Math.min(255, Math.round(tmp[i] + outMean[i % C])));
+  return sharp(out, { raw: { width: W, height: H, channels: C } }).png().toBuffer();
+}
+
 function readJson(f, fallback) {
   try {
     return JSON.parse(readFileSync(f, 'utf8'));
@@ -385,6 +426,7 @@ export async function cutAll(paths, opts = {}, log = console) {
     if (it.enclosedMinArea != null) fine.push(it.enclosedMinArea);
     if (it.eraseHaze) fine.push(it.eraseHaze);
     if (it.despill) fine.push({ despill: it.despill });
+    if (it.seamless) fine.push({ seamless: it.seamless });
     const hash = sha(buf, JSON.stringify([CUT_VERSION, it.removeBg, it.bgColor, ...fine]));
     if (cache[it.key] === hash && existsSync(it.cut)) {
       report.skipped.push(it.key);
@@ -400,6 +442,9 @@ export async function cutAll(paths, opts = {}, log = console) {
           despill: it.despill ?? undefined,
         }));
       report.cut.push(it.key);
+    } else if (it.seamless) {
+      writeFileSync(it.cut, await makeSeamless(buf, { blend: it.seamless.blend }));
+      report.copied.push(it.key);
     } else {
       await sharp(buf).png().toFile(it.cut);
       report.copied.push(it.key);
