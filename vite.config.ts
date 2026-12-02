@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 
 /** Web App Manifest (decisão 7). Ícones gerados de `art-source/app/app_icon.png` (fora do build, T-042) por `npm run icons:pwa` (provisórios sem ele). */
@@ -64,7 +64,23 @@ export function versionPrecacheEntries<T extends { url: string; revision: string
   });
 }
 
+/**
+ * `index.html`: toda URL `/assets/<arquivo público>` (ex.: `ui_map_bg.webp` no fundo de fora do palco)
+ * ganha `?v=<hash>`, como os assets pedidos pelo jogo (T-121/T-135). URL que já tem `?` fica igual.
+ */
+export function versionIndexHtml(html: string, versions: Record<string, string>): string {
+  return html.replace(/(\/assets\/)([\w./-]+?\.[a-z0-9]+)(?![\w.?/-])/gi, (m, pre: string, rel: string) => {
+    const v = versions[rel];
+    return v ? `${pre}${rel}?v=${v}` : m;
+  });
+}
+
 const publicAssetVersions = hashPublicAssets();
+
+const versionIndexHtmlPlugin: Plugin = {
+  name: 'rs-version-index-html',
+  transformIndexHtml: { order: 'pre', handler: (html) => versionIndexHtml(html, publicAssetVersions) },
+};
 
 export default defineConfig({
   base: './',
@@ -82,6 +98,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1600,
   },
   plugins: [
+    versionIndexHtmlPlugin,
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registro em main.ts via virtual:pwa-register (T-034)

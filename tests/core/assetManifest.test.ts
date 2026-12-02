@@ -5,13 +5,17 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ASSET_VERSIONS,
   AVAILABLE_ASSETS,
+  buildOptionalAssets,
   OPTIONAL_ASSETS,
   planAssetLoads,
   queueOptionalAssets,
+  stageFloorKeys,
   versionedAsset,
 } from '../../src/core/assetManifest';
+import stagesJson from '../../src/data/stages.json';
+import { iconPath } from '../../src/ui/dom';
 import { assetUrl } from '../../src/ui/assetUrl';
-import { hashPublicAssets, listPublicAssets, versionPrecacheEntries } from '../../vite.config';
+import { hashPublicAssets, listPublicAssets, versionIndexHtml, versionPrecacheEntries } from '../../vite.config';
 
 const ALL = [
   'atlases/enemies.webp',
@@ -28,7 +32,7 @@ function fakeLoader() {
 
 describe('carregamento condicional de assets (T-029)', () => {
   it('cataloga as texturas do contrato do M4', () => {
-    expect(OPTIONAL_ASSETS.map((a) => a.key)).toEqual(['enemies', 'icons', 'floor_crypt', 'floor_training', 'floor_forest', 'wall_trim_crypt']);
+    expect(OPTIONAL_ASSETS.map((a) => a.key)).toEqual(['enemies', 'icons', 'floor_crypt', 'floor_training', 'floor_forest', 'wall_trim_crypt', 'floor_slime_field']);
   });
 
   it('sem nenhum arquivo, não enfileira nada', () => {
@@ -128,5 +132,48 @@ describe('versão dos assets na URL (T-120)', () => {
     expect(rule('/build/*')).toBe('public, max-age=31536000, immutable');
     expect(rule('/assets/*')).toBe('public, max-age=0, must-revalidate');
     expect(toml.match(/immutable/g)).toHaveLength(1);
+  });
+});
+
+describe('chão de cada fase entra no manifesto (T-135)', () => {
+  const publicAssets = listPublicAssets();
+
+  it('todo `theme.floorTile` de stages.json está no catálogo e tem arquivo em public/assets/tiles', () => {
+    const floors = stageFloorKeys();
+    expect(floors).toContain('floor_slime_field');
+    for (const key of floors) {
+      const a = OPTIONAL_ASSETS.find((x) => x.key === key);
+      expect(a, key).toEqual({ kind: 'image', key, texture: `tiles/${key}.webp` });
+      expect(publicAssets, key).toContain(`tiles/${key}.webp`);
+    }
+    expect(planAssetLoads(publicAssets).map((a) => a.key)).toEqual(expect.arrayContaining(floors));
+  });
+
+  it('chão novo vira imagem em tiles/ sem duplicar os fixos', () => {
+    const cat = buildOptionalAssets(['floor_crypt', 'floor_x', 'floor_x']);
+    expect(cat.filter((a) => a.key === 'floor_crypt')).toHaveLength(1);
+    expect(cat.filter((a) => a.key === 'floor_x')).toEqual([{ kind: 'image', key: 'floor_x', texture: 'tiles/floor_x.webp' }]);
+    expect(stageFloorKeys([{ theme: { floorTile: 'a' } }, {}, { theme: { floorTile: 'a' } }])).toEqual(['a']);
+    expect(Object.keys(stagesJson).length).toBeGreaterThan(0);
+  });
+});
+
+describe('ícones avulsos e index.html com ?v= (T-135, T-121)', () => {
+  it('iconPath leva a versão do conteúdo', () => {
+    expect(iconPath('item_x', { 'icons/item_x.webp': 'abc123' })).toMatch(/assets\/icons\/item_x\.webp\?v=abc123$/);
+    expect(iconPath('item_x', {})).toMatch(/assets\/icons\/item_x\.webp$/);
+  });
+
+  it('versionIndexHtml versiona /assets/<arquivo> conhecido e deixa o resto igual', () => {
+    const v = { 'ui/ui_map_bg.webp': 'h1' };
+    expect(versionIndexHtml("url('/assets/ui/ui_map_bg.webp') center", v)).toBe("url('/assets/ui/ui_map_bg.webp?v=h1') center");
+    expect(versionIndexHtml("url('/assets/ui/outro.webp')", v)).toBe("url('/assets/ui/outro.webp')");
+    expect(versionIndexHtml("url('/assets/ui/ui_map_bg.webp?v=x')", v)).toBe("url('/assets/ui/ui_map_bg.webp?v=x')");
+  });
+
+  it('o index.html real tem o ui_map_bg versionado no build', () => {
+    const html = readFileSync(join(import.meta.dirname, '../../index.html'), 'utf8');
+    const out = versionIndexHtml(html, hashPublicAssets());
+    expect(out).toMatch(/\/assets\/ui\/ui_map_bg\.webp\?v=[0-9a-f]{10}/);
   });
 });

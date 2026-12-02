@@ -3,6 +3,8 @@
  * O Vite grava em `__RS_ASSETS__` a lista dos arquivos que existem em `public/assets/`
  * (caminhos relativos a essa pasta); a Boot só carrega o que existe, sem 404 no console.
  */
+import stagesJson from '../data/stages.json';
+
 declare const __RS_ASSETS__: readonly string[] | undefined;
 declare const __RS_ASSET_VERSIONS__: Readonly<Record<string, string>> | undefined;
 
@@ -24,15 +26,41 @@ export type OptionalAsset = AtlasAsset | ImageAsset;
 /** Pasta pública dos assets (relativa a `base: './'`). */
 export const ASSET_BASE = 'assets/';
 
-export const OPTIONAL_ASSETS: readonly OptionalAsset[] = [
+const BASE_ASSETS: readonly OptionalAsset[] = [
   { kind: 'atlas', key: 'enemies', texture: 'atlases/enemies.webp', data: 'atlases/enemies.json' },
   { kind: 'atlas', key: 'icons', texture: 'atlases/icons.webp', data: 'atlases/icons.json' },
   { kind: 'image', key: 'floor_crypt', texture: 'tiles/floor_crypt.webp' },
-  // Chão por fase (`theme.floorTile`); sem o arquivo, a arena usa o da Cripta.
   { kind: 'image', key: 'floor_training', texture: 'tiles/floor_training.webp' },
   { kind: 'image', key: 'floor_forest', texture: 'tiles/floor_forest.webp' },
   { kind: 'image', key: 'wall_trim_crypt', texture: 'tiles/wall_trim_crypt.webp' },
 ];
+
+/** Chãos pedidos pelas fases (`theme.floorTile` em `stages.json`), sem repetição (T-135). */
+export function stageFloorKeys(stages: readonly { theme?: { floorTile?: string } }[] = Object.values(stagesJson)): string[] {
+  const keys: string[] = [];
+  for (const s of stages) {
+    const k = s.theme?.floorTile;
+    if (k && !keys.includes(k)) keys.push(k);
+  }
+  return keys;
+}
+
+/**
+ * Catálogo: os fixos e, depois, todo chão de fase que ainda não está nele (`tiles/<floorTile>.webp`).
+ * Assim um chão novo em `stages.json` carrega sem mexer aqui (T-135); sem o arquivo, a arena usa o da Cripta.
+ */
+export function buildOptionalAssets(
+  floorKeys: readonly string[] = stageFloorKeys(),
+  base: readonly OptionalAsset[] = BASE_ASSETS,
+): OptionalAsset[] {
+  const out = [...base];
+  for (const key of floorKeys) {
+    if (!out.some((a) => a.key === key)) out.push({ kind: 'image', key, texture: `tiles/${key}.webp` });
+  }
+  return out;
+}
+
+export const OPTIONAL_ASSETS: readonly OptionalAsset[] = buildOptionalAssets();
 
 /** Arquivos presentes em `public/assets/` no momento do build/dev (vazio fora do Vite). */
 export const AVAILABLE_ASSETS: readonly string[] =

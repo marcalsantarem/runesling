@@ -25,7 +25,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-089 | (BRF-083) Ressalvas menores do QA do M8: revelação do drop do chefe por cima do Fim de run (`src/ui/index.ts`); linha "Runa inicial" da gaveta com ▲ em vez de "·" (`src/ui/equipment.ts`); linha "Fusão n/3" na revelação (`src/ui/itemReveal.ts`) (tam. P) | — | AG02 | feita |
 | T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos e chefes nascem sob a faixa do topo (chefes em `y: 76` em `src/data/stages.json`); combo atrás do Fim de run (tam. P) | — | AG02 + AG01 | a fazer |
 | T-118 | Esteira de arte com opção de emenda para chão (tileável); hoje a correção dos chãos do M10 foi feita fora da esteira e um `assets:all --force` a desfaz (tam. P) | — | AG08 | a fazer |
-| T-121 | `index.html:47` usa `/assets/ui/ui_map_bg.webp` sem `?v=`: fica fora do precache e sem versão (achado da T-120) (tam. P) | — | AG02 | a fazer |
+| T-121 | `index.html:47` usa `/assets/ui/ui_map_bg.webp` sem `?v=`: fica fora do precache e sem versão (achado da T-120) (tam. P) | — | AG02 | feita (na T-135) |
 | T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | — | AG06 | a fazer |
 | T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
 
@@ -187,7 +187,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-132 | (BRF-118) Após vitória, seleção pula para a fase recém-liberada (decisão 111) (tam. P) | M10 | AG02 | feita |
 | T-133 | (BRF-119) Botão "Próxima fase" no Fim de run, só quando a vitória acabou de liberar a próxima; "Jogar de novo" repete a fase jogada (decisão 114) (tam. P) | M10 | AG02 | feita |
 | T-134 | (BRF-121) Velocidade: normais +30%, chefes e mini-chefes +15% (decisão 115) (tam. P) | M10 | AG01 | feita |
-| T-135 | (BRF-124) Chão do Campo das Gosmas não carrega: `floor_slime_field` falta em `src/core/assetManifest.ts`; juntar a T-121 (ícones avulsos sem `?v=`, `src/ui/dom.ts:231`, `index.html:47`) (tam. P) | M10 | AG07 | em andamento |
+| T-135 | (BRF-124) Chão do Campo das Gosmas não carrega: `floor_slime_field` falta em `src/core/assetManifest.ts`; juntar a T-121 (ícones avulsos sem `?v=`, `src/ui/dom.ts:231`, `index.html:47`) (tam. P) | M10 | AG07 | feita (fecha a T-121) |
 | T-136 | (BRF-125) Revelação diz "CHEFE DERROTADO" em fase sem chefe (`src/match/Match.ts:216`); anel do Cogumelo-Avô sai com 2 em vez de 4 quando ele está no alto (`src/match/enemyRealtime.ts:94,101`) (tam. P) | M10 | AG01 | em andamento |
 | T-137 | (BRF-126) Monstros visíveis desde o segundo 1 da partida (decisão 116) (tam. P) | M10 | AG01 | em andamento |
 | T-111 | (BRF-122) Versão 0.11.0 (tam. P) | M10 | AG07 | feita |

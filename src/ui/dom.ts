@@ -1,5 +1,5 @@
 /** Helpers mínimos de DOM da UI (sem framework). Texto sempre por `textContent`. */
-import { AVAILABLE_ASSETS } from '../core/assetManifest';
+import { ASSET_VERSIONS, AVAILABLE_ASSETS, versionedAsset } from '../core/assetManifest';
 import { assetUrl } from './assetUrl';
 
 export interface ElOptions {
@@ -226,9 +226,9 @@ export function atlasFrame(node: HTMLElement, atlas: string, frame: string): voi
     .catch(() => undefined);
 }
 
-/** Caminho do ícone avulso da UI (contrato M4): `public/assets/icons/<iconKey>.webp`. */
-export function iconPath(iconKey: string): string {
-  return `${import.meta.env.BASE_URL}assets/icons/${iconKey}.webp`;
+/** Caminho do ícone avulso da UI (contrato M4): `public/assets/icons/<iconKey>.webp`, com `?v=` (T-135). */
+export function iconPath(iconKey: string, versions: Readonly<Record<string, string>> = ASSET_VERSIONS): string {
+  return `${import.meta.env.BASE_URL}assets/${versionedAsset(`icons/${iconKey}.webp`, versions)}`;
 }
 
 /** Arquivos em `public/assets/` conhecidos no build (T-031): só pedimos ícones que existem. */
