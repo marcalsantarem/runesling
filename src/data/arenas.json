@@ -13,5 +13,24 @@
     "rings": [
       { "x": 180, "y": 342, "r": 21 }
     ]
+  },
+  "arena_training_empty": {
+    "id": "arena_training_empty",
+    "launch": { "x": 180, "y": 468 },
+    "barrierY": 436,
+    "bumpers": [],
+    "pillars": [],
+    "rings": []
+  },
+  "arena_training_rings": {
+    "id": "arena_training_rings",
+    "launch": { "x": 180, "y": 468 },
+    "barrierY": 436,
+    "bumpers": [],
+    "pillars": [],
+    "rings": [
+      { "x": 76, "y": 282, "r": 21 },
+      { "x": 284, "y": 282, "r": 21 }
+    ]
   }
 }
