@@ -12,18 +12,35 @@ const ptBR = {
   'menu.tab.talents': 'TALENTOS',
   'menu.tab.items': 'EQUIPAMENTOS',
   'menu.play': 'JOGAR',
-  'menu.chapter': 'Capítulo {n}',
-  'menu.locked': 'TRANCADO',
   'menu.stat.atk': 'ATK',
   'menu.stat.hp': 'HP',
   'menu.stat.orbs': 'ORBES',
   'menu.stat.crit': 'CRIT',
   'menu.startStats': 'Atributos iniciais',
-  'menu.boss': 'Chefe: {name}',
   'menu.record': 'RECORDE',
   'menu.recordAria': 'Recorde: {time} sobrevividos',
   'menu.recordBossAria': 'Recorde: {time} sobrevividos. Chefe da Cripta já vencido',
   'menu.tabBadgeLabel': '{count} talentos disponíveis para comprar',
+  'menu.stageWon': 'VENCIDA',
+  'menu.stageNew': 'NOVA',
+  'menu.stageLocked': 'TRANCADA',
+  'menu.stageAria': '{name}: {state}',
+  'menu.stageAriaBoss': '{name}: {state}. Chefe: {boss}',
+  'menu.stageCaption': '{name} · Chefe: {boss}',
+  'menu.stageList': 'Fases',
+
+  // M10 (decisões 92, 93, 96, 100): capítulos e fases.
+  'stage.phase': 'Fase {n}',
+  'stage.full': '{chapter} — Fase {n}',
+  'stage.extra': 'Fase extra · {name}',
+  'stage.extraShort': 'FASE EXTRA',
+
+  // Dicas da 1ª vez (decisões 93 e 106): só na Fase 1 do Campo de treino, enquanto ela não foi vencida.
+  'tips.aim': 'Mire arrastando o dedo na arena e solte para lançar o orbe.',
+  'tips.reload': 'Depois do disparo vem a recarga: espere e lance de novo.',
+  'tips.xp': 'Abates dão XP. Ao subir de nível, escolha uma runa no Draft.',
+  'tips.boss': 'Chefe! Derrote-o para vencer a fase.',
+  'tips.label': 'Dica',
 
   'settings.label': 'Configurações',
   'settings.title': 'CONFIGURAÇÕES',
@@ -148,7 +165,7 @@ const ptBR = {
   'items.endLabel': '{name} ({rarity})',
 
   'reveal.src.miniboss': 'MINI-CHEFE DERROTADO',
-  'reveal.src.boss': 'CHEFE DERROTADO',
+  'reveal.src.boss': 'FASE CONCLUÍDA',
   'reveal.src.fuse': 'FUSÃO',
   'reveal.src.chest': 'BAÚ ABERTO',
   'reveal.title': 'Item ganho',
@@ -172,7 +189,7 @@ const ptBR = {
   'hud.crit': 'CRIT',
   'hud.critValue': '{pct}%',
   'hud.speed.1': '1×',
-  'hud.speed.2': '1,5×',
+  'hud.speed.2': '2×',
   'hud.speedLabel': 'Alternar velocidade (atual {speed})',
   'hud.recall': 'RECOLHER',
   'hud.pause': 'Pausar',
@@ -190,6 +207,8 @@ const ptBR = {
   'run.bannerWave': 'ONDA {wave}/{total}',
   'run.bannerBoss': 'CHEFE FINAL: {name}',
   'run.bannerMiniBoss': 'MINI-CHEFE: {name}',
+  /** Fim do tempo em fase sem chefe (decisão 112): o banner fica até o fim da run. */
+  'run.bannerClearRest': 'Derrote os inimigos restantes',
 
   'fx.ring': '×2!',
   'fx.blocked': 'ESCUDO',
@@ -208,6 +227,10 @@ const ptBR = {
   'synergy.core': 'Arcana',
 
   'end.victory': 'CRIPTA CONQUISTADA',
+  'end.victoryStage': 'FASE VENCIDA',
+  'end.victorySubStage': '{name} vencida. O ouro foi para o banco.',
+  'end.firstWin': '1ª vitória: +{gold} ouro',
+  'end.unlocked': 'Fase liberada: {name}',
   'end.defeat': 'BARREIRA ROMPIDA',
   'end.victorySub': 'O capítulo foi vencido. O ouro foi para o banco.',
   'end.defeatSub': 'Fortaleça seus talentos e tente de novo.',
@@ -224,6 +247,7 @@ const ptBR = {
   'end.items': 'ITENS GANHOS',
   'end.menu': 'MENU',
   'end.again': 'JOGAR DE NOVO',
+  'end.next': 'PRÓXIMA FASE',
 
   'pause.title': 'PAUSA',
   'pause.resume': 'CONTINUAR',
@@ -300,8 +324,51 @@ export function enemyName(id: string): string {
   return loadGameData().enemies[id]?.name ?? id;
 }
 
+/** Nome do capítulo (`campaignChapters`), da fase (`stages`) ou do alias antigo (`chapters`). */
 export function chapterName(id: string): string {
-  return loadGameData().chapters[id]?.name ?? id;
+  const d = loadGameData();
+  return d.campaignChapters[id]?.name ?? d.stages[id]?.name ?? d.chapters[id]?.name ?? id;
+}
+
+/** Número da fase dentro do capítulo (1..N), ou null fora de capítulo. */
+export function stageNumber(id: string): number | null {
+  const d = loadGameData();
+  const s = d.stages[id];
+  const ch = s?.chapterId ? d.campaignChapters[s.chapterId] : undefined;
+  const i = ch ? ch.stageIds.indexOf(id) : -1;
+  return i >= 0 ? i + 1 : null;
+}
+
+/** Nome curto no mapa: "Fase N" no capítulo (decisão 100); senão o nome da fase. */
+export function stageShortName(id: string): string {
+  const n = stageNumber(id);
+  if (n !== null) return t('stage.phase', { n });
+  const s = loadGameData().stages[id];
+  return s?.name ?? id;
+}
+
+/** Nome completo: "Campo das Gosmas — Fase N" no capítulo; senão o nome da fase. */
+export function stageFullName(id: string): string {
+  const n = stageNumber(id);
+  const s = loadGameData().stages[id];
+  if (n !== null && s?.chapterId) return t('stage.full', { chapter: chapterName(s.chapterId), n });
+  return stageShortName(id);
+}
+
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+export function roman(n: number): string {
+  // Capítulo 0 (Campo de treino, decisão 106) fica "0".
+  return ROMAN[n] || String(n);
+}
+
+/** Título da fita do mapa: capítulo da fase (inclui "Capítulo 0 · Campo de treino") ou "Fase extra · nome". */
+export function stageChapterTitle(id: string): string {
+  const d = loadGameData();
+  const s = d.stages[id];
+  const ch = s?.chapterId ? d.campaignChapters[s.chapterId] : undefined;
+  if (ch) return t('app.subtitle', { n: roman(ch.number), name: ch.name });
+  if (s?.kind === 'extra') return t('stage.extra', { name: s.name });
+  return stageShortName(id);
 }
 
 export function itemName(id: string, rarity: ItemRarity): string {

@@ -127,6 +127,8 @@ export class EnemyView {
   private hp = NaN;
   private hpDigits = 0;
   private cd = NaN;
+  /** Raio em jogo (`en.r`). */
+  private readonly r: number;
   private burning = false;
   /** Frames de hit-flash restantes e squash elástico (GDD §6.3, decisão 41). */
   private flash = 0;
@@ -138,7 +140,9 @@ export class EnemyView {
   constructor(scene: Phaser.Scene, en: EnemyState, res: number, reducedMotion = false, realtime = false) {
     this.spring.reduced = reducedMotion;
     const def = en.def;
-    const r = def.radius;
+    // Raio em jogo (decisão 113: `radius` × `enemyScale`); sprite e área de acerto juntos.
+    const r = en.r;
+    this.r = r;
     this.id = en.id;
     this.def = def;
     this.root = scene.add.container(en.x, en.y).setDepth(DEPTH_ENEMY);
@@ -154,7 +158,7 @@ export class EnemyView {
       this.body = scene.add.image(0, 0, ATLAS_ENEMIES, def.spriteKey);
       this.body.setScale(medallionScale(r, this.body.frame.realWidth, isHorned(def)));
     } else {
-      const h = bodyHalfSize(def);
+      const h = bodyHalfSize(def) * (r / def.radius);
       this.body = scene.add.image(0, 0, enemyBodyTexture(scene, def, res)).setDisplaySize(h * 2, h * 2);
     }
     this.root.add(this.body);
@@ -191,7 +195,7 @@ export class EnemyView {
   }
 
   get radius(): number {
-    return this.def.radius;
+    return this.r;
   }
 
   /** Acerto: hit-flash branco (50 ms). O squash vem de `impact` (o FxDirector chama os dois). */
@@ -221,7 +225,7 @@ export class EnemyView {
     if (this.aura && this.burning !== en.burning) {
       this.burning = en.burning;
       this.aura.setTexture(en.burning ? this.burnKey : this.bossKey).setVisible(en.burning || !!this.def.isBoss);
-      const s = (this.def.radius + 16) * 2;
+      const s = (this.r + 16) * 2;
       this.aura.setDisplaySize(s, s);
     }
 
@@ -233,7 +237,7 @@ export class EnemyView {
       if (txt.length !== this.hpDigits) {
         this.hpDigits = txt.length;
         const w = Math.max(32, txt.length * 7 + 10);
-        const r = this.def.radius;
+        const r = this.r;
         this.plate.clear().fillStyle(COLOR.plate, 0.85).fillRoundedRect(-w / 2, r - 13, w, 14, 6);
       }
     }

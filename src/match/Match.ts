@@ -3,10 +3,11 @@
  * Fluxo: aim → launch() → flight (step() por frame; recall()) → fim de turno → próxima onda / draft / won / lost.
  * Buffer de eventos do combate: válido até a próxima chamada de launch/step/recall/pickPerk.
  */
-import { CombatResolver, type RealtimeTimers, type TurnOutcome } from '../core/CombatResolver';
+import { CombatResolver, type CombatEvent, type RealtimeTimers, type TurnOutcome } from '../core/CombatResolver';
 import { PhysicsEngine } from '../core/PhysicsEngine';
-import type { ArenaDef, ChapterDef, DropSource, GameData, PerkId, RealtimeDef } from '../data/types';
+import type { ArenaDef, DropSource, GameData, PerkId, RealtimeDef } from '../data/types';
 import { rollDrop, type ItemRef } from '../meta/items';
+import { EnemyRealtimeBehaviors } from './enemyRealtime';
 import { emptyRunItems, type RunItems } from './loadout';
 import type { Arena, PhysicsConfig } from './physicsTypes';
 import {
@@ -17,6 +18,7 @@ import {
   killXp,
   orbsPerShot,
   RealtimeSpawner,
+  type MatchStage,
   realtimeTiming,
   type RealtimeArrival,
   type RealtimeTiming,
@@ -55,6 +57,7 @@ export function physicsConfigFromRules(data: GameData): Partial<PhysicsConfig> {
 
 /** Frame lógico (s) na velocidade 1× (decisão 27: rules.speed.multipliers[0] ciclos por frame a 60 Hz). */
 const FRAME_SEC = 1 / 60;
+const NO_EVENTS: readonly CombatEvent[] = [];
 
 export interface MatchOptions {
   /** Modo tempo real (T-091, `?modo=tempo`): sem turnos, sem ondas de draft. Omitido = modo por ondas. */
@@ -69,7 +72,13 @@ export class Match {
   readonly combat: CombatResolver;
   readonly arenaDef: ArenaDef;
   private readonly data: GameData;
-  private readonly chapter: ChapterDef;
+  private readonly chapter: MatchStage;
+  /** Conteúdo da fase em uso. */
+  get stage(): MatchStage {
+    return this.chapter;
+  }
+  /** Fase da run (contrato M10). */
+  readonly stageId: string;
   private readonly rng: RandomSource;
   /** Todos os itens que caíram na run (vão para o inventário no fim, decisão 63). */
   readonly itemDrops: ItemRef[] = [];
@@ -82,6 +91,10 @@ export class Match {
   /** Tempos próprios do tempo real (T-097). */
   private readonly timing: RealtimeTiming | null = null;
   private readonly timers: RealtimeTimers | null = null;
+  /** Timers após o fim do tempo em fase sem chefe: sem invocações (decisão 112). */
+  private readonly timersOver: RealtimeTimers | null = null;
+  /** holds_range, intervalo de tiro, ring_summon e spore_cloud (T-128); null no modo por ondas. */
+  private readonly behaviors: EnemyRealtimeBehaviors | null = null;
   private burnAcc = 0;
   private stormAcc = 0;
   private healAcc = 0;
@@ -97,20 +110,23 @@ export class Match {
 
   constructor(
     data: GameData,
-    chapterId: string,
+    stageId: string,
     rng: RandomSource,
     bonus: TalentBonus = {},
     items: RunItems = emptyRunItems(),
     opts: MatchOptions = {},
   ) {
-    const chapter = data.chapters[chapterId];
-    if (!chapter) throw new Error(`Capítulo desconhecido: ${chapterId}`);
+    // Fase (`data.stages`); o alias antigo `chapters.*` só como reserva (testes antigos, até a T-108).
+    const chapter: MatchStage | undefined = data.stages[stageId] ?? data.chapters[stageId];
+    if (!chapter) throw new Error(`Fase desconhecida: ${stageId}`);
+    this.stageId = stageId;
     const arenaDef = data.arenas[chapter.arenaId]!;
     this.data = data;
     this.chapter = chapter;
     this.arenaDef = arenaDef;
     this.rng = rng;
     this.state = createRunState(data, bonus);
+    this.state.hpMult = chapter.hpMult ?? 1;
     if (opts.cooldownMult !== undefined) this.state.cooldownMult = opts.cooldownMult;
     const arena: Arena = {
       bumpers: arenaDef.bumpers.map((c) => ({ x: c.x, y: c.y, r: c.r })),
@@ -128,7 +144,9 @@ export class Match {
       this.spawner = new RealtimeSpawner(data, chapter, this.realtime);
       this.timing = realtimeTiming(this.realtime);
       this.timers = { secondsPerTurn: this.realtime.secondsPerTurn, shooterSec: this.timing.shooterSec, summonSec: this.timing.summonSec };
+      this.timersOver = { ...this.timers, summonSec: Number.POSITIVE_INFINITY };
       this.combat.enableRealtime(this.timing.burnTicks, this.timing.shockSec);
+      this.behaviors = new EnemyRealtimeBehaviors(data, chapter, arenaDef.barrierY, this.realtime);
       return;
     }
     spawnWave(this.state, data, chapter, 1, rng);
@@ -183,7 +201,10 @@ export class Match {
     return this.pendingDrops.splice(0, this.pendingDrops.length);
   }
 
-  /** Mini-chefe abatido → 1 drop; vitória sobre o chefe → 1–2 (RNG da run). Cada um uma vez. */
+  /**
+   * Mini-chefe abatido → 1 drop; vitória sobre o chefe → 1–2 (RNG da run); vitória por tempo em fase sem chefe
+   * (`timing.bossAtSec` null) → 1 (decisão 105). Cada um uma vez. Com `stage.itemDrops`, total exato (decisão 106).
+   */
   private checkDrops(): void {
     const s = this.state;
     if (s.minibossDefeated && !this.minibossDropped) {
@@ -196,8 +217,28 @@ export class Match {
     }
   }
 
+  /**
+   * `stage.itemDrops` (decisão 106): total exato de itens da fase (0 = nenhum, nem do chefe); ausente ou
+   * inválido = null (regra da decisão 105). Lido de forma tolerante: o campo é opcional em `StageDef`.
+   */
+  private get itemDropCap(): number | null {
+    const v = (this.chapter as { itemDrops?: unknown }).itemDrops;
+    return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null;
+  }
+
   private addDrop(source: Exclude<DropSource, 'chest'>): void {
-    const items = rollDrop(source, this.rng, this.data);
+    const cap = this.itemDropCap;
+    const left = cap === null ? Infinity : cap - this.itemDrops.length;
+    if (left <= 0) return;
+    let items = rollDrop(source, this.rng, this.data);
+    if (cap !== null) {
+      // Vitória completa o total da fase; mini-chefe só consome o que couber.
+      while (source === 'boss' && items.length < left) items.push(...rollDrop('boss', this.rng, this.data));
+      items = items.slice(0, left);
+    } else if (source === 'boss' && this.spawner?.clock.bossAtSec === null) {
+      // Sem chefe: mesma tabela de raridade da vitória, mas só 1 item (decisão 105).
+      items = items.slice(0, 1);
+    }
     if (items.length === 0) return;
     this.itemDrops.push(...items);
     this.pendingDrops.push({ source, items });
@@ -239,6 +280,23 @@ export class Match {
     const a = this.arrival;
     this.arrival = null;
     return a;
+  }
+
+  /** Vitória com chefe abatido (tempo real: só se a fase tem chefe; vitória por tempo não conta). */
+  get bossDefeated(): boolean {
+    if (this.state.phase !== 'won') return false;
+    return this.spawner ? this.spawner.hasBoss && this.state.realtime!.bossSpawned : true;
+  }
+
+  /** Fase sem chefe com o tempo esgotado: nada mais nasce e falta derrotar os restantes (decisão 112). */
+  get timeUp(): boolean {
+    const rt = this.state.realtime;
+    return this.spawner !== null && rt !== null && this.spawner.timeUp(rt.clock);
+  }
+
+  /** Nuvens de esporos do último passo (eventos `explosion` extras para os efeitos; T-128). */
+  get extraEvents(): readonly CombatEvent[] {
+    return this.behaviors?.events ?? NO_EVENTS;
   }
 
   /** Id do inimigo de uma chegada (para o banner). */
@@ -283,13 +341,20 @@ export class Match {
     engine.removeSettled();
     if (hadOrbs && engine.activeCount === 0) this.endVolley();
     this.checkComboIdle(dt, cfg);
-    rt.clock += dt;
+    // Sem chefe, o relógio para no limite (decisão 112).
+    const ck = this.spawner!.clock;
+    rt.clock = ck.bossAtSec === null ? Math.min(rt.clock + dt, Math.max(rt.clock, ck.durationSec)) : rt.clock + dt;
+    const over = this.spawner!.timeUp(rt.clock);
     // Tolerância de ponto flutuante: somar dt de 1/60 s deixa resíduo (~1e-15) e atrasava o disparo 1 frame.
     const cd = rt.fireCd - dt;
     rt.fireCd = cd > 1e-9 ? cd : 0;
     if (this.queued && rt.fireCd <= 0) this.fire(this.queuedAngle, this.queuedPower, cfg);
     const tm = this.timing!;
-    combat.advanceRealtime(dt, this.timers!, a.launch.x, a.barrierY);
+    const timers = over ? this.timersOver! : this.timers!;
+    const bh = this.behaviors!;
+    bh.beforeAdvance(s, dt, timers.shooterSec);
+    combat.advanceRealtime(dt, timers, a.launch.x, a.barrierY);
+    bh.afterAdvance(s, dt, over, combat);
     this.burnAcc += dt;
     while (this.burnAcc >= cfg.burnTickSec) {
       this.burnAcc -= cfg.burnTickSec;
@@ -316,7 +381,7 @@ export class Match {
     }
     // advanceRealtime pode ter mudado a fase (derrota): relê sem o estreitamento do TS.
     const phase = s.phase as RunState['phase'];
-    if (phase === 'aim' && rt.bossSpawned && !this.hasLiveEnemies()) {
+    if (phase === 'aim' && (rt.bossSpawned || over) && !this.hasLiveEnemies()) {
       s.phase = 'won';
       engine.recall();
     }

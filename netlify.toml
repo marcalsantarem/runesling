@@ -22,7 +22,14 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# T-120: só o que tem hash no nome (saída do Vite em build/) é imutável.
+[[headers]]
+  for = "/build/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# public/assets/ não tem hash no nome (o jogo pede com ?v=<hash>): revalida sempre.
 [[headers]]
   for = "/assets/*"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=0, must-revalidate"

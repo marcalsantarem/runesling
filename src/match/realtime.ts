@@ -3,9 +3,9 @@
  * Fórmulas de tempo (nascimento, recarga, XP) e o diretor de nascimentos. Números em `src/data/realtime.json`.
  */
 import realtimeJson from '../data/realtime.json';
-import type { ChapterDef, EnemyDef, GameData, RealtimeDef } from '../data/types';
+import type { EnemyDef, GameData, RealtimeDef, StageContentDef, StageSpawn, StageTiming } from '../data/types';
 import type { RandomSource } from './rng';
-import { addEnemy, type RealtimeProgress, type RunState } from './RunState';
+import { addEnemy, enemyRadius, type RealtimeProgress, type RunState } from './RunState';
 import { pickWeighted, poolForWave } from './waves';
 
 const FREE_X_ATTEMPTS = 25;
@@ -14,21 +14,53 @@ export function loadRealtimeDef(): RealtimeDef {
   return realtimeJson as unknown as RealtimeDef;
 }
 
+/**
+ * Conteúdo da run aceito pela partida: a fase (`StageDef`, contrato M10) ou o formato antigo sem
+ * `timing`/`hpMult`/`spawn` (aí valem os números de `realtime.json` e HP × 1).
+ */
+export type MatchStage = StageContentDef & {
+  readonly timing?: StageTiming;
+  readonly hpMult?: number;
+  readonly spawn?: StageSpawn;
+};
+
+/** Tempos e ritmo de nascimento resolvidos de uma fase (null = mini-chefe/chefe não nasce, decisão 95). */
+export interface StageClock {
+  readonly durationSec: number;
+  readonly minibossAtSec: number | null;
+  readonly bossAtSec: number | null;
+  readonly spawn: StageSpawn;
+}
+
+export function stageClock(cfg: RealtimeDef, stage: MatchStage): StageClock {
+  const t = stage.timing;
+  return {
+    durationSec: t ? t.durationSec : cfg.durationSec,
+    minibossAtSec: t ? t.minibossAtSec : cfg.minibossAtSec,
+    bossAtSec: t ? t.bossAtSec : cfg.bossAtSec,
+    spawn: stage.spawn ?? cfg.spawn,
+  };
+}
+
 /** Onda equivalente no instante `t` (mistura de `poolByWave` e HP): 1 + floor(t / secondsPerWave), até totalWaves − 1. */
-export function realtimeWave(cfg: RealtimeDef, chapter: ChapterDef, t: number): number {
+export function realtimeWave(cfg: RealtimeDef, chapter: StageContentDef, t: number): number {
   return Math.max(1, Math.min(chapter.totalWaves - 1, 1 + Math.floor(t / cfg.secondsPerWave)));
 }
 
-/** Intervalo entre nascimentos no instante `t`: linear de startIntervalSec a endIntervalSec em rampSec. */
-export function spawnInterval(cfg: RealtimeDef, t: number): number {
-  const sp = cfg.spawn;
+/** Intervalo entre nascimentos no instante `t`: linear de startIntervalSec a endIntervalSec em rampSec (`sp` da fase). */
+export function spawnInterval(cfg: RealtimeDef, t: number, sp: StageSpawn = cfg.spawn): number {
   const k = sp.rampSec > 0 ? Math.max(0, Math.min(1, t / sp.rampSec)) : 1;
   return sp.startIntervalSec + (sp.endIntervalSec - sp.startIntervalSec) * k;
 }
 
-/** Velocidade de descida (px/s): o avanço por turno espalhado em secondsPerTurn. */
+/** Fator de velocidade do tempo real (decisão 115): `bossSpeedMult` p/ chefe e mini-chefe, `enemySpeedMult` p/ o resto. */
+export function speedMult(def: EnemyDef, cfg: RealtimeDef): number {
+  return (def.isBoss ? cfg.bossSpeedMult : cfg.enemySpeedMult) ?? 1;
+}
+
+/** Velocidade de descida (px/s): o avanço por turno espalhado em secondsPerTurn, × speedMult. */
 export function enemySpeed(def: EnemyDef, cfg: RealtimeDef): number {
-  return def.advancePx / cfg.secondsPerTurn;
+  return (def.advancePx / cfg.secondsPerTurn) * speedMult(def, cfg);
 }
 
 /** Custo do nível `level` → `level + 1` (nível começa em 1). */
@@ -132,18 +164,25 @@ export function addXp(rt: RealtimeProgress, cfg: RealtimeDef, amount: number): n
 
 export type RealtimeArrival = 'miniboss' | 'boss' | null;
 
-/** Diretor de nascimentos: inimigos comuns no topo com ritmo crescente, mini-chefe e chefe por tempo. */
+/**
+ * Diretor de nascimentos: inimigos comuns no topo com ritmo crescente, mini-chefe e chefe por tempo (`timing` da
+ * fase). Sem chefe (`bossAtSec` null), nascem até `durationSec`; depois disso nada mais nasce e a fase acaba
+ * quando não restar inimigo vivo (decisão 112, revê a 95).
+ */
 export class RealtimeSpawner {
   private nextSpawn: number;
+  private firstPending = true;
   private readonly minibossId: string | null;
   private readonly bossId: string | null;
+  readonly clock: StageClock;
 
   constructor(
     private readonly data: GameData,
-    private readonly chapter: ChapterDef,
+    private readonly chapter: MatchStage,
     private readonly cfg: RealtimeDef,
   ) {
-    this.nextSpawn = cfg.spawn.firstSpawnSec;
+    this.clock = stageClock(cfg, chapter);
+    this.nextSpawn = this.clock.spawn.firstSpawnSec;
     let mini: string | null = null;
     let boss: string | null = null;
     for (const [wave, ids] of Object.entries(chapter.fixedSpawns)) {
@@ -153,30 +192,45 @@ export class RealtimeSpawner {
         else mini = id;
       }
     }
-    this.minibossId = mini;
-    this.bossId = boss;
+    this.minibossId = this.clock.minibossAtSec === null ? null : mini;
+    this.bossId = this.clock.bossAtSec === null ? null : boss;
+  }
+
+  /** A fase tem chefe no fim (vitória só ao vencê-lo). */
+  get hasBoss(): boolean {
+    return this.bossId !== null;
+  }
+
+  /** Fase sem chefe: o tempo acabou (param os nascimentos; vitória ao limpar a arena, decisão 112). */
+  timeUp(t: number): boolean {
+    return this.clock.bossAtSec === null && t >= this.clock.durationSec;
   }
 
   /** Chama após avançar `rt.clock`. Gera o que venceu e devolve a chegada de chefe (para o banner), se houve. */
   update(state: RunState, rng: RandomSource): RealtimeArrival {
     const rt = state.realtime!;
     const cfg = this.cfg;
+    const ck = this.clock;
     const t = rt.clock;
+    const spawnEnd = ck.bossAtSec ?? ck.durationSec;
     let arrival: RealtimeArrival = null;
+    if (this.timeUp(t)) return null; // decisão 112: inclusive os nascimentos atrasados deste frame
     if (!rt.bossSpawned) state.wave = realtimeWave(cfg, this.chapter, t);
-    while (!rt.bossSpawned && this.nextSpawn <= t && this.nextSpawn < cfg.bossAtSec) {
+    while (!rt.bossSpawned && this.nextSpawn <= t && this.nextSpawn < spawnEnd) {
       const type = pickWeighted(poolForWave(this.chapter, realtimeWave(cfg, this.chapter, this.nextSpawn)), rng);
-      this.spawnTop(state, type, rng);
-      this.nextSpawn += spawnInterval(cfg, this.nextSpawn);
+      // Decisão 116: o 1º nasce já dentro da arena (abaixo do HUD), visível no segundo 1; os demais entram pelo topo.
+      this.spawnTop(state, type, rng, this.firstPending);
+      this.firstPending = false;
+      this.nextSpawn += spawnInterval(cfg, this.nextSpawn, ck.spawn);
     }
-    if (!rt.minibossSpawned && t >= cfg.minibossAtSec) {
+    if (!rt.minibossSpawned && ck.minibossAtSec !== null && t >= ck.minibossAtSec) {
       rt.minibossSpawned = true;
       if (this.minibossId) {
         this.spawnFixed(state, this.minibossId);
         arrival = 'miniboss';
       }
     }
-    if (!rt.bossSpawned && t >= cfg.bossAtSec) {
+    if (!rt.bossSpawned && ck.bossAtSec !== null && t >= ck.bossAtSec) {
       rt.bossSpawned = true;
       state.wave = this.chapter.totalWaves;
       if (this.bossId) {
@@ -195,14 +249,17 @@ export class RealtimeSpawner {
   private spawnFixed(state: RunState, id: string): void {
     const pos = this.chapter.spawnLayout.fixedSpawnPos[id];
     const def = this.data.enemies[id]!;
-    addEnemy(state, this.data, id, pos ? pos.x : this.data.rules.world.width / 2, -def.radius);
+    addEnemy(state, this.data, id, pos ? pos.x : this.data.rules.world.width / 2, -enemyRadius(def, this.data));
   }
 
-  /** Nasce logo acima do topo, num x livre de quem ainda está entrando. */
-  private spawnTop(state: RunState, type: string, rng: RandomSource): void {
+  /**
+   * Nasce logo acima do topo, num x livre de quem ainda está entrando. `inside`: nasce na borda de cima da área
+   * válida (`normalY[0]`, abaixo do HUD), já visível; usado no 1º nascimento (decisão 116).
+   */
+  private spawnTop(state: RunState, type: string, rng: RandomSource, inside = false): void {
     const L = this.chapter.spawnLayout;
-    const r = this.data.enemies[type]!.radius;
-    const y = -r;
+    const r = enemyRadius(this.data.enemies[type]!, this.data);
+    const y = inside ? L.normalY[0] : -r;
     let x = L.minX + rng.next() * (L.maxX - L.minX);
     for (let a = 0; a < FREE_X_ATTEMPTS; a++) {
       let free = true;

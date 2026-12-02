@@ -14,7 +14,7 @@ import { addEnemy, createRunState, type EnemyState, type RunState } from '../../
 import { rollDraft } from '../../src/match/waves';
 
 const data = loadGameData();
-const chapter = data.chapters['chapter_1']!;
+const chapter = data.stages['crypt_obsidian']!;
 const LAUNCH_X = 180;
 const BARRIER_Y = 436;
 
@@ -125,7 +125,7 @@ describe('stats novos', () => {
 
 describe('runas iniciais (Épico)', () => {
   it('adquiridas antes da onda 1, na faixa de runas e fora do draft', () => {
-    const m = new Match(data, 'chapter_1', new Rng(3), {}, items([], { startRunes: ['fire_splash', 'storm_orb'] }));
+    const m = new Match(data, 'crypt_obsidian', new Rng(3), {}, items([], { startRunes: ['fire_splash', 'storm_orb'] }));
     expect(m.state.perkOrder).toEqual(['fire_splash', 'storm_orb']);
     expect(m.state.orbs).toBe(data.rules.runStart.orbs + 1); // onAcquire do storm_orb
     expect(m.state.wave).toBe(1);
@@ -147,7 +147,7 @@ describe('drops (onda 7 e chefe)', () => {
   }
 
   it('mini-chefe abatido → 1 drop; chefe final não conta como mini-chefe', () => {
-    const m = new Match(data, 'chapter_1', new Rng(5));
+    const m = new Match(data, 'crypt_obsidian', new Rng(5));
     killBoss(m, 'boss_obsidian');
     expect(m.state.minibossDefeated).toBe(false);
     killBoss(m, 'miniboss_iron');
@@ -173,7 +173,7 @@ describe('drops (onda 7 e chefe)', () => {
     bus.on('run:ended', (p) => ended.push(p));
     const run = new RunController({
       data,
-      chapterId: 'chapter_1',
+      stageId: 'crypt_obsidian',
       rng: new Rng(seed),
       bus,
       recordRun: async () => {

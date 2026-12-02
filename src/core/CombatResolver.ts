@@ -3,7 +3,7 @@
  * Consome os PhysicsEvent do step(), aplica dano/perks/mortes e o fim de turno, e escreve
  * eventos de saída num buffer reutilizado (sem alocação em regime).
  */
-import type { ChapterDef, EnemyBehavior, GameData, ItemSchool, PerkId, PerkParamsById } from '../data/types';
+import type { EnemyBehavior, GameData, ItemSchool, PerkId, PerkParamsById, StageContentDef } from '../data/types';
 import type { PhysicsEngine } from './PhysicsEngine';
 import type { RandomSource } from '../match/rng';
 import { cooldownMultAfterArcaneFlow, emptyRunItems, num, str, type LegendaryEffectId, type LegendaryParams, type RunItems } from '../match/loadout';
@@ -70,7 +70,7 @@ export interface RealtimeTimers {
 export class CombatResolver {
   readonly state: RunState;
   private readonly data: GameData;
-  private readonly chapter: ChapterDef;
+  private readonly chapter: StageContentDef;
   private readonly rng: RandomSource;
   private readonly events: CombatEvent[] = [];
   private eventCount = 0;
@@ -93,7 +93,7 @@ export class CombatResolver {
   /** Tempo real (T-097): duração da queimadura (ticks) e do Choque (s). null = modo por ondas. */
   private rtStatus: { burnTicks: number; shockSec: number } | null = null;
 
-  constructor(state: RunState, data: GameData, chapter: ChapterDef, rng: RandomSource, items: RunItems = emptyRunItems()) {
+  constructor(state: RunState, data: GameData, chapter: StageContentDef, rng: RandomSource, items: RunItems = emptyRunItems()) {
     this.state = state;
     this.data = data;
     this.chapter = chapter;

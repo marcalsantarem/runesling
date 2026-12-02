@@ -254,7 +254,7 @@ describe('Itens na partida (T-088)', () => {
 
     // Chefe: 2 itens em fila; o toque segue um a um.
     h.bus.emit('run:itemDrop', { items: [{ itemId: 'ring_fire', rarity: 'rare' }, { itemId: 'orb_spectral', rarity: 'common' }], source: 'boss' });
-    expect(h.q('run-reveal').textContent).toContain('CHEFE DERROTADO');
+    expect(h.q('run-reveal').textContent).toContain('FASE CONCLUÍDA');
     expect(h.q('run-reveal').textContent).toContain('1/2');
     h.q('run-reveal').click();
     expect(h.q('run-reveal-name').textContent).toBe('Orbe do Além');

@@ -14,6 +14,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-011 | Deploy a cada push na `dev` em `dev--runesling.netlify.app` (decisão 9) (tam. P) | M1 | AG07 | feita |
 | T-004 | Validação do M1 e tag v0.2.0 (tam. P) | M1 | AG03 + AG00 | feita (passa com ressalvas; falta a tag após o merge) |
 
+
 ## Fora de marco
 
 | Id | Descrição | Marco | Agente(s) | Estado |
@@ -23,8 +24,10 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-085 | (BRF-082) Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | feita |
 | T-086 | Refazer `item_ring_lightning` e `item_ring_fire` no estilo do `item_ring_spectral` (aro fino, pedra em cima presa em garras); hoje parecem pneus e destoam (dono adiou) (tam. P) | — | AG08 | adiada pelo dono |
 | T-089 | (BRF-083) Ressalvas menores do QA do M8: revelação do drop do chefe por cima do Fim de run (`src/ui/index.ts`); linha "Runa inicial" da gaveta com ▲ em vez de "·" (`src/ui/equipment.ts`); linha "Fusão n/3" na revelação (`src/ui/itemReveal.ts`) (tam. P) | — | AG02 | feita |
-| T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos nascem sob a faixa do topo; combo atrás do Fim de run (tam. P) | — | AG02 + AG01 | a fazer |
-| T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | — | AG06 | a fazer |
+| T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos e chefes nascem sob a faixa do topo (chefes em `y: 76` em `src/data/stages.json`); combo atrás do Fim de run (tam. P) | M11 | AG02 + AG01 | a fazer |
+| T-118 | Esteira de arte com opção de emenda para chão (tileável); hoje a correção dos chãos do M10 foi feita fora da esteira e um `assets:all --force` a desfaz (tam. P) | M11 | AG08 | a fazer |
+| T-121 | `index.html:47` usa `/assets/ui/ui_map_bg.webp` sem `?v=`: fica fora do precache e sem versão (achado da T-120) (tam. P) | — | AG02 | feita (na T-135) |
+| T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | M11 | AG06 | a fazer |
 | T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
 
 ## M2 (v0.3.0): Núcleo puro
@@ -88,7 +91,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-057 | Aplicar a UI validada (decisões 44 e 45): tela inicial em mapa, botão placa de ferro, Partida, Runas, Fim de run e Talentos, com peças em CSS (tam. G) | M5 | AG02 | feita (falta conferir no aparelho) |
 | T-058 | Atualizar os prompts das peças de UI para o estilo validado (botão placa de ferro, fundo e nós do mapa, escudo rachado da derrota) antes de o dono gerar (tam. P) | M5 | AG08 | feita |
 | T-060 | Refazer `ui_card_fire`, `ui_card_spectral` e `ui_card_core` no mesmo estilo da `ui_card_lightning` (geradas em IAs diferentes; dono refaz depois) (tam. P) | M5 | AG08 | adiada pelo dono |
-| T-061 | Botão temporário na tela inicial para resetar o save (testar derrota); remover antes do MVP Web, M12 (tam. P) | M5 | AG02 + AG04 | feita (remover antes do M12) |
+| T-061 | Botão temporário na tela inicial para resetar o save (testar derrota); remover antes do MVP Web, M15 (tam. P) | M5 | AG02 + AG04 | feita (remover antes do M15) |
 | T-062 | Peças de UI não aparecem no Safari/iPhone: URL relativa em variável CSS (tam. P) | M5 | AG02 | feita (falta conferir no iPhone) |
 | T-063 | Recolher sempre visível na barra (desativado quando os orbes estão parados) e faixa de runas zerada ao iniciar nova partida (hoje mostra as da partida anterior até o 1º draft) (tam. P) | M5 | AG02 | feita |
 | T-065 | Ressalvas do QA do M5: fallback CSS da placa se a imagem falhar (M5-01); textos cortados em 360×640 na dica e nos nomes de talentos (M5-02) (tam. P) | M6 | AG02 | feita |
@@ -156,16 +159,52 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-101 | (BRF-093) Versão 0.10.0 (tam. P) | M9 | AG07 | feita |
 | T-102 | (BRF-095) Validação do M9 e tag v0.10.0 (tam. P) | M9 | AG03 + AG00 | feita (passa com ressalvas; tag após o merge) |
 
-## M10 (v0.11.0): Bosque das Lápides
+## M10 (v0.11.0): Caps. 0 e 1
 
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
 | T-104 | (BRF-096) Bíblia do Bosque: nomes e lore das 10 fases, dos bonecos de treino e do Boneco-Mestre, chefe da fase 5; revisar os 8 inimigos da §9 para o tempo real (decisões 92–95) (tam. P) | M10 | AG06 | feita (nomes em proposta) |
-| T-105 | (BRF-097) Estrutura de dados capítulo → fases (`chapters.json`), progresso por fase no save (liberadas, vencidas, bônus da 1ª vitória) com migração, Campo de treino avulso e Cripta como fase extra (decisões 92, 93, 96, 97) (tam. M) | M10 | AG04 + AG07 | em andamento |
-| T-106 | Proposta numérica das 11 fases (Campo + Bosque 1–10): inimigos, velocidade, ritmo, duração, chefes 5 e 10, ouro; para o dono aprovar fase a fase (decisão 94) (tam. M) | M10 | AG04 | a fazer (depois da T-104) |
-| T-107 | Inimigos novos no tempo real: 8 do Bosque + boneco de treino + Boneco-Mestre + chefe da fase 5 (tam. M) | M10 | AG01 | a fazer (depois da T-106) |
-| T-108 | UI: fases como nós no mapa da tela inicial, capítulo, bloqueio em sequência, dicas da 1ª vez no Campo de treino, bônus da 1ª vitória no Fim de run (tam. M) | M10 | AG02 | a fazer (depois da T-105) |
-| T-109 | Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | a fazer (depois da T-104) |
-| T-110 | Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | a fazer (espera imagens) |
-| T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |
-| T-112 | Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | a fazer |
+| T-105 | (BRF-097) Estrutura de dados capítulo → fases (`chapters.json`), progresso por fase no save (liberadas, vencidas, bônus da 1ª vitória) com migração, Campo de treino avulso e Cripta como fase extra (decisões 92, 93, 96, 97) (tam. M) | M10 | AG04 + AG07 | feita |
+| T-106 | (BRF-098) Proposta numérica das 11 fases (Campo + Bosque 1–10): inimigos, velocidade, ritmo, duração, chefes 5 e 10, ouro; para o dono aprovar fase a fase (decisão 94) (tam. M) | M10 | AG04 | feita (espera aprovação do dono) |
+| T-115 | (BRF-100) Duração fixa por tipo de fase: Campo 2:00, normais 3:00, Bosque 5 4:00, Bosque 10 5:00 (decisão 103); velocidade 1,5× → 2× (decisão 104) (tam. P) | M10 | AG04 | feita |
+| T-107 | (BRF-101) Fases e inimigos novos no tempo real: Gosma, Cogumelo, Javali, Gosma Grande, Coveiro Oco, Rei Gosma, bonecos de treino e Boneco-Mestre (decisões 100 e 101) (tam. M) | M10 | AG01 | feita |
+| T-108 | (BRF-102) UI: fases como nós no mapa da tela inicial, capítulo, bloqueio em sequência, dicas da 1ª vez no Campo de treino, bônus da 1ª vitória no Fim de run (tam. M) | M10 | AG02 | feita |
+| T-109 | (BRF-099) Prompts da arte do Bosque e do Campo (inimigos, bonecos, chefes, chão) para o dono gerar no Gemini (tam. P) | M10 | AG08 | feita (espera imagens do dono) |
+| T-116 | (BRF-103) Drop de 1 item nas fases sem chefe; com chefe segue 1–2 (decisão 105) (tam. P) | M10 | AG01 | feita |
+| T-110 | (BRF-104 parte 1: Campo; BRF-112 parte 2: Bosque) Processar a arte enviada pelo dono (tam. P) | M10 | AG08 | feita |
+| T-117 | (BRF-105) Fim de run compacto: tirar frase, selos de recorde/chefe e linhas de 1ª vitória/fase liberada; botão de sair visível no iPhone (pedido do dono) (tam. P) | M10 | AG02 | feita |
+| T-119 | (BRF-106) Medalhões do atlas vazios no Safari do iPhone (nó do mapa e Fim de run): trocar o `calc` com variáveis por valores calculados em JS (tam. P) | M10 | AG02 | feita (a causa real era o cache, T-120) |
+| T-120 | (BRF-107) Assets novos não chegam ao iPhone: `/assets/*` imutável sem hash no nome; revalidar e versionar as URLs (tam. P) | M10 | AG07 | feita |
+| T-122 | (BRF-108) Capítulo 0 em 3 fases: dados (`training_1..3`, `itemDrops`), capítulo `training` e migração do save (decisão 106) (tam. P) | M10 | AG04 | feita |
+| T-123 | (BRF-109) Drops por fase respeitando `itemDrops` (decisão 106) (tam. P) | M10 | AG01 | feita |
+| T-124 | (BRF-110) Capítulo 0 no mapa e dicas só na Fase 1 (decisão 106) (tam. P) | M10 | AG02 | feita |
+| T-125 | (BRF-111) Arenas do Capítulo 0: fases 1 e 2 sem obstáculos; fase 3 com dois anéis 2× no lugar dos bumpers (decisão 107) (tam. P) | M10 | AG04 | feita |
+| T-126 | (BRF-113) Bíblia do novo Cap. 1: 3 opções de nome ("campo de …"), lore do Cogumelo espinhoso e do chefe-cogumelo (fase 5); esqueleto dos caps. 2 (floresta), 3 (Bosque das Lápides) e 4 (Mausoléu Antigo) (decisão 108) (tam. P) | M10 | AG06 | feito |
+| T-127 | (BRF-114) Dados do novo Cap. 1 "Campo das Gosmas" (decisão 110): sem Javali e sem Coveiro; estreias de Gosma, Cogumelo, Cogumelo espinhoso e Gosma Grande; chefe-cogumelo na fase 5 (4:00) e Rei Gosma na 10; nome escolhido (decisão 108) (tam. M) | M10 | AG04 | feita |
+| T-128 | (BRF-120) Mecânicas novas: ataque do Cogumelo espinhoso e chefe-cogumelo (tam. M) | M10 | AG01 | feita |
+| T-129 | (BRF-115) Prompts e processamento da arte nova: Cogumelo espinhoso, chefe-cogumelo e, se o nome pedir, chão do Cap. 1 (tam. P) | M10 | AG08 | feita (aguarda as imagens do dono) |
+| T-130 | (BRF-116) Fim do tempo em fase sem chefe: parar de nascer monstros, aviso "Derrote os inimigos restantes", vitória só sem inimigos (decisão 112) (tam. P) | M10 | AG01 | feita |
+| T-131 | (BRF-117) Inimigos 10% maiores: sprite e área de acerto (decisão 113) (tam. P) | M10 | AG01 | feita |
+| T-132 | (BRF-118) Após vitória, seleção pula para a fase recém-liberada (decisão 111) (tam. P) | M10 | AG02 | feita |
+| T-133 | (BRF-119) Botão "Próxima fase" no Fim de run, só quando a vitória acabou de liberar a próxima; "Jogar de novo" repete a fase jogada (decisão 114) (tam. P) | M10 | AG02 | feita |
+| T-134 | (BRF-121) Velocidade: normais +30%, chefes e mini-chefes +15% (decisão 115) (tam. P) | M10 | AG01 | feita |
+| T-135 | (BRF-124) Chão do Campo das Gosmas não carrega: `floor_slime_field` falta em `src/core/assetManifest.ts`; juntar a T-121 (ícones avulsos sem `?v=`, `src/ui/dom.ts:231`, `index.html:47`) (tam. P) | M10 | AG07 | feita (fecha a T-121) |
+| T-136 | (BRF-125) Revelação diz "CHEFE DERROTADO" em fase sem chefe (`src/match/Match.ts:216`); anel do Cogumelo-Avô sai com 2 em vez de 4 quando ele está no alto (`src/match/enemyRealtime.ts:94,101`) (tam. P) | M10 | AG01 | feita |
+| T-137 | (BRF-126) Monstros visíveis desde o segundo 1 da partida (decisão 116) (tam. P) | M10 | AG01 | feita |
+| T-111 | (BRF-122) Versão 0.11.0 (tam. P) | M10 | AG07 | feita |
+| T-112 | (BRF-123) Validação do M10 e tag v0.11.0 (tam. P) | M10 | AG03 + AG00 | em andamento |
+
+## M11 (v0.12.0): Balanceamento I
+
+| Id | Descrição | Marco | Agente(s) | Estado |
+|---|---|---|---|---|
+| T-138 | (BRF-127) Metas do balanceamento: tabela por fase (vitória na 1ª tentativa, tentativas até vencer, nível no fim, ouro, talentos esperados) para Cap. 0, Cap. 1 (puxado) e Cripta, em `docs/balanceamento-m11.md` (decisões 117–119) (tam. P) | M11 | AG04 | a fazer |
+| T-139 | (BRF-128) Bot de balanceamento: Match sem tela, política de mira simples, perfis de save por estágio, `npm run sim` com relatório por fase (vitória, tempo, nível, ouro, itens) (tam. M) | M11 | AG07 + AG01 | a fazer |
+| T-140 | (BRF-129) Ajuste de combate dos Caps. 0 e 1 e da Cripta pelo bot: HP, dano, velocidade, ritmo de nascimento, chefes (tam. M) | M11 | AG04 | a fazer (depois da T-138 e T-139) |
+| T-141 | (BRF-130) Ajuste de economia pelo bot: ouro por fase, custo dos talentos, raridade dos drops, preço do baú, XP e Drafts por fase (tam. M) | M11 | AG04 | a fazer (depois da T-140) |
+| T-113 | (BRF-131) Ressalvas do QA do M9 (ver Fora de marco) | M11 | AG01 + AG02 | a fazer |
+| T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | a fazer |
+| T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | a fazer |
+| T-118 | (BRF-133) Esteira de arte com opção de emenda para chão (ver Fora de marco) | M11 | AG08 | a fazer |
+| T-143 | Versão 0.12.0 (tam. P) | M11 | AG07 | a fazer |
+| T-144 | Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | a fazer |

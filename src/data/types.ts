@@ -7,12 +7,32 @@ import perksJson from './perks.json';
 import talentsJson from './talents.json';
 import arenasJson from './arenas.json';
 import chaptersJson from './chapters.json';
+import stagesJson from './stages.json';
 import rulesJson from './rules.json';
 import itemsJson from './items.json';
 
 // ---------- Inimigos (GDD §3.3) ----------
-export type EnemyBehavior = 'front_shield' | 'shooter' | 'explodes' | 'splits' | 'heals' | 'summoner';
-export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = ['front_shield', 'shooter', 'explodes', 'splits', 'heals', 'summoner'];
+export type EnemyBehavior =
+  | 'front_shield'
+  | 'shooter'
+  | 'explodes'
+  | 'splits'
+  | 'heals'
+  | 'summoner'
+  | 'holds_range'
+  | 'ring_summon'
+  | 'spore_cloud';
+export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = [
+  'front_shield',
+  'shooter',
+  'explodes',
+  'splits',
+  'heals',
+  'summoner',
+  'holds_range',
+  'ring_summon',
+  'spore_cloud',
+];
 
 export interface EnemyDef {
   readonly id: string;
@@ -31,8 +51,29 @@ export interface EnemyDef {
   readonly behaviors: readonly EnemyBehavior[];
   /** front_shield: bloqueia impacto com normal (inimigo→orbe) n_y > minNormalY. */
   readonly shieldArc?: { readonly minNormalY: number };
-  /** shooter: a cada `cooldown` turnos causa `damage` na barreira. */
-  readonly shoot?: { readonly cooldown: number; readonly damage: number };
+  /**
+   * shooter: a cada `cooldown` turnos causa `damage` na barreira.
+   * `intervalSec` (opcional, T-127/T-128): intervalo próprio do tiro em s no tempo real; sem ele vale o ciclo `timers.shooterSec`.
+   */
+  readonly shoot?: { readonly cooldown: number; readonly damage: number; readonly intervalSec?: number };
+  /** holds_range (T-127, comportamento na T-128): para de avançar a `barrierGapPx` acima da barreira. */
+  readonly holdRange?: { readonly barrierGapPx: number };
+  /**
+   * ring_summon (T-127, comportamento na T-128): a cada `intervalSec` s brotam `count` `spawnId` em anel de raio
+   * `radiusPx` à volta do inimigo, se a arena tiver menos de `maxArenaCount`.
+   */
+  readonly ringSummon?: {
+    readonly intervalSec: number;
+    readonly spawnId: string;
+    readonly count: number;
+    readonly radiusPx: number;
+    readonly maxArenaCount: number;
+  };
+  /**
+   * spore_cloud (T-127, comportamento na T-128): uma vez por limiar, quando HP ≤ maxHp × atHpRatios[i], nuvem de
+   * esporos que fere os inimigos em `radiusPx` com atkRatio × ATK (como `explode`; detona os `mushroom` em cadeia).
+   */
+  readonly sporeCloud?: { readonly atHpRatios: readonly number[]; readonly radiusPx: number; readonly atkRatio: number };
   /** explodes: ao morrer, dano atkRatio×ATK em radiusPx (+raio do alvo). */
   readonly explode?: { readonly radiusPx: number; readonly atkRatio: number };
   /** splits: gera um `spawnId` por offset X; x preso a [edgeMarginPx, largura-edgeMarginPx]. */
@@ -197,8 +238,30 @@ export interface ArenaDef {
   readonly rings: readonly Circle[];
 }
 
-// ---------- Capítulo (GDD §3.1, §7.3) ----------
-export interface ChapterDef {
+// ---------- Fases e capítulos (GDD §3.1, §7.3; decisões 92, 93, 96, 97) ----------
+/** Tipo de fase: avulsa de treino, fase de capítulo ou extra fora de capítulo (Cripta, decisão 96). */
+export type StageKind = 'training' | 'chapter' | 'extra';
+export const STAGE_KINDS: readonly StageKind[] = ['training', 'chapter', 'extra'];
+/** Valores aceitos em `StageDef.itemDrops` (decisão 106). */
+export const ITEM_DROP_COUNTS: readonly number[] = [0, 1];
+
+/** Tempos da fase no tempo real (substituem os de `realtime.json`). null = sem miniboss/chefe (decisão 95). */
+export interface StageTiming {
+  readonly durationSec: number;
+  readonly minibossAtSec: number | null;
+  readonly bossAtSec: number | null;
+}
+
+/** Intervalo entre nascimentos: de startIntervalSec a endIntervalSec, linear em rampSec; o 1º em firstSpawnSec. */
+export interface StageSpawn {
+  readonly firstSpawnSec: number;
+  readonly startIntervalSec: number;
+  readonly endIntervalSec: number;
+  readonly rampSec: number;
+}
+
+/** Conteúdo de uma run (o que antes era o "capítulo"; decisão 92). */
+export interface StageContentDef {
   readonly id: string;
   readonly name: string;
   readonly theme: { readonly floorTile: string; readonly torchColor: string; readonly ambientDustColor: string };
@@ -226,6 +289,48 @@ export interface ChapterDef {
     readonly fixedSpawnPos: { readonly [enemyId: string]: Point };
   };
 }
+
+/** Fase = uma run. Liberação em sequência por `unlockAfter` (decisão 97). */
+export interface StageDef extends StageContentDef {
+  readonly kind: StageKind;
+  /** Capítulo a que pertence (null = avulsa/extra). */
+  readonly chapterId: string | null;
+  /** Fase que, vencida, libera esta (null = liberada desde o início). */
+  readonly unlockAfter: string | null;
+  /** Ouro pago só na 1ª vitória (decisão 97). */
+  readonly firstWinGold: number;
+  readonly timing: StageTiming;
+  /** Multiplicador de HP dos inimigos da fase: HP = max(minHp, round(HP_base(w)·M_k·hpMult)). Ausente = 1 (T-106). */
+  readonly hpMult?: number;
+  /** Ritmo de nascimento da fase (substitui `realtime.json` `spawn`). Ausente = o de `realtime.json` (T-106). */
+  readonly spawn?: StageSpawn;
+  /**
+   * Itens no drop da vitória (decisão 106): 0 = sem item; 1 = exatamente 1 item.
+   * Ausente = regra padrão (com chefe 1–2, sem chefe 1; decisão 105).
+   */
+  readonly itemDrops?: number;
+  /** Números provisórios, a definir na task indicada (ex.: "T-106"). */
+  readonly placeholder?: string;
+}
+
+/** Capítulo = grupo ordenado de fases (decisão 92). */
+export interface CampaignChapterDef {
+  readonly id: string;
+  /** Número exibido ("Capítulo 1"); 0 = Campo de treino (decisão 106). */
+  readonly number: number;
+  readonly name: string;
+  readonly stageIds: readonly string[];
+}
+
+/**
+ * @deprecated Formato antigo do "capítulo" (= conteúdo de uma fase). Use `StageDef`/`StageContentDef`.
+ * Mantido enquanto `src/match/` e `src/ui/` não migram (contrato M10 de fases).
+ */
+export type ChapterDef = StageContentDef;
+
+/** Id da fase que o jogo abre hoje pelo alias `chapters.chapter_1` (decisão 96). */
+export const LEGACY_CHAPTER_ID = 'chapter_1';
+export const LEGACY_STAGE_ID = 'crypt_obsidian';
 
 // ---------- Regras globais da run ----------
 export interface RulesDef {
@@ -270,6 +375,11 @@ export interface GameData {
   readonly perks: PerkTable;
   readonly talents: { readonly [id: string]: TalentDef };
   readonly arenas: { readonly [id: string]: ArenaDef };
+  /** Fases (cada uma é uma run). */
+  readonly stages: { readonly [id: string]: StageDef };
+  /** Capítulos (grupos de fases), na ordem da campanha. */
+  readonly campaignChapters: { readonly [id: string]: CampaignChapterDef };
+  /** @deprecated Alias: `chapter_1` = fase `crypt_obsidian` com id "chapter_1". Some quando AG01/AG02 migrarem. */
   readonly chapters: { readonly [id: string]: ChapterDef };
   readonly rules: RulesDef;
   readonly items: ItemsData;
@@ -277,12 +387,16 @@ export interface GameData {
 
 /** Dados crus importados (tipagem aplicada aqui; checagem em runtime por validateGameData). */
 export function rawGameData(): GameData {
+  const stages = stagesJson as unknown as GameData['stages'];
+  const crypt = stages[LEGACY_STAGE_ID];
   return {
     enemies: enemiesJson as unknown as GameData['enemies'],
     perks: perksJson as unknown as PerkTable,
     talents: talentsJson as unknown as GameData['talents'],
     arenas: arenasJson as unknown as GameData['arenas'],
-    chapters: chaptersJson as unknown as GameData['chapters'],
+    stages,
+    campaignChapters: chaptersJson as unknown as GameData['campaignChapters'],
+    chapters: crypt ? { [LEGACY_CHAPTER_ID]: { ...crypt, id: LEGACY_CHAPTER_ID } } : {},
     rules: rulesJson as unknown as RulesDef,
     items: itemsJson as unknown as ItemsData,
   };
@@ -337,6 +451,23 @@ export function validateGameData(data: GameData): string[] {
       if (!e.summon) errs.push(`${p}: summoner sem summon`);
       else if (!enemyIds.has(e.summon.spawnId)) errs.push(`${p}.summon.spawnId "${e.summon.spawnId}" inexistente`);
     }
+    if (e.shoot?.intervalSec !== undefined && !isPosNum(e.shoot.intervalSec)) errs.push(`${p}.shoot.intervalSec deve ser número > 0`);
+    if (has('holds_range') && !isPosNum(e.holdRange?.barrierGapPx)) errs.push(`${p}: holds_range sem holdRange`);
+    if (has('ring_summon')) {
+      const r = e.ringSummon;
+      if (!r) errs.push(`${p}: ring_summon sem ringSummon`);
+      else {
+        if (!enemyIds.has(r.spawnId)) errs.push(`${p}.ringSummon.spawnId "${r.spawnId}" inexistente`);
+        if (![r.intervalSec, r.radiusPx].every(isPosNum) || ![r.count, r.maxArenaCount].every((n) => Number.isInteger(n) && n > 0)) {
+          errs.push(`${p}.ringSummon inválido`);
+        }
+      }
+    }
+    if (has('spore_cloud')) {
+      const c = e.sporeCloud;
+      const ratiosOk = Array.isArray(c?.atHpRatios) && c.atHpRatios.length > 0 && c.atHpRatios.every((x) => isNum(x) && x > 0 && x < 1);
+      if (!c || !ratiosOk || !isPosNum(c.radiusPx) || !isPosNum(c.atkRatio)) errs.push(`${p}: spore_cloud sem sporeCloud válido`);
+    }
     if (e.isBoss && !isPosNum(e.barrierRecoilPx)) errs.push(`${p}: chefe sem barrierRecoilPx`);
   }
 
@@ -382,9 +513,14 @@ export function validateGameData(data: GameData): string[] {
     }
   }
 
-  // Capítulos
-  for (const [key, c] of Object.entries(data.chapters)) {
-    const p = `chapters.${key}`;
+  // Fases (e o alias antigo `chapters`)
+  errs.push(...validateStages(data));
+  const contents: [string, StageContentDef][] = [
+    ...Object.entries(data.stages ?? {}).map(([k, c]) => [`stages.${k}`, c] as [string, StageContentDef]),
+    ...Object.entries(data.chapters ?? {}).map(([k, c]) => [`chapters.${k}`, c] as [string, StageContentDef]),
+  ];
+  for (const [p, c] of contents) {
+    const key = p.slice(p.indexOf('.') + 1);
     if (c.id !== key) errs.push(`${p}: id "${c.id}" difere da chave`);
     if (!data.arenas[c.arenaId]) errs.push(`${p}.arenaId "${c.arenaId}" inexistente`);
     const inRange = (w: number) => Number.isInteger(w) && w >= 1 && w <= c.totalWaves;
@@ -417,6 +553,64 @@ export function validateGameData(data: GameData): string[] {
 
   return errs;
 }
+
+/** Confere fases e capítulos: tipos, liberação em sequência sem ciclo, ouro da 1ª vitória e tempos. */
+export function validateStages(data: GameData): string[] {
+  const errs: string[] = [];
+  const stages = data.stages ?? {};
+  const chapters = data.campaignChapters ?? {};
+  const inChapter = new Map<string, string>();
+  const numbers = new Set<number>();
+  for (const [key, ch] of Object.entries(chapters)) {
+    const p = `campaignChapters.${key}`;
+    if (ch.id !== key) errs.push(`${p}: id "${ch.id}" difere da chave`);
+    if (!ch.name) errs.push(`${p}: name vazio`);
+    if (!Number.isInteger(ch.number) || ch.number < 0 || numbers.has(ch.number)) errs.push(`${p}.number inválido ou repetido`);
+    numbers.add(ch.number);
+    if (!Array.isArray(ch.stageIds) || ch.stageIds.length === 0) errs.push(`${p}.stageIds vazio`);
+    for (const id of ch.stageIds ?? []) {
+      if (!stages[id]) errs.push(`${p}.stageIds: "${id}" inexistente`);
+      else if (inChapter.has(id)) errs.push(`${p}.stageIds: "${id}" já está em ${inChapter.get(id)}`);
+      inChapter.set(id, key);
+    }
+  }
+  for (const [key, s] of Object.entries(stages)) {
+    const p = `stages.${key}`;
+    if (!STAGE_KINDS.includes(s.kind)) errs.push(`${p}.kind inválido "${s.kind}"`);
+    if ((s.kind === 'chapter') !== (s.chapterId !== null)) errs.push(`${p}: só fase "chapter" tem chapterId`);
+    if (s.chapterId !== null && inChapter.get(key) !== s.chapterId) errs.push(`${p}.chapterId "${s.chapterId}" não lista esta fase`);
+    if (s.chapterId === null && inChapter.has(key)) errs.push(`${p}: listada em ${inChapter.get(key)} sem chapterId`);
+    if (s.unlockAfter !== null && !stages[s.unlockAfter]) errs.push(`${p}.unlockAfter "${s.unlockAfter}" inexistente`);
+    if (s.unlockAfter === key) errs.push(`${p}.unlockAfter aponta para si`);
+    if (!isNonNegIntV(s.firstWinGold)) errs.push(`${p}.firstWinGold inválido`);
+    const t = s.timing;
+    if (!t || !isPosNum(t.durationSec)) errs.push(`${p}.timing.durationSec inválido`);
+    else {
+      for (const k of ['minibossAtSec', 'bossAtSec'] as const) {
+        const v = t[k];
+        if (v !== null && !(isPosNum(v) && v <= t.durationSec)) errs.push(`${p}.timing.${k} fora de (0, durationSec]`);
+      }
+    }
+    if (s.itemDrops !== undefined && !ITEM_DROP_COUNTS.includes(s.itemDrops)) errs.push(`${p}.itemDrops deve ser 0 ou 1`);
+    if (s.hpMult !== undefined && !isPosNum(s.hpMult)) errs.push(`${p}.hpMult deve ser número > 0`);
+    if (s.spawn !== undefined) {
+      const sp = s.spawn;
+      if (!(isPosNum(sp.firstSpawnSec) && isPosNum(sp.startIntervalSec) && isPosNum(sp.endIntervalSec) && isPosNum(sp.rampSec))) {
+        errs.push(`${p}.spawn: números devem ser > 0`);
+      } else if (sp.endIntervalSec > sp.startIntervalSec) errs.push(`${p}.spawn: endIntervalSec > startIntervalSec`);
+    }
+    // Cadeia de liberação sem ciclo.
+    const seen = new Set<string>([key]);
+    for (let cur = s.unlockAfter; cur !== null && stages[cur]; cur = stages[cur]!.unlockAfter) {
+      if (seen.has(cur)) { errs.push(`${p}.unlockAfter: ciclo na liberação`); break; }
+      seen.add(cur);
+    }
+  }
+  if (!stages[LEGACY_STAGE_ID]) errs.push(`stages: falta "${LEGACY_STAGE_ID}" (alias ${LEGACY_CHAPTER_ID})`);
+  return errs;
+}
+
+const isNonNegIntV = (v: unknown): boolean => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
 const isHex = (v: unknown): boolean => typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v);
 
@@ -485,6 +679,9 @@ export interface RealtimeDef {
   readonly bossAtSec: number;
   /** Duração equivalente de um turno (s): velocidade = advancePx / secondsPerTurn; recargas em turnos × isto. */
   readonly secondsPerTurn: number;
+  /** Fator de velocidade dos inimigos normais e dos chefes/mini-chefes (`isBoss`) (decisão 115). Ausente = 1. */
+  readonly enemySpeedMult?: number;
+  readonly bossSpeedMult?: number;
   /** Onda equivalente = 1 + floor(t / secondsPerWave) (mistura de `poolByWave` e HP), até totalWaves − 1 antes do chefe. */
   readonly secondsPerWave: number;
   /** Intervalo entre nascimentos: de startIntervalSec a endIntervalSec, linear em rampSec; o 1º em firstSpawnSec. */

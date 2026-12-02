@@ -8,7 +8,7 @@ const data = loadGameData();
 
 /** Partida na onda 1 com inimigos controlados; orbe único reto para cima (x=180). */
 function setup(place: (m: Match) => void): Match {
-  const m = new Match(data, 'chapter_1', new Rng(7));
+  const m = new Match(data, 'crypt_obsidian', new Rng(7));
   m.state.enemies.length = 0;
   m.state.orbs = 1;
   place(m);

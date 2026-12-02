@@ -1,6 +1,6 @@
 {
   "frames": {
-    "boss_obsidian": {
+    "boss_gravedigger": {
       "frame": {
         "x": 2,
         "y": 2,
@@ -20,10 +20,70 @@
         "h": 384
       }
     },
-    "enemy_bomb": {
+    "boss_obsidian": {
       "frame": {
         "x": 392,
         "y": 2,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      }
+    },
+    "boss_training_dummy": {
+      "frame": {
+        "x": 2,
+        "y": 392,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      }
+    },
+    "enemy_boar": {
+      "frame": {
+        "x": 392,
+        "y": 392,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_bomb": {
+      "frame": {
+        "x": 392,
+        "y": 654,
         "w": 256,
         "h": 256
       },
@@ -43,7 +103,7 @@
     "enemy_goblin": {
       "frame": {
         "x": 654,
-        "y": 2,
+        "y": 392,
         "w": 256,
         "h": 256
       },
@@ -62,8 +122,8 @@
     },
     "enemy_healer": {
       "frame": {
-        "x": 2,
-        "y": 392,
+        "x": 654,
+        "y": 654,
         "w": 256,
         "h": 256
       },
@@ -82,8 +142,48 @@
     },
     "enemy_mini": {
       "frame": {
-        "x": 2,
-        "y": 654,
+        "x": 782,
+        "y": 2,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_mushroom": {
+      "frame": {
+        "x": 916,
+        "y": 264,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_mushroom_thorn": {
+      "frame": {
+        "x": 1044,
+        "y": 2,
         "w": 256,
         "h": 256
       },
@@ -102,8 +202,8 @@
     },
     "enemy_shield": {
       "frame": {
-        "x": 392,
-        "y": 264,
+        "x": 916,
+        "y": 526,
         "w": 256,
         "h": 256
       },
@@ -122,7 +222,47 @@
     },
     "enemy_shooter": {
       "frame": {
-        "x": 654,
+        "x": 1306,
+        "y": 2,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_slime": {
+      "frame": {
+        "x": 1568,
+        "y": 2,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_slime_big": {
+      "frame": {
+        "x": 1178,
         "y": 264,
         "w": 256,
         "h": 256
@@ -142,8 +282,48 @@
     },
     "enemy_splitter": {
       "frame": {
-        "x": 264,
+        "x": 1178,
         "y": 526,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_training_dummy": {
+      "frame": {
+        "x": 1440,
+        "y": 264,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_training_dummy_shield": {
+      "frame": {
+        "x": 1702,
+        "y": 264,
         "w": 256,
         "h": 256
       },
@@ -162,8 +342,48 @@
     },
     "miniboss_iron": {
       "frame": {
-        "x": 526,
+        "x": 1440,
         "y": 526,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      }
+    },
+    "miniboss_mushroom": {
+      "frame": {
+        "x": 2,
+        "y": 782,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      }
+    },
+    "miniboss_slime": {
+      "frame": {
+        "x": 916,
+        "y": 788,
         "w": 384,
         "h": 384
       },
@@ -182,8 +402,8 @@
     },
     "obstacle_bumper_rune": {
       "frame": {
-        "x": 264,
-        "y": 788,
+        "x": 1830,
+        "y": 2,
         "w": 192,
         "h": 192
       },
@@ -202,8 +422,8 @@
     },
     "obstacle_pillar_obsidian": {
       "frame": {
-        "x": 916,
-        "y": 2,
+        "x": 1830,
+        "y": 526,
         "w": 192,
         "h": 192
       },
@@ -222,8 +442,8 @@
     },
     "obstacle_ring_multiplier": {
       "frame": {
-        "x": 916,
-        "y": 200,
+        "x": 1830,
+        "y": 724,
         "w": 192,
         "h": 192
       },
@@ -248,7 +468,7 @@
     "format": "RGBA8888",
     "size": {
       "w": 2048,
-      "h": 1024
+      "h": 2048
     },
     "scale": "1"
   }

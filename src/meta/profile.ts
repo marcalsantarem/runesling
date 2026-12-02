@@ -8,6 +8,16 @@ import type { RandomSource } from '../match/rng';
 import { talentCost as talentCostFormula } from './formulas';
 import * as itemsLogic from './items';
 import { emptyItems, sanitizeItems, type ItemRef, type ItemsState } from './items';
+import {
+  applyStageWin,
+  defaultSelectedStage,
+  isUnlocked,
+  migrateSelectedStageId,
+  migrateStagesFromV2,
+  migrateTrainingStages,
+  sanitizeStagesProgress,
+  type StagesProgress,
+} from './stages';
 
 export type TalentId = keyof typeof talentsJson;
 
@@ -50,6 +60,10 @@ export interface PlayerData {
   readonly settings: PlayerSettings;
   /** Inventário e equipados (M8; contrato de itens). */
   readonly items: ItemsState;
+  /** Progresso por fase (v3, M10; decisão 97). */
+  readonly stages: StagesProgress;
+  /** Fase escolhida no mapa; sempre uma fase liberada. */
+  readonly selectedStageId: string;
 }
 
 export interface RunResult {
@@ -62,12 +76,25 @@ export interface RunResult {
   timeSec?: number;
   /** Venceu o chefe nesta run. */
   bossDefeated?: boolean;
+  /** Fase jogada (M10). Ausente → não mexe no progresso das fases (fluxo antigo da Cripta). */
+  stageId?: string;
 }
 
-/** Versão do formato do save. Decisão 26: o save do vertical slice não é migrado. v2 (M8): itens. */
+/** O que `recordRun` fez além do ouro da partida. */
+export interface RecordRunOutcome {
+  /** Bônus da 1ª vitória na fase, já somado ao banco (0 se não houve). */
+  firstWinGold: number;
+  /** Fases liberadas por esta vitória. */
+  newlyUnlocked: readonly string[];
+}
+
+/**
+ * Versão do formato do save. Decisão 26: o save do vertical slice não é migrado. v2 (M8): itens.
+ * M10 (fases) continua v2: campos novos e aditivos; save sem `stages` é migrado no sanitize (Cripta mantida, decisão 96); `training_ground` → Capítulo 0 (decisão 106).
+ */
 export const PROFILE_SAVE_VERSION = 2;
 
-/** v1 → v2: mesmo perfil, inventário vazio. O sanitize completa o resto. */
+/** v1 → v2: mesmo perfil, inventário vazio. O sanitize completa o resto (inclusive as fases). */
 export function migrateProfile(raw: unknown, fromVersion: number): unknown {
   if (fromVersion === 1 && typeof raw === 'object' && raw !== null && !Array.isArray(raw)) {
     return { ...(raw as Record<string, unknown>), items: emptyItems() };
@@ -91,13 +118,14 @@ function freeze(d: PlayerData): Readonly<PlayerData> {
   Object.freeze(d.talents);
   Object.freeze(d.settings);
   Object.freeze(d.items);
+  Object.freeze(d.stages);
   return Object.freeze(d);
 }
 
 function defaults(data: GameData): PlayerData {
   const talents = {} as Record<TalentId, number>;
   for (const id of talentIds(data)) talents[id] = 0;
-  return { gold: STARTING_GOLD, bestWave: 0, cleared: false, bestTimeSec: 0, bossDefeated: false, talents, settings: { ...DEFAULT_SETTINGS }, items: emptyItems() };
+  return { gold: STARTING_GOLD, bestWave: 0, cleared: false, bestTimeSec: 0, bossDefeated: false, talents, settings: { ...DEFAULT_SETTINGS }, items: emptyItems(), stages: {}, selectedStageId: defaultSelectedStage({}, data) };
 }
 
 const isNonNegInt = (v: unknown): v is number =>
@@ -120,6 +148,10 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
   }
   const settingsRaw =
     typeof r.settings === 'object' && r.settings !== null ? (r.settings as Record<string, unknown>) : {};
+  // Save anterior ao M10 (sem `stages`): quem já venceu a Cripta mantém o acesso.
+  // Save anterior à decisão 106: `training_ground` vira as 3 fases do Capítulo 0.
+  const stages = sanitizeStagesProgress(r.stages === undefined ? migrateStagesFromV2(r) : migrateTrainingStages(r.stages, data), data);
+  const selected = migrateSelectedStageId(r.selectedStageId, stages, data);
   return {
     gold: isNonNegInt(r.gold) ? r.gold : base.gold,
     bestWave: isNonNegInt(r.bestWave) ? r.bestWave : base.bestWave,
@@ -138,6 +170,11 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
       runSpeed: isRunSpeed(settingsRaw.runSpeed) ? settingsRaw.runSpeed : base.settings.runSpeed,
     },
     items: sanitizeItems(r.items, data),
+    stages,
+    selectedStageId:
+      typeof selected === 'string' && isUnlocked(selected, stages, data)
+        ? selected
+        : defaultSelectedStage(stages, data),
   };
 }
 
@@ -145,6 +182,7 @@ export class PlayerProfile {
   private state: Readonly<PlayerData>;
   private readonly listeners = new Set<(data: Readonly<PlayerData>) => void>();
   private writing: Promise<void> = Promise.resolve();
+  private lastOutcome: RecordRunOutcome = { firstWinGold: 0, newlyUnlocked: [] };
 
   private constructor(
     private readonly save: SaveManager<unknown>,
@@ -205,8 +243,11 @@ export class PlayerProfile {
     return true;
   }
 
-  /** Soma o ouro ao banco, atualiza melhor onda, capítulo conquistado e o recorde por tempo (decisão 87). */
-  async recordRun({ wave, won, goldEarned, timeSec, bossDefeated }: RunResult): Promise<void> {
+  /**
+   * Soma o ouro ao banco, atualiza melhor onda, capítulo conquistado e o recorde por tempo (decisão 87).
+   * Com `stageId` e vitória: marca a fase vencida, libera a seguinte e paga o bônus da 1ª vitória (decisão 97).
+   */
+  async recordRun({ wave, won, goldEarned, timeSec, bossDefeated, stageId }: RunResult): Promise<void> {
     if (!isNonNegInt(wave)) throw new RangeError(`Onda inválida: ${wave}`);
     if (!Number.isFinite(goldEarned) || goldEarned < 0) {
       throw new RangeError(`Ouro inválido: ${goldEarned}`);
@@ -214,14 +255,35 @@ export class PlayerProfile {
     if (timeSec !== undefined && (!Number.isFinite(timeSec) || timeSec < 0)) {
       throw new RangeError(`Tempo inválido: ${timeSec}`);
     }
+    if (stageId !== undefined && !this.game.stages[stageId]) throw new RangeError(`Fase desconhecida: ${stageId}`);
+    const win = won && stageId !== undefined ? applyStageWin(stageId, this.state.stages, this.game) : null;
     await this.commit({
       ...this.state,
-      gold: this.state.gold + Math.floor(goldEarned),
+      stages: win ? win.progress : this.state.stages,
+      gold: this.state.gold + Math.floor(goldEarned) + (win?.firstWinGold ?? 0),
       bestWave: Math.max(this.state.bestWave, wave),
       cleared: this.state.cleared || won,
       bestTimeSec: Math.max(this.state.bestTimeSec, Math.floor(timeSec ?? 0)),
       bossDefeated: this.state.bossDefeated || bossDefeated === true,
     });
+    this.lastOutcome = { firstWinGold: win?.firstWinGold ?? 0, newlyUnlocked: win?.newlyUnlocked ?? [] };
+  }
+
+  /** Resultado de fases do último `recordRun` (bônus da 1ª vitória e fases liberadas), para a tela de fim. */
+  lastRunOutcome(): Readonly<RecordRunOutcome> {
+    return this.lastOutcome;
+  }
+
+  /** A fase está liberada para este perfil. */
+  isStageUnlocked(stageId: string): boolean {
+    return isUnlocked(stageId, this.state.stages, this.game);
+  }
+
+  /** Escolhe a fase no mapa. Fase bloqueada ou desconhecida → false (não muda). */
+  async selectStage(stageId: string): Promise<boolean> {
+    if (!this.isStageUnlocked(stageId)) return false;
+    if (this.state.selectedStageId !== stageId) await this.commit({ ...this.state, selectedStageId: stageId });
+    return true;
   }
 
   /** Soma itens ganhos (drops da run) ao inventário e grava. */

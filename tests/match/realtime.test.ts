@@ -16,18 +16,18 @@ import {
 } from '../../src/match/realtime';
 import { Rng } from '../../src/match/rng';
 import { RunController } from '../../src/match/RunController';
-import { createRunState } from '../../src/match/RunState';
+import { addEnemy, createRunState } from '../../src/match/RunState';
 import { matchModeFrom } from '../../src/scenes/matchMode';
 
 const data = loadGameData();
-const chapter = data.chapters['chapter_1']!;
+const chapter = data.stages['crypt_obsidian']!;
 const cfg = loadRealtimeDef();
 /** Frames de 60 Hz por segundo de jogo na velocidade 1× (2 ciclos por frame). */
 const FPS = 60;
 const M1 = data.rules.speed.multipliers[0]!;
 
 function match(seed = 3): Match {
-  return new Match(data, 'chapter_1', new Rng(seed), {}, undefined, { realtime: cfg });
+  return new Match(data, 'crypt_obsidian', new Rng(seed), {}, undefined, { realtime: cfg });
 }
 
 /** Avança `sec` segundos de jogo; escolhe a 1ª runa em cada Draft. Para no fim da run. */
@@ -48,7 +48,7 @@ describe('Tempo real — fórmulas (realtime.json)', () => {
     expect(realtimeWave(cfg, chapter, 10_000)).toBe(chapter.totalWaves - 1);
     expect(spawnInterval(cfg, 0)).toBe(cfg.spawn.startIntervalSec);
     expect(spawnInterval(cfg, cfg.spawn.rampSec * 2)).toBeCloseTo(cfg.spawn.endIntervalSec);
-    expect(enemySpeed(data.enemies['goblin']!, cfg)).toBe(data.enemies['goblin']!.advancePx / cfg.secondsPerTurn);
+    expect(enemySpeed(data.enemies['goblin']!, cfg)).toBeCloseTo((data.enemies['goblin']!.advancePx / cfg.secondsPerTurn) * 1.3);
     expect([xpCost(cfg, 1), xpCost(cfg, 2), xpCost(cfg, 3)]).toEqual([
       cfg.xp.firstLevel,
       cfg.xp.firstLevel + cfg.xp.perLevel,
@@ -75,6 +75,21 @@ describe('Tempo real — fórmulas (realtime.json)', () => {
 });
 
 describe('Tempo real — Match', () => {
+  it('decisão 115: normais × enemySpeedMult (1,3), chefe e mini-chefe × bossSpeedMult (1,15)', () => {
+    expect([cfg.enemySpeedMult, cfg.bossSpeedMult]).toEqual([1.3, 1.15]);
+    const m = match();
+    m.state.hp = m.state.maxHp = 1e9;
+    const ids = ['goblin', 'miniboss_iron', 'boss_obsidian'];
+    const ens = ids.map((id, i) => addEnemy(m.state, data, id, 60 + i * 120, -200));
+    for (const en of ens) en.hp = en.maxHp = 1e9;
+    const y0 = ens.map((en) => en.y);
+    for (let f = 0; f < FPS; f++) m.step(M1);
+    const base = (id: string): number => data.enemies[id]!.advancePx / cfg.secondsPerTurn;
+    expect(ens[0]!.y - y0[0]!).toBeCloseTo(base('goblin') * 1.3, 1);
+    expect(ens[1]!.y - y0[1]!).toBeCloseTo(base('miniboss_iron') * 1.15, 1);
+    expect(ens[2]!.y - y0[2]!).toBeCloseTo(base('boss_obsidian') * 1.15, 1);
+  });
+
   it('começa sem inimigos; nascem por tempo no topo e descem sem parar', () => {
     const m = match();
     expect(m.state.enemies.length).toBe(0);
@@ -84,13 +99,18 @@ describe('Tempo real — Match', () => {
     run(m, 0.2);
     expect(m.state.enemies.length).toBe(1);
     const en = m.state.enemies[0]!;
-    expect(en.y).toBeLessThan(0);
+    // Decisão 116: o 1º já nasce dentro da arena, abaixo do HUD.
+    expect(en.y).toBeGreaterThanOrEqual(chapter.spawnLayout.normalY[0]);
+    expect(en.y).toBeLessThan(chapter.spawnLayout.normalY[0] + enemySpeed(en.def, cfg) * 0.2);
     const y0 = en.y;
     run(m, 1);
     expect(en.y - y0).toBeCloseTo(enemySpeed(en.def, cfg), 1);
+    run(m, 2.4);
+    const second = m.state.enemies[1]!;
+    expect(second.y).toBeLessThan(0); // os demais entram pelo topo
     run(m, 20);
     expect(m.state.enemies.length).toBeGreaterThan(5);
-    expect(m.state.realtime!.clock).toBeCloseTo(cfg.spawn.firstSpawnSec + 21.1, 1);
+    expect(m.state.realtime!.clock).toBeCloseTo(cfg.spawn.firstSpawnSec + 23.5, 1);
   });
 
   it('determinístico com a mesma semente', () => {
@@ -227,7 +247,7 @@ describe('Tempo real — RunController', () => {
     const banners: string[] = [];
     bus.on('run:state', (s) => states.push(s));
     bus.on('run:banner', (b) => banners.push(b.text));
-    const rc = new RunController({ data, chapterId: 'chapter_1', rng: new Rng(2), bus, recordRun: async () => {}, profile: null, realtime: cfg });
+    const rc = new RunController({ data, stageId: 'crypt_obsidian', rng: new Rng(2), bus, recordRun: async () => {}, profile: null, realtime: cfg });
     expect(banners).toEqual([]);
     expect(states.at(-1)).toMatchObject({ clock: 0, level: 1, xp: 0, xpNext: cfg.xp.firstLevel, orbs: 1, phase: 'aim' });
     expect(rc.launch(-Math.PI / 2, 10)).toBe(true);
@@ -241,5 +261,17 @@ describe('Tempo real — RunController', () => {
     expect(banners).toContain('MINI-CHEFE: GUARDIÃO DE FERRO');
     expect(states.at(-1)!.clock).toBe(Math.floor(rc.state.realtime!.clock));
     rc.dispose();
+  });
+});
+
+describe('decisão 116: monstro visível no segundo 1', () => {
+  it.each(Object.keys(data.stages))('%s: no 1º segundo há inimigo vivo dentro da arena, abaixo do HUD', (id) => {
+    const m = new Match(data, id, new Rng(5), {}, undefined, { realtime: cfg });
+    const L = data.stages[id]!.spawnLayout;
+    const frames = Math.round(FPS * (data.stages[id]!.spawn ?? cfg.spawn).firstSpawnSec) + 1;
+    for (let i = 0; i < frames; i++) m.step(M1);
+    expect(m.state.realtime!.clock).toBeLessThan(1.1);
+    const seen = m.state.enemies.filter((e) => e.hp > 0 && !e.dead && e.y >= L.normalY[0] && e.y - e.r >= 0);
+    expect(seen.length).toBeGreaterThan(0);
   });
 });

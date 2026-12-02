@@ -82,21 +82,22 @@ Cada sinergia de runas é uma escola (decisão 50). Cada escola tem um **eixo me
 
 ## 5. Campanha e andares
 
-### Sequência da campanha (decisões 79, 92–97)
-Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92). As fases liberam em sequência: vencer uma libera a próxima (decisão 97).
+### Sequência da campanha (decisões 92, 106, 108 e 109)
+Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92). As fases liberam em sequência: vencer uma libera a próxima (decisão 97). Cada capítulo tem 10 fases, mini-chefe na 5 e chefe na 10 (decisão 108); o Cap. 0 é a exceção, com 3 fases (decisão 106). Desenvolvido capítulo a capítulo, um marco por capítulo (decisão 109).
 
 | Ordem | Nome | Papel no mundo |
 | :--- | :--- | :--- |
-| Fase avulsa | Campo de treino | Fora de capítulo: onde o mago aprende a funda antes de descer (decisão 93; §5.0). |
-| Cap. 1 | Bosque das Lápides | Cemitério-floresta sobre a cripta, 10 fases (decisão 94; §5.1). |
-| Fase extra | Cripta Obsidiana | A cripta atual (`chapter_1`), jogável como fase extra ao terminar o Bosque, até o capítulo dela existir (decisão 96). |
-| Cap. 2 | Entrada da Cripta | Onde o bosque vira pedra e os mortos da Ordem começam; outro marco (decisão 94). |
-| Cap. 3 | Cripta Obsidiana | O capítulo da cripta, do Senhor Obsidiana (§5.2). |
-| Cap. 4 | Covil | Abaixo da cripta; detalhes depois. |
+| Cap. 0 | Campo de treino | Onde o mago aprende a funda antes de descer; 3 fases (decisão 106; §5.0). |
+| Cap. 1 | Campo das Gosmas (decisão 110, §5.1) | O antigo conteúdo do Bosque: Gosmas e Cogumelos, Rei Gosma no fim (decisão 108; §5.1). |
+| Fase extra | Cripta Obsidiana | A cripta atual (`chapter_1`), fase extra liberada ao terminar o Cap. 1 (o antigo Bosque), até o capítulo dela existir (decisões 96, 98 e 108). |
+| Cap. 2 | Floresta (nome em aberto, §5.1b) | A entrada na floresta de verdade: animais e o líder da matilha (decisão 108). |
+| Cap. 3 | Bosque das Lápides | Cemitério-floresta dos goblins, General Goblin no fim (decisão 108; §5.1c). |
+| Cap. 4 | Mausoléu Antigo | Prelúdio da Entrada da Cripta; chefe Coveiro Oco (decisão 108; §5.1d). |
+| Depois | Entrada da Cripta, Cripta Obsidiana, Covil | Ordem e número de capítulo em aberto. |
 
 - **Futuros (decisão 78):** Forja Abissal e Santuário Espectral. A lore abaixo continua valendo como guia, mas o número de capítulo deles fica em aberto.
 
-### 5.0 Campo de treino (fase avulsa) [proposta]
+### 5.0 Capítulo 0 — Campo de treino (3 fases, decisão 106) [proposta]
 - **Lugar:** o pátio de treino da Ordem do Selo, na beira do bosque, sob a luz da Barreira. Grama aparada, alvos de palha e runas de giz no chão. Ainda não é dark: é a última vez que o mundo parece seguro.
 - **Tom:** leve e com humor; os bonecos foram animados por uma runa de treino que ninguém desligou quando a Ordem acabou.
 - **Inimigos:**
@@ -105,29 +106,58 @@ Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92
 - **Chefe:** `boss_training_dummy` — **Boneco-Mestre**: o boneco que treinou três gerações de aprendizes e ainda acha que é ele quem dá a aula; convoca `training_dummy` como "alunos". Ensina chefe, reforços e o fim da fase.
 - **Como orienta conteúdo:** nada do Campo de treino serve ao Inimigo Selado; os bonecos são da Ordem e só testam o mago.
 
-### 5.1 Capítulo 1 — Bosque das Lápides [proposta]
-Uma descida pelo cemitério-floresta, da cerca do bosque até a boca da cripta. Cada fase é um lugar mais fundo e mais escuro; os monstros do bosque não sabem do Inimigo Selado, mas sentem a Barreira (§9). Só as fases 5 e 10 têm chefe; as outras terminam ao sobreviver até o fim do tempo (decisão 95).
+### 5.1 Capítulo 1 — Campo das Gosmas (decisões 108 e 110)
+A pastagem da Ordem do Selo, entre o Campo de treino e a floresta. Sem ninguém para cuidar, a terra azedou: gosmas brotaram da lama e cogumelos tomaram as cercas. Os monstros daqui não sabem do Inimigo Selado, mas sentem a Barreira (§9). Ainda é cedo no dark: o humor pesa mais que o medo.
 
-| Fase | Nome | Papel novo (§9) | 1 linha |
-| :--- | :--- | :--- | :--- |
-| 1 | Cerca Torta | `slime` | A entrada do bosque, onde as gosmas comem o musgo das primeiras lápides. |
-| 2 | Trilha dos Uivos | `wolf` | Uma trilha estreita entre cruzes caídas; os lobos seguem o cheiro da magia. |
-| 3 | Clareira dos Esporos | `mushroom` | Lápides cobertas de cogumelos que estouram ao menor susto. |
-| 4 | Vala dos Javalis | `boar` | Uma vala de terra revirada onde os javalis atacam sempre de frente. |
-| 5 | Casa do Coveiro | chefe da fase 5 | A cabana do coveiro, no meio do bosque, com covas abertas em volta. |
-| 6 | Capela Caída | `goblin_slinger` | Ruínas de uma capela; os goblins usam o telhado como torre de tiro. |
-| 7 | Lagoa de Lodo | `slime_big` | Um charco onde as gosmas se juntam e engordam. |
-| 8 | Jardim das Lápides | `moss_sprite` | O canteiro mais antigo, onde os duendes cuidam de tudo que é verde. |
-| 9 | Mausoléu Partido | — (mistura) | O último abrigo antes da cripta; todos os papéis do bosque juntos, sem novidade. |
-| 10 | Poço do Rei | chefe da fase 10 | Um poço de lodo na boca da cripta, onde o Rei Gosma montou o trono. |
+**Nome (decisão 110):** **Campo das Gosmas** — pasto onde as gosmas "pastam" o musgo e, quando falta musgo, as cercas. Nos dados, o capítulo e as fases mantêm os ids `forest` e `forest_1..10` (save).
 
-- **Chefe da fase 5:** `boss_gravedigger` — **Coveiro Oco**: coveiro do bosque que cava há cem anos na direção da cripta, porque a terra sussurra que lá embaixo tem alguém que paga bem; levanta lápides como escudo e convoca `slime` das covas. É o primeiro servo do Inimigo Selado que o mago encontra, e nem sabe disso.
-- **Chefe da fase 10:** `miniboss_slime` — **Rei Gosma** (§9): Gosma Grande que comeu uma coroa e agora se acha rei; divide-se e convoca `slime`. O id fica o de §9; se virar chefe nos dados, sugerir `boss_slime_king`.
-- **Pista do próximo:** o Coveiro cavava rumo à Entrada da Cripta; o Rei Gosma comeu a coroa de um morto da Ordem do Selo.
+As fases aparecem como **"<Nome do capítulo> — Fase N"** (decisões 100 e 101, revistas pela 108). Só as fases 5 e 10 têm chefe; as outras terminam ao sobreviver até o fim do tempo (decisões 95 e 108).
+
+| Fase | Estreia |
+| :--- | :--- |
+| 1 | `slime` (Gosma) |
+| 2 | — (mistura) |
+| 3 | `mushroom` (Cogumelo Esporento) |
+| 4 | — (mistura) |
+| 5 | mini-chefe **Cogumelo-Avô** (`miniboss_mushroom`) |
+| 6 | `mushroom_thorn` (Cogumelo Espinhoso) |
+| 7 | — (mistura) |
+| 8 | `slime_big` (Gosma Grande) |
+| 9 | — (mistura) |
+| 10 | chefe **Rei Gosma** (`miniboss_slime`) |
+
+- **Inimigo novo (decisão 110):** `mushroom_thorn` — **Cogumelo Espinhoso**: cogumelo que nasceu numa cerca de espinheiro e pegou o gênio dela. **Papel:** atirador fraco (pré-`goblin_slinger`/`shooter`): desce devagar, para a uma distância fixa e atira 1 espinho na Barreira a cada ~4 s (1 de dano); HP baixo, morre de um disparo bem mirado. Lento.
+- **Chefe da fase 5 (decisão 110):** `miniboss_mushroom` — **Cogumelo-Avô**: cogumelo do tamanho de um celeiro que acha que o campo inteiro é a raiz dele (e é). **Papel:** lento; a cada ~6 s brota um anel de `mushroom` à volta e, ao perder um terço do HP, solta uma nuvem de esporos que explode em raio (ensina reação em cadeia em chefe).
+- **Chefe da fase 10:** `miniboss_slime` — **Rei Gosma** (§9): Gosma Grande que comeu uma coroa e agora se acha rei; divide-se e convoca `slime`. É o chefe final do Cap. 1 (decisão 108). Se virar chefe nos dados, sugerir o id `boss_slime_king`.
+- **Pista do próximo:** a coroa que o Rei Gosma comeu é de um morto da Ordem do Selo; quem a trouxe até o campo foram os lobos, que roubam tudo o que brilha na floresta.
+- **Saíram do Cap. 1 (decisão 108):** `boar` e `wolf` vão para o Cap. 2; `goblin_slinger` para o Cap. 3; o Coveiro Oco (`boss_gravedigger`) para o Cap. 4. `moss_sprite` (Duende do Musgo) vai para o Cap. 3 (decisão 110).
+
+### 5.1b Capítulo 2 — Floresta [esqueleto, proposta]
+- **Nome sugerido:** **Mata Funda** — onde o campo acaba e as árvores fecham o céu; a primeira vez que o mundo fica escuro de verdade.
+- `boar` — **Javali de Casca**: javali com crosta de pedra na testa; só ataca de frente (escudo frontal).
+- `wolf` — **Lobo Cinzento**: lobo faminto que segue o cheiro da magia (corredor).
+- `raven` — **Corvo Agourento** [novo]: corvo que voa em zigue-zague e rouba o brilho dos orbes; difícil de mirar.
+- `badger` — **Texugo Cavador** [novo]: some debaixo da terra e reaparece mais perto da Barreira.
+- **Fase 5:** `miniboss_bear` — **Urso Musgoso** [novo]: urso que dormiu cem anos e acordou com musgo nas costas e muito mau humor.
+- **Fase 10:** `boss_pack_leader` — **Presa Velha, líder da matilha**: lobo de focinho branco que guia a matilha até a Barreira e uiva para chamar reforços.
+
+### 5.1c Capítulo 3 — Bosque das Lápides [esqueleto, proposta]
+- **Lugar:** o cemitério-floresta sobre a cripta, tomado por goblins que saqueiam os túmulos da Ordem do Selo.
+- `goblin_slinger` — **Goblin Fundeiro**: copiou a funda do mago; mira mal, mas tenta muito (atirador).
+- `goblin_shieldbearer` — **Goblin Tampeiro** [novo]: usa tampa de caixão como escudo (escudo frontal de goblin).
+- `goblin_shaman` — **Goblin Rezador** [novo]: reza para as lápides e cura os goblins à volta (curandeiro).
+- `moss_sprite` — **Duende do Musgo** (decisão 110): espírito do bosque que cura qualquer coisa que pareça uma planta, e de longe tudo parece; curandeiro fraco, fica atrás dos outros (pré-`healer`).
+- **Fase 5:** 2× `miniboss_goblin_soldier` — **Goblin Soldado**: goblin com armadura enferrujada de um morto da Ordem; anda em dupla.
+- **Fase 10:** `boss_goblin_general` — **General Goblin** + 2 Goblins Soldados: o goblin que achou o elmo de um capitão da Ordem e se promoveu sozinho.
+
+### 5.1d Capítulo 4 — Mausoléu Antigo [esqueleto, proposta]
+- **Lugar:** o mausoléu dos mestres da Ordem do Selo, na beira do bosque; prelúdio da Entrada da Cripta. Inimigos a definir.
+- **Chefe (fase 10):** `boss_gravedigger` — **Coveiro Oco**: coveiro que cava há cem anos rumo à cripta porque a terra sussurra que lá embaixo tem alguém que paga bem; levanta lápides como escudo. Primeiro servo do Inimigo Selado que o mago encontra, e nem sabe disso.
+- **Pista do próximo:** o túnel do Coveiro termina na Entrada da Cripta.
 
 Descida em andares. Cada capítulo **planta** uma pista do próximo.
 
-### 5.2 Cripta Obsidiana — Cap. 3 (`chapter_1`; hoje fase extra, decisão 96)
+### 5.2 Cripta Obsidiana — capítulo futuro (`chapter_1`; hoje fase extra, decisão 96)
 - **Lugar:** o túmulo da Ordem do Selo, logo abaixo da Barreira. Azul-marinho e ouro, obsidiana e runas que ainda acendem. Bumpers, Pilar de Obsidiana e Anel 2×.
 - **História:** os mortos da Ordem do Selo estão enterrados aqui com suas relíquias. O Inimigo Selado mandou ocupar a cripta para chegar à Barreira pelo caminho mais curto.
 - **Quem manda:** o **Senhor Obsidiana** (`boss_obsidian`), o antigo guardião-mor da Ordem do Selo, que se deixou cobrir de obsidiana em troca de não morrer. Ele não esqueceu as runas; só esqueceu de qual lado estava.
@@ -216,11 +246,14 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 | O Inimigo Selado | O inimigo maior, selado sob as masmorras (decisão 59) | — |
 | Capítulo | Grupo de fases (decisão 92) | — |
 | Fase | Uma run dentro de um capítulo (decisão 92) | — |
-| Campo de treino | Fase avulsa, fora de capítulo (decisão 93) | — |
-| Bosque das Lápides | Capítulo 1, 10 fases (decisão 94) | — |
-| Entrada da Cripta | Capítulo 2 | — |
-| Cripta Obsidiana | Capítulo 3 (decisão 91); hoje fase extra (decisão 96) | `chapter_1` |
-| Covil | Capítulo 4 | — |
+| Campo de treino | Capítulo 0, 3 fases (decisão 106) | — |
+| Campo das Gosmas | Capítulo 1, 10 fases (decisões 108 e 110) | `forest` |
+| Mata Funda | Capítulo 2, a floresta; nome sugerido (decisão 108) [proposta] | — |
+| Bosque das Lápides | Capítulo 3, dos goblins (decisão 108); deixou de ser o Cap. 1 | — |
+| Mausoléu Antigo | Capítulo 4, prelúdio da Entrada da Cripta (decisão 108) | — |
+| Entrada da Cripta | Capítulo depois do Mausoléu; número em aberto | — |
+| Cripta Obsidiana | Capítulo futuro, número em aberto; hoje fase extra (decisão 96) | `chapter_1` |
+| Covil | Capítulo futuro, número em aberto | — |
 | Forja Abissal | Capítulo futuro (decisão 78) | — |
 | Santuário Espectral | Capítulo futuro (decisão 78) | — |
 | Inimigos e runas | Usar os nomes e ids de §6 e de `perks.json` | — |
@@ -229,7 +262,7 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 
 ## 9. Início do jogo mais longo (decisão 54)
 
-**Ideia:** antes da obsidiana há a superfície em ruínas por onde o mago desce: o **Bosque das Lápides** (decisão 55), o cemitério-floresta sobre a cripta. Lá vivem monstros "de RPG" que nem sabem do Inimigo Selado, mas sentem a Barreira e ficam nervosos. Cada inimigo novo é a **versão de treino** de um papel do Capítulo 1 (GDD §3.3), para o jogador aprender uma mecânica por vez.
+**Ideia:** antes da obsidiana há a superfície em ruínas por onde o mago desce: o **Bosque das Lápides** (decisão 55), o cemitério-floresta sobre a cripta. Lá vivem monstros "de RPG" que nem sabem do Inimigo Selado, mas sentem a Barreira e ficam nervosos. *(Com a decisão 108 o Bosque das Lápides passou a ser o Cap. 3; os inimigos abaixo agora se dividem entre os Caps. 1–3, ver §5.1; a coluna Estreia é histórica.)* Cada inimigo novo é a **versão de treino** de um papel do Capítulo 1 (GDD §3.3), para o jogador aprender uma mecânica por vez.
 
 ### Inimigos novos [todos proposta; revistos para o tempo real, decisões 80 e 94]
 
@@ -247,10 +280,10 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 - **Velocidade** é a sensação para o jogador (lento, médio, rápido); os números ficam com o gameplay. As fases 5 e 9 não trazem papel novo (chefe e mistura).
 - O `wolf` vem cedo para o tempo real cobrar reação desde o começo; os papéis que pedem tabela ou leitura de alvo (escudo, atirador, curandeiro) vêm depois.
 
-**Entrada gradual dos inimigos da Cripta:** cada inimigo atual aparece **depois** do seu par de treino (ex.: `goblin` após `slime`, `shield` após `boar`, `bomb` após `mushroom`, `splitter` após `slime_big`, `shooter` após `goblin_slinger`, `healer` após `moss_sprite`). No máximo um papel novo por fase. Como o Bosque usa só os inimigos de §9 (decisão 94), os da Cripta entram na Entrada da Cripta (Cap. 2).
+**Entrada gradual dos inimigos da Cripta:** cada inimigo atual aparece **depois** do seu par de treino (ex.: `goblin` após `slime`, `shield` após `boar`, `bomb` após `mushroom`, `splitter` após `slime_big`, `shooter` após `goblin_slinger`, `healer` após `moss_sprite`). No máximo um papel novo por fase. Os da Cripta entram a partir do Mausoléu Antigo ou da Entrada da Cripta (em aberto; decisão 108).
 
 ### Estrutura antiga: Opção B — Capítulo 1 em fases (decisão 56; **revista pelas decisões 79 e 92**)
-> Substituída: hoje o capítulo é um grupo de fases (decisão 92) e o Bosque é o Cap. 1 com 10 fases (§5.1). Fica só como histórico.
+> Substituída: hoje o capítulo é um grupo de fases (decisão 92) e a ordem atual dos capítulos está em §5 (decisão 108). Fica só como histórico.
 - A Cripta ganha 3 fases (runs separadas de 4 a 6 min): **Fase 1 Bosque** (só inimigos novos), **Fase 2 Entrada da Cripta** (mistura, inimigos atuais entrando), **Fase 3 Cripta** (o capítulo atual).
 - Mantém capítulo, chefes, paleta e o mesmo arco (descer até o Senhor Obsidiana). Exige "fases" no schema de `chapters.json` e na seleção de capítulo.
 - **Nota:** os detalhes mudam no marco de criação de capítulos.

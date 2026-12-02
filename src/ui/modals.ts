@@ -1,6 +1,6 @@
 /** Modais da partida: Draft de runas, Fim de run e Pausa. */
 import type { ItemDrop } from '../core/events';
-import { loadGameData, type GameData, type PerkId, type Synergy } from '../data/types';
+import { LEGACY_STAGE_ID, loadGameData, type GameData, type PerkId, type Synergy } from '../data/types';
 import { itemCell, itemDef, rarityName, tint } from './items';
 import { artIcon, atlasFrame, el, icon, ICONS, plate, ribbon, show } from './dom';
 import type { PlayerSettings } from '../meta/profile';
@@ -173,13 +173,34 @@ export interface EndOpen {
   goldEarned: number;
   items?: readonly ItemDrop[];
   realtime?: EndRealtime;
+  /** Fase jogada (T-108): nome, chefe e o que a vitória rendeu (`profile.lastRunOutcome()`). */
+  stage?: EndStage;
+}
+
+export interface EndStage {
+  id: string;
+  /** Nome completo ("Campo das Gosmas — Fase 5"). */
+  name: string;
+  /** Chefe da fase (medalhão da vitória), se houver. */
+  bossId?: string | undefined;
+  firstWinGold: number;
+  /** Nomes das fases liberadas agora. */
+  unlocked: readonly string[];
+  /** Fase que esta vitória acabou de liberar (decisão 114): mostra "Próxima fase". */
+  nextId?: string | undefined;
 }
 
 export interface EndView extends ModalView {
   open(r: EndOpen): void;
 }
 
-export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameData): EndView {
+export function createEnd(
+  onMenu: () => void,
+  onAgain: () => void,
+  game?: GameData,
+  onNext?: (stageId: string) => void,
+): EndView {
+  let nextId: string | undefined;
   const titleRibbon = ribbon('', 'rs-ribbon-big rs-modal-ribbon rs-end-ribbon');
   const title = titleRibbon.label;
   title.setAttribute('data-ui', 'end-title');
@@ -193,7 +214,6 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     ...[0, 1, 2].map((i) => el('i', { className: `rs-shard rs-shard-${i}` })),
   ]);
   const emblem = el('div', { className: 'rs-end-emblem', attrs: { 'aria-hidden': 'true' } }, [bossPic, seal, shield]);
-  const sub = el('p', { className: 'rs-modal-sub rs-end-sub' });
   const wave = el('b', { attrs: { 'data-ui': 'end-wave' } });
   const waveRow = el('div', { className: 'rs-summary-row' }, [el('small', { text: t('end.wave') }), wave]);
   // Tempo real: tempo, nível e abates numa linha só (cabe com os itens em 360×640).
@@ -205,11 +225,7 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
   const level = cell(t('end.level'), 'end-level');
   const kills = cell(t('end.kills'), 'end-kills');
   const trioRow = el('div', { className: 'rs-summary-row rs-summary-trio' }, [time.node, level.node, kills.node]);
-  const tag = (cls: string, text: string, key: string) =>
-    el('span', { className: `rs-end-tag ${cls}`, text, attrs: { 'data-ui': key } });
-  const recordTag = tag('rs-end-tag-record', t('end.newRecord'), 'end-record');
-  const bossTag = tag('rs-end-tag-boss', t('end.boss'), 'end-boss');
-  const tags = el('div', { className: 'rs-end-tags', attrs: { 'data-ui': 'end-tags' } }, [recordTag, bossTag]);
+  // T-117: sem frase, selos e linhas de 1ª vitória/fase liberada (cabe em 360×640 com área segura).
   const gold = el('b', { className: 'rs-text-gold', attrs: { 'data-ui': 'end-gold' } });
   // Itens ganhos na run (T-079, `run:ended.items`); some quando não veio nenhum.
   const endItemsRow = el('div', { className: 'rs-end-items-row' });
@@ -218,6 +234,14 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     endItemsRow,
   ]);
   const rivets = ['tl', 'tr', 'bl', 'br'].map((p) => el('i', { className: `rs-rv4 rs-rv4-${p}`, attrs: { 'aria-hidden': 'true' } }));
+  // Decisão 114: "Próxima fase" (principal) só quando a vitória acabou de liberar a fase; aí "Jogar de novo" vira secundário.
+  const nextBtn = plate('gold', t('end.next'), () => nextId && onNext?.(nextId), {
+    size: 'lg',
+    className: 'rs-btn-wide',
+    attrs: { 'data-ui': 'end-next' },
+  });
+  const againBtn = plate('gold', t('end.again'), onAgain, { size: 'lg', className: 'rs-btn-wide', attrs: { 'data-ui': 'end-again' } });
+  const menuBtn = plate('iron', t('end.menu'), onMenu, { attrs: { 'data-ui': 'end-menu', 'data-sfx': 'ui_back' } });
   const root = modalShell(
     'modal-end',
     [
@@ -234,8 +258,6 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
       ]),
       emblem,
       titleRibbon.node,
-      sub,
-      tags,
       el('div', { className: 'rs-summary' }, [
         ...rivets,
         el('div', { className: 'rs-summary-in' }, [
@@ -248,10 +270,7 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
         ]),
       ]),
       endItems,
-      el('div', { className: 'rs-modal-actions' }, [
-        plate('gold', t('end.again'), onAgain, { size: 'lg', className: 'rs-btn-wide', attrs: { 'data-ui': 'end-again' } }),
-        plate('iron', t('end.menu'), onMenu, { attrs: { 'data-ui': 'end-menu', 'data-sfx': 'ui_back' } }),
-      ]),
+      el('div', { className: 'rs-modal-actions' }, [nextBtn, againBtn, menuBtn]),
     ],
     'rs-modal-bare rs-end-body',
   );
@@ -263,27 +282,38 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     endItemsRow.replaceChildren(...items.map((i) => endItem(data, i)));
     show(endItems, items.length > 0);
     root.classList.toggle('has-items', items.length > 0);
-    title.textContent = r.won ? t('end.victory') : t('end.defeat');
+    const st = r.stage;
+    nextId = r.won && onNext ? st?.nextId : undefined;
+    show(nextBtn, !!nextId);
+    // Mesmo botão, trocando a placa: dourada grande sozinho, ferro média abaixo de "Próxima fase".
+    const second = !!nextId;
+    for (const c of ['rs-plate-gold', 'rs-btn-primary', 'rs-plate-lg', 'rs-btn-wide']) againBtn.classList.toggle(c, !second);
+    for (const c of ['rs-plate-iron', 'rs-btn-secondary', 'rs-plate-md']) againBtn.classList.toggle(c, second);
+    root.classList.toggle('has-next', !!nextId);
+    // Cripta (ou fluxo sem fase) mantém "CRIPTA CONQUISTADA"; as outras fases, "FASE VENCIDA".
+    const stageWin = r.won && st !== undefined && st.id !== LEGACY_STAGE_ID;
+    title.textContent = r.won ? t(stageWin ? 'end.victoryStage' : 'end.victory') : t('end.defeat');
+    if (game) {
+      const pic = (r.won && st?.bossId) || bossId;
+      if (pic) atlasFrame(bossPic, 'enemies', game.enemies[pic]?.spriteKey ?? pic);
+    }
     titleRibbon.node.classList.toggle('is-victory', r.won);
     titleRibbon.node.classList.toggle('is-defeat', !r.won);
     emblem.classList.toggle('is-victory', r.won);
     root.classList.toggle('is-victory', r.won);
     root.classList.toggle('is-defeat', !r.won);
-    sub.textContent = r.won ? t('end.victorySub') : t('end.defeatSub');
+    // Ouro ganho já soma o bônus da 1ª vitória (o perfil credita os dois).
+    const gold1 = r.won ? (st?.firstWinGold ?? 0) : 0;
     wave.textContent = t('end.waveValue', { wave: r.wave, total: r.totalWaves });
     const rt = r.realtime;
     show(waveRow, !rt);
     show(trioRow, !!rt);
-    show(recordTag, !!rt?.newRecord);
-    show(bossTag, !!rt?.bossDefeated);
-    show(tags, !!rt && (rt.newRecord || rt.bossDefeated));
-    root.classList.toggle('has-tags', !!rt && (rt.newRecord || rt.bossDefeated));
     if (rt) {
       time.value.textContent = formatTime(rt.timeSec);
       level.value.textContent = String(rt.level);
       kills.value.textContent = String(rt.kills);
     }
-    gold.textContent = t('end.goldValue', { gold: r.goldEarned });
+    gold.textContent = t('end.goldValue', { gold: r.goldEarned + gold1 });
     show(root, true);
   }
 

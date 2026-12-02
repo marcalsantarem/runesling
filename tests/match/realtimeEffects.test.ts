@@ -17,7 +17,7 @@ const FPS = 60;
 const M1 = data.rules.speed.multipliers[0]!;
 
 function match(seed = 3): Match {
-  const m = new Match(data, 'chapter_1', new Rng(seed), {}, undefined, { realtime: cfg });
+  const m = new Match(data, 'crypt_obsidian', new Rng(seed), {}, undefined, { realtime: cfg });
   m.state.hp = m.state.maxHp = 1e9;
   return m;
 }
@@ -104,7 +104,7 @@ describe('Tempo real — RunController (T-097)', () => {
   function controller(bus: EventBus<GameEvents>, records: unknown[] = []): RunController {
     return new RunController({
       data,
-      chapterId: 'chapter_1',
+      stageId: 'crypt_obsidian',
       rng: new Rng(4),
       bus,
       recordRun: async (r) => {
@@ -172,7 +172,7 @@ describe('Tempo real — CDR na recarga (T-096 × T-097)', () => {
     const boots: RunLoadout = { stats: { cdr: 0.1 }, startRunes: [], legendaryEffects: [] };
     const mult = runCooldownMult(talents, boots);
     expect(mult).toBeCloseTo((1 - 0.2) * (1 - 0.1));
-    const m = new Match(data, 'chapter_1', new Rng(3), talents, undefined, { realtime: cfg, cooldownMult: mult });
+    const m = new Match(data, 'crypt_obsidian', new Rng(3), talents, undefined, { realtime: cfg, cooldownMult: mult });
     expect(m.launch(-Math.PI / 2, 10)).toBe(true);
     expect(m.state.realtime!.fireCdMax).toBeCloseTo(cfg.fire.cooldownSec * mult);
     m.combat.acquirePerk('arcane_flow');
@@ -180,9 +180,9 @@ describe('Tempo real — CDR na recarga (T-096 × T-097)', () => {
     expect(m.state.cooldownMult).toBeCloseTo(after);
     for (let i = 0; i < 20; i++) m.combat.acquirePerk('arcane_flow');
     expect(m.state.cooldownMult).toBe(COOLDOWN_MULT_FLOOR);
-    expect(data.chapters['chapter_1']!.perkPool).toContain('arcane_flow');
+    expect(data.stages['crypt_obsidian']!.perkPool).toContain('arcane_flow');
     // RunController repassa o multiplicador inicial
-    const rc = new RunController({ data, chapterId: 'chapter_1', rng: new Rng(1), bus: new EventBus<GameEvents>(), recordRun: async () => {}, profile: null, realtime: cfg, cooldownMult: mult });
+    const rc = new RunController({ data, stageId: 'crypt_obsidian', rng: new Rng(1), bus: new EventBus<GameEvents>(), recordRun: async () => {}, profile: null, realtime: cfg, cooldownMult: mult });
     expect(rc.state.cooldownMult).toBeCloseTo(mult);
     rc.dispose();
   });

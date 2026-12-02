@@ -1,0 +1,5 @@
+# BRF-128 — AG07 (+ AG01 se precisar) — T-139 Bot de balanceamento
+**Leia:** `docs/decisoes.md` 117, `docs/balanceamento-m11.md` (perfis, quando existir), `src/match/` (Match, RunController, realtime), `src/meta/` (perfil, talentos, itens), `tests/match/stageDrops.test.ts` (já roda fases sem tela). **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** `npm run sim -- --stage <id|all> --profile <perfil> --runs N --seed S` que roda partidas de tempo real **sem tela** com uma política de mira simples e determinística por seed (mira no inimigo mais baixo/perigoso, escolhe Draft por regra fixa), aplicando talentos/itens do perfil. Relatório (texto e JSON em `docs/qa/sim/`) por fase: % vitória, tempo médio, nível final, abates, ouro, drops. Rápido (meta: 100 partidas por fase em < 1 min). Sem tocar nas regras do jogo; se precisar expor algo do Match, só o mínimo. Testes do bot (determinismo por seed).
+**Permitido:** `scripts/sim/`, `package.json` (só o script), `src/match/` (só exposição mínima), `tests/sim/`, `docs/qa/sim/`. **Proibido:** o resto.
+**Pronto quando:** typecheck, suíte verdes e um relatório de exemplo gerado. **Entrega:** até 3 linhas.

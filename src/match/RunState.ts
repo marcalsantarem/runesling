@@ -3,7 +3,7 @@
  * Inimigos implementam EnemyShape: a mesma lista é a `arena.enemies` da física.
  */
 import type { EnemyDef, GameData, PerkId, TalentStat } from '../data/types';
-import { enemyHp } from '../meta/formulas';
+import { enemyHp, hpBase } from '../meta/formulas';
 import type { EnemyShape } from './physicsTypes';
 
 export interface EnemyState extends EnemyShape {
@@ -57,6 +57,8 @@ export interface RunState {
   nextEnemyId: number;
   phase: RunPhase;
   draftOptions: PerkId[];
+  /** Multiplicador de HP da fase (`StageDef.hpMult`); ausente = 1. Vale também para invocações e divisões. */
+  hpMult?: number;
   /** Multiplicador da recarga do disparo (base do CDR, decisão 82; ainda sem fonte): 1 = sem redução. */
   cooldownMult: number;
   /** Progresso do modo tempo real (T-091); null no modo por ondas. */
@@ -127,18 +129,36 @@ export function hasPerk(state: RunState, id: PerkId): boolean {
   return (state.perks[id] ?? 0) > 0;
 }
 
-/** Cria um inimigo (HP por enemyHp) e o adiciona ao estado. */
+/** HP do inimigo na onda `wave` com o multiplicador da fase: max(minHp, round(HP_base(w)·M_k·hpMult)). */
+export function stageEnemyHp(typeId: string, wave: number, data: GameData, hpMult = 1): number {
+  const hp = enemyHp(typeId, wave, data);
+  if (hpMult === 1) return hp;
+  return Math.max(data.rules.hpFormula.minHp, Math.round(hpBase(wave, data) * data.enemies[typeId]!.hpMult * hpMult));
+}
+
+/** Cria um inimigo (HP por enemyHp × hpMult da fase) e o adiciona ao estado. */
+/** Fator de tamanho de todos os inimigos em jogo (decisão 113: `rules.enemyScale`, lido sem tipo; ausente = 1). */
+export function enemyScale(data: GameData): number {
+  const v = (data.rules as { enemyScale?: unknown }).enemyScale;
+  return typeof v === 'number' && v > 0 ? v : 1;
+}
+
+/** Raio em jogo (sprite e área de acerto): `radius` do JSON × `enemyScale`. */
+export function enemyRadius(def: EnemyDef, data: GameData): number {
+  return def.radius * enemyScale(data);
+}
+
 export function addEnemy(state: RunState, data: GameData, typeId: string, x: number, y: number, wave = state.wave): EnemyState {
   const def = data.enemies[typeId];
   if (!def) throw new Error(`Inimigo desconhecido: ${typeId}`);
-  const hp = enemyHp(typeId, wave, data);
+  const hp = stageEnemyHp(typeId, wave, data, state.hpMult ?? 1);
   const en: EnemyState = {
     id: state.nextEnemyId++,
     typeId,
     def,
     x,
     y,
-    r: def.radius,
+    r: enemyRadius(def, data),
     hp,
     maxHp: hp,
     shocked: false,

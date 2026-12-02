@@ -6,7 +6,7 @@ import { createRunState } from '../../src/match/RunState';
 import { isDraftWave, poolForWave, rollDraft, spawnWave, waveSize } from '../../src/match/waves';
 
 const data = loadGameData();
-const chapter = data.chapters['chapter_1']!;
+const chapter = data.stages['crypt_obsidian']!;
 
 describe('Ondas', () => {
   it('waveSize, pool por onda e ondas de draft', () => {
@@ -49,7 +49,7 @@ describe('Ondas', () => {
 describe('Run simulada', () => {
   function simulate(seed: number) {
     const rng = new Rng(seed);
-    const m = new Match(data, 'chapter_1', rng);
+    const m = new Match(data, 'crypt_obsidian', rng);
     let frames = 0;
     let turns = 0;
     while (m.state.phase !== 'won' && m.state.phase !== 'lost' && turns < 400) {

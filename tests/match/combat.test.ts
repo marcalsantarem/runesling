@@ -8,7 +8,7 @@ import { Rng, type RandomSource } from '../../src/match/rng';
 import { addEnemy, createRunState, finalGold, talentBonuses, type EnemyState, type RunState } from '../../src/match/RunState';
 
 const data = loadGameData();
-const chapter = data.chapters['chapter_1']!;
+const chapter = data.stages['crypt_obsidian']!;
 const LAUNCH_X = 180;
 const BARRIER_Y = 436;
 

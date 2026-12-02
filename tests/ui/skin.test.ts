@@ -125,7 +125,7 @@ describe('Menu e Talentos na direção A', () => {
   it('medalhão do chefe, barra da melhor onda e selo de talentos compráveis', async () => {
     h = await setup();
     h.bus.emit('app:ready', {});
-    expect(h.q('menu-boss').getAttribute('aria-label')).toContain('Senhor Obsidiana');
+    expect(h.q('stage-crypt_obsidian').getAttribute('aria-label')).toContain('Senhor Obsidiana');
     // M9: inclui o talento `cdr` (AG04); a lista vem dos dados.
     const ids = Object.keys(loadGameData().talents) as TalentId[];
     const affordable = () => ids.filter((id) => h?.profile.canBuy(id)).length;

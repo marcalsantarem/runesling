@@ -45,7 +45,7 @@ describe('strings da UI', () => {
     expect(t('fx.ring')).toBe('×2!');
     expect(t('fx.blocked')).toBe('ESCUDO');
     expect(t('hud.speed.1')).toBe('1×');
-    expect(t('hud.speed.2')).toBe('1,5×');
+    expect(t('hud.speed.2')).toBe('2×');
   });
 
   it('M3-01: a faixa de runas não captura o toque (a mira passa por ela)', () => {

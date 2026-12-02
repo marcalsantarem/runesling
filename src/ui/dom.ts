@@ -1,5 +1,5 @@
 /** Helpers mínimos de DOM da UI (sem framework). Texto sempre por `textContent`. */
-import { AVAILABLE_ASSETS } from '../core/assetManifest';
+import { ASSET_VERSIONS, AVAILABLE_ASSETS, versionedAsset } from '../core/assetManifest';
 import { assetUrl } from './assetUrl';
 
 export interface ElOptions {
@@ -186,34 +186,49 @@ export const RUNES = {
     '<path d="M12 3 18 9 12 15 6 9zM6.5 21l5.5-6 5.5 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>',
 } as const;
 
+type AtlasRect = { x: number; y: number; w: number; h: number };
+
+/**
+ * `background-size`/`background-position` (em %) que mostram o quadro `f` de um atlas `aw`×`ah`
+ * esticado no nó inteiro (T-119). Conta feita em JS: o WebKit não resolve `calc()` com divisão entre
+ * variáveis sem unidade, e o medalhão ficava vazio no Safari.
+ */
+export function atlasBackground(f: AtlasRect, aw: number, ah: number): { size: string; position: string } {
+  const pct = (n: number): string => `${Number(n.toFixed(4))}%`;
+  const pos = (off: number, total: number, frame: number): string => (total > frame ? pct((off / (total - frame)) * 100) : '0%');
+  return {
+    size: `${pct((aw / f.w) * 100)} ${pct((ah / f.h) * 100)}`,
+    position: `${pos(f.x, aw, f.w)} ${pos(f.y, ah, f.h)}`,
+  };
+}
+
 /**
  * Quadro de um atlas TexturePacker (`public/assets/atlases/<atlas>.json`) como fundo CSS do nó.
  * Só pede o atlas se a textura e o JSON existem; sem eles, o nó fica com o fallback do CSS.
+ * URL absoluta (`assetUrl`) no `fetch` e no `url()`; o JSON é do mesmo domínio, sem credenciais.
  */
 export function atlasFrame(node: HTMLElement, atlas: string, frame: string): void {
   const tex = `atlases/${atlas}.webp`;
   const json = `atlases/${atlas}.json`;
   if (!availableAssets.has(tex) || !availableAssets.has(json) || typeof fetch === 'undefined') return;
-  type Atlas = { frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>; meta: { size: { w: number; h: number } } };
+  type Atlas = { frames: Record<string, { frame: AtlasRect }>; meta: { size: { w: number; h: number } } };
   fetch(assetUrl(json))
     .then((r) => (r.ok ? (r.json() as Promise<Atlas>) : null))
     .then((a) => {
       const f = a?.frames[frame]?.frame;
-      if (!a || !f) return;
-      node.style.setProperty('--fx', String(f.x));
-      node.style.setProperty('--fy', String(f.y));
-      node.style.setProperty('--fw', String(f.w));
-      node.style.setProperty('--aw', String(a.meta.size.w));
-      node.style.setProperty('--ah', String(a.meta.size.h));
+      if (!a || !f || !(f.w > 0) || !(f.h > 0)) return;
+      const bg = atlasBackground(f, a.meta.size.w, a.meta.size.h);
       node.style.backgroundImage = `url("${assetUrl(tex)}")`;
+      node.style.backgroundSize = bg.size;
+      node.style.backgroundPosition = bg.position;
       node.classList.add('has-art');
     })
     .catch(() => undefined);
 }
 
-/** Caminho do ícone avulso da UI (contrato M4): `public/assets/icons/<iconKey>.webp`. */
-export function iconPath(iconKey: string): string {
-  return `${import.meta.env.BASE_URL}assets/icons/${iconKey}.webp`;
+/** Caminho do ícone avulso da UI (contrato M4): `public/assets/icons/<iconKey>.webp`, com `?v=` (T-135). */
+export function iconPath(iconKey: string, versions: Readonly<Record<string, string>> = ASSET_VERSIONS): string {
+  return `${import.meta.env.BASE_URL}assets/${versionedAsset(`icons/${iconKey}.webp`, versions)}`;
 }
 
 /** Arquivos em `public/assets/` conhecidos no build (T-031): só pedimos ícones que existem. */

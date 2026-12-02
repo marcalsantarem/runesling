@@ -22,7 +22,11 @@ import { el, show } from './dom';
 import { createHud } from './hud';
 import { createItemReveal, REVEAL_AUTO_MS } from './itemReveal';
 import { watchLayout } from './layout';
-import { createMenu, readRecord } from './menu';
+import { createMenu, readRecord, stageBoss } from './menu';
+import { splitBanner } from './hud';
+import { isWon } from '../meta/stages';
+import { stageFullName } from './strings';
+import { requestRunStage } from './runStage';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
 import type { SettingsHandlers } from './settings';
 
@@ -46,6 +50,8 @@ export interface MountOptions {
 }
 
 const SFX_ATTR = 'data-sfx';
+/** Fase com as dicas da 1ª vez (decisão 106). */
+const TIPS_STAGE_ID = 'training_1';
 const UI_SFX = new Set(['ui_tap', 'ui_back', 'pick'] as const);
 type UiSfx = typeof UI_SFX extends Set<infer K> ? K : never;
 
@@ -59,7 +65,9 @@ export interface UIHandle {
 export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle {
   const bus = options.bus ?? gameBus;
   const game = loadGameData();
-  const defaultTotal = Object.values(game.chapters)[0]?.totalWaves ?? 0;
+  /** Fase da run atual (T-108): a escolhida no mapa quando a run começou. */
+  let runStageId = '';
+  const totalWavesOf = (id: string): number => game.stages[id]?.totalWaves ?? Object.values(game.chapters)[0]?.totalWaves ?? 0;
 
   let profile: PlayerProfile | null = null;
   let data: Readonly<PlayerData> | null = null;
@@ -122,6 +130,9 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     onBuy: (id) => {
       void profile?.buyTalent(id);
     },
+    onSelectStage: (id) => {
+      void profile?.selectStage(id);
+    },
     // TEMP T-061: remover antes do M7 (a tela inicial atualiza pelo onChange do perfil).
     onResetSave: () => {
       void profile?.reset();
@@ -144,10 +155,12 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     },
     isReducedMotion,
   );
+  // Decisão 114: "Jogar de novo" repete a fase que acabou (não a seleção do mapa); "Próxima fase" abre a recém-liberada.
   const end = createEnd(
     () => quitToMenu(),
-    () => startRun(),
+    () => startRun(runStageId),
     game,
+    (stageId) => startRun(stageId),
   );
   const pause = createPause({
     onResume: () => {
@@ -228,13 +241,19 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     refreshPause();
   }
 
-  function startRun(): void {
+  /** Inicia a run na fase dada (Fim de run) ou na selecionada no mapa (Jogar do menu). */
+  function startRun(stageId?: string): void {
     if (!data) return;
     lastState = null;
     bestBefore = readRecord(data).bestTimeSec;
     runGot.clear();
     hud.reset(data.settings.runSpeed);
+    runStageId = stageId && game.stages[stageId] ? stageId : data.selectedStageId;
+    requestRunStage(runStageId);
+    hud.setStage(game.stages[runStageId] ? stageFullName(runStageId) : '');
     setScreen('run');
+    // Dicas só na Fase 1 do Campo de treino, enquanto não vencida (decisão 106). Depois do setScreen (que esconde modais).
+    hud.tips.start(runStageId === TIPS_STAGE_ID && !isWon(runStageId, data.stages));
     bus.emit('ui:startRun', {});
   }
 
@@ -252,14 +271,20 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     }),
     bus.on('run:state', (s) => {
       lastState = s;
-      if (screen === 'run') hud.update(s);
+      if (screen === 'run') {
+        hud.update(s);
+        hud.tips.update(s);
+      }
     }),
     bus.on('run:banner', ({ text }) => {
-      if (screen === 'run') hud.banner(text);
+      if (screen !== 'run') return;
+      hud.banner(text);
+      if (splitBanner(text)) hud.tips.boss();
     }),
     bus.on('draft:open', ({ choices }) => {
       if (screen !== 'run') return;
       draft.open(choices, lastState?.perks ?? []);
+      hud.tips.draft();
       sfx.play('draft_open');
       refreshPause();
     }),
@@ -281,7 +306,24 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       const { won, wave, goldEarned, items } = ev;
       draft.hide();
       pause.hide();
-      const payload: EndPayload = { won, wave, goldEarned, items, totalWaves: lastState?.totalWaves ?? defaultTotal };
+      hud.tips.stop();
+      const payload: EndPayload = { won, wave, goldEarned, items, totalWaves: lastState?.totalWaves ?? totalWavesOf(runStageId) };
+      // T-108: o perfil já gravou a run antes do `run:ended` (RunController); o resultado da fase vem dele.
+      if (game.stages[runStageId]) {
+        const out = profile?.lastRunOutcome() ?? { firstWinGold: 0, newlyUnlocked: [] };
+        payload.stage = {
+          id: runStageId,
+          name: stageFullName(runStageId),
+          bossId: stageBoss(game, runStageId),
+          firstWinGold: out.firstWinGold,
+          unlocked: out.newlyUnlocked.map((id) => stageFullName(id)),
+        };
+        // Decisão 111: vencer e liberar a próxima → a seleção pula para a recém-liberada (revencer não muda nada).
+        const next = won ? out.newlyUnlocked[0] : undefined;
+        if (next) void profile?.selectStage(next);
+        // Decisão 114: só a fase que esta vitória liberou ganha o botão "Próxima fase".
+        if (next && game.stages[next]) payload.stage.nextId = next;
+      }
       // Contrato M9: campos do tempo real (opcionais aqui para aceitar o evento antigo). Só com relógio no `run:state`.
       const rt = ev as GameEvents['run:ended'] & Partial<RunEndedRealtime>;
       const realtime = lastState?.clock !== undefined;
@@ -332,6 +374,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     destroy: () => {
       destroyed = true;
       pendingEnd = null;
+      requestRunStage(null);
       for (const off of offs) off();
       offProfile?.();
       container.removeEventListener('click', onClickSfx, true);
