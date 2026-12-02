@@ -206,6 +206,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | feita |
 | T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | feita |
 | T-118 | (BRF-133) Esteira de arte com opção de emenda para chão (ver Fora de marco) | M11 | AG08 | feita |
-| T-145 | (BRF-134) Atlas `enemies` sem a limpeza da T-110: o AG00 rodou `assets:cut`/`pack` ao pôr a arte dos cogumelos e o atlas foi refeito sem apagar os fragmentos soltos (Coveiro, pontinhos). Levar a limpeza (componentes fora do aro, quadro centrado no aro dos chefes) para dentro da esteira e reempacotar (tam. P) | M11 | AG08 | em andamento |
+| T-145 | (BRF-134) Atlas `enemies` sem a limpeza da T-110: o AG00 rodou `assets:cut`/`pack` ao pôr a arte dos cogumelos e o atlas foi refeito sem apagar os fragmentos soltos (Coveiro, pontinhos). Levar a limpeza (componentes fora do aro, quadro centrado no aro dos chefes) para dentro da esteira e reempacotar (tam. P) | M11 | AG08 | feita |
 | T-143 | Versão 0.12.0 (tam. P) | M11 | AG07 | a fazer |
 | T-144 | Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | a fazer |
