@@ -1337,12 +1337,12 @@ Generate one square 1:1 image. huge royal moss-green jelly slime king (#7BC74D t
 
 **Ordem para gerar:** 1. `floor_slime_field` · 2. `enemy_mushroom_thorn` · 3. `miniboss_mushroom` (4 variações)
 
-### 5.12 `floor_slime_field` [proposta]
+### 5.12 `floor_slime_field`
 
 - Arquivo a devolver: `art-source/raw/tiles/floor_slime_field.png`
 - Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
 - Fundo: nenhum · tamanho final 512 px
-- Situação: **a gerar** (T-129; entrada pronta no manifesto, o pipeline só avisa "faltando" até o PNG chegar)
+- Situação: **processado** (no jogo nas fases 1–10 do Campo das Gosmas)
 - Por quê: o `floor_forest` é chão de cemitério-floresta (fica para o Cap. 3); o Campo das Gosmas é pasto azedo. Para usar, o `theme.floorTile` das fases do Cap. 1 precisa mudar para `floor_slime_field` (fora do AG08). Se o dono preferir, o Cap. 1 segue com `floor_forest`.
 
 ```text

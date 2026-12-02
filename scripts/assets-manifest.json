@@ -542,7 +542,7 @@
       "prompt": "abandoned sour pasture ground, dark damp mud with patches of short sour grass and moss, small flat puddles of green slime goo (#3E6B2A), a few toadstool caps squashed flat into the mud, old fence splinters pressed flush into the soil, muted dark olive and mud palette (#1A2214 to #0A0D08)",
       "file": "art-source/raw/tiles/floor_slime_field.png",
       "anchor": "art-source/raw/tiles/floor_crypt.png",
-      "note": "BRF-115/T-129 (M10, decisao 110; narrativa 5.1). Status: a gerar (sem PNG ainda; o pipeline so avisa \"faltando\"). Chao do Campo das Gosmas (Cap. 1, fases 1-10); substitui floor_forest no Cap. 1 quando o theme.floorTile das fases mudar (AG04). floor_forest fica para o Cap. 3.",
+      "note": "BRF-115/T-129 (M10, decisao 110; narrativa 5.1). Status: processado. Chao do Campo das Gosmas (Cap. 1, fases 1-10); substitui floor_forest no Cap. 1 quando o theme.floorTile das fases mudar (AG04). floor_forest fica para o Cap. 3.",
       "geminiPrompt": "Generate one square 1:1 image. abandoned sour pasture ground, dark damp mud with patches of short sour grass and moss, small flat puddles of green slime goo (#3E6B2A), a few toadstool caps squashed flat into the mud, old fence splinters pressed flush into the soil, muted dark olive and mud palette (#1A2214 to #0A0D08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes."
     },
     {
