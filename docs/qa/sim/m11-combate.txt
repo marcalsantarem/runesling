@@ -1,0 +1,128 @@
+M11 — ajuste de combate (T-140, AG04). Bot humano (skill de scripts/sim/profiles.json, inalterado), 100 partidas/fase/perfil, seed 1.
+
+ACHADO (código, não número): scripts/sim/bot.ts:183-184 mede a reação do jogador por `rt.clock`, mas em fase sem
+chefe o relógio para em `durationSec` (Match.ts:349, decisão 112). Se a recarga fica pronta a <3 s do fim, `fireAt`
+passa do limite e o bot NUNCA mais atira; um Cogumelo Espinhoso parado (holds_range) nunca chega à Barreira e a
+derrota vem por desgaste (Gosmas 6-9 perdiam 20-50% até no P4 com a Barreira cheia no fim do tempo). O laço de
+bot.ts:181 (`rt.clock < limit`) também não tem timeout nessas fases. Fases com chefe (5, 10, Cripta) não são afetadas.
+Correção sugerida (AG00 decide quem faz): contar o tempo do jogador num relógio próprio (soma de dt por passo em
+'aim'), não em `rt.clock`. Os números abaixo usam uma cópia local do bot com essa correção (fora do repo);
+o `npm run sim` atual dá resultados inválidos nas fases sem chefe (ex.: P2 Gosmas 6 = 3% em vez de 45%).
+Conferido: nas fases com chefe o bot original e o corrigido dão o mesmo resultado (P2/P4 Gosmas 10 e Cripta).
+
+Vitória por fase x meta (perfil de chegada; tolerância ±10 pp)
+fase            perfil      meta     antes(bot orig)  antes(bot corrigido)  depois   ok
+training_1      P0          >=97%    98%              100%                  100%     sim
+training_2      P0          >=95%    93%              100%                  100%     sim
+training_3      P0          >=93%    99%              99%                   99%      sim
+forest_1        P1          85-90%   100%             100%                  89%      sim
+forest_2        P1          75-85%   100%             100%                  80%      sim
+forest_3        P1          65-75%   100%             100%                  71%      sim
+forest_4        ~P2- (P1/P2) 55-65%  100/100%         100/100%              33/90% (média 62%)  sim (proxy)
+forest_5 chefe  P2          25-35%   100%             100%                  35%      sim
+forest_6        P2          40-50%   63%              100%                  45%      sim
+forest_7        P2          35-45%   76%              100%                  37%      sim
+forest_8        P2/P3       30-40%   72/79%           100/100%              4/80% (média 42%)   sim (proxy)
+forest_9        ~P3- (P2/P3) 25-35%  -/80%            100/100%              2/81% (média 42%)   proxy sim; P3 puro NÃO (81%)
+forest_10 chefe P3          8-15%    100%             100%                  11%      sim
+forest_10 ctrl  P4          35-45%   100%             100%                  32%      sim (-3 pp)
+crypt chefe     P4          10-20%   100%             100%                  12%      sim
+
+Controles negativos
+P0 na Gosmas 5   <=5%   antes 100%  depois 0%   sim
+P1 na Gosmas 10  <=2%   antes 100%  depois 0%   sim
+P0 na Cripta     <=1%   antes 45%   depois 0%   sim
+P2 na Gosmas 10  <=5%   antes 100%  depois 0%   sim
+
+Mudanças (só dados): hpMult das fases forest_1..10 = 4.7/4.9/6.3/8.7/8.7/11.6/12.9/13.0/13.5/13.5 (antes 0.6..0.9);
+crypt_obsidian ganha hpMult 13.7 (antes 1); Rei Gosma (miniboss_slime) hpMult 8.0 -> 13.9. Ritmo, velocidade,
+dano e Campo de treino sem mudança. Limite: a curva monótona de hpMult (decisão 103, tests/data/stages-m10.test.ts)
+e "Cripta > fase 10" com os números do GDD fixos para os inimigos da Cripta prendem forest_9 <= forest_10 <= 13.7;
+por isso a Gosmas 9 com P3 puro fica em 81%.
+
+Tabela completa (bot corrigido):
+== fix P0 runs=100 seed=1
+training_1        100%  t= 162 lvl=5.0 kills=54 gold=114 drops=0.00
+training_2        100%  t= 169 lvl=5.7 kills=57 gold=131 drops=0.00
+training_3         99%  t= 209 lvl=7.0 kills=77 gold=177 drops=0.99
+forest_1            0%  t=  76 lvl=1.0 kills=2 gold=2 drops=0.00
+forest_2            0%  t=  75 lvl=1.0 kills=2 gold=2 drops=0.00
+forest_3            0%  t=  71 lvl=1.0 kills=1 gold=1 drops=0.00
+forest_4            0%  t=  63 lvl=1.0 kills=0 gold=0 drops=0.00
+forest_5            0%  t=  62 lvl=1.0 kills=0 gold=0 drops=0.00
+forest_6            0%  t=  62 lvl=1.0 kills=0 gold=0 drops=0.00
+forest_7            0%  t=  54 lvl=1.0 kills=0 gold=0 drops=0.00
+forest_8            0%  t=  52 lvl=1.0 kills=0 gold=0 drops=0.00
+forest_9            0%  t=  51 lvl=1.0 kills=0 gold=0 drops=0.00
+forest_10           0%  t=  50 lvl=1.0 kills=0 gold=0 drops=0.00
+crypt_obsidian      0%  t=  44 lvl=1.0 kills=0 gold=0 drops=0.00
+== fix P1 runs=100 seed=1
+training_1        100%  t= 154 lvl=5.0 kills=54 gold=114 drops=0.00
+training_2        100%  t= 157 lvl=5.7 kills=58 gold=131 drops=0.00
+training_3        100%  t= 193 lvl=7.0 kills=76 gold=177 drops=1.00
+forest_1           89%  t= 205 lvl=5.8 kills=73 gold=127 drops=0.89
+forest_2           80%  t= 204 lvl=5.6 kills=73 gold=121 drops=0.80
+forest_3           71%  t= 196 lvl=6.3 kills=72 gold=135 drops=0.71
+forest_4           33%  t= 161 lvl=5.0 kills=48 gold=87 drops=0.33
+forest_5            1%  t= 200 lvl=6.1 kills=69 gold=99 drops=0.01
+forest_6            1%  t=  97 lvl=2.9 kills=17 gold=24 drops=0.01
+forest_7            1%  t=  80 lvl=2.5 kills=12 gold=18 drops=0.01
+forest_8            0%  t=  72 lvl=2.1 kills=9 gold=13 drops=0.00
+forest_9            0%  t=  68 lvl=2.1 kills=9 gold=13 drops=0.00
+forest_10           0%  t=  66 lvl=2.0 kills=7 gold=11 drops=0.00
+crypt_obsidian      0%  t=  51 lvl=1.1 kills=1 gold=2 drops=0.00
+== fix P2 runs=100 seed=1
+training_1        100%  t= 153 lvl=5.0 kills=54 gold=122 drops=0.00
+training_2        100%  t= 154 lvl=5.7 kills=58 gold=142 drops=0.00
+training_3        100%  t= 190 lvl=7.0 kills=76 gold=194 drops=1.00
+forest_1           99%  t= 202 lvl=6.0 kills=78 gold=149 drops=0.99
+forest_2          100%  t= 202 lvl=6.0 kills=82 gold=154 drops=1.00
+forest_3           99%  t= 202 lvl=7.0 kills=86 gold=186 drops=0.99
+forest_4           90%  t= 205 lvl=7.3 kills=85 gold=190 drops=0.90
+forest_5           35%  t= 295 lvl=9.7 kills=135 gold=259 drops=0.48
+forest_6           45%  t= 174 lvl=6.4 kills=68 gold=140 drops=0.45
+forest_7           37%  t= 158 lvl=6.0 kills=61 gold=126 drops=0.37
+forest_8            4%  t= 138 lvl=5.4 kills=50 gold=88 drops=0.04
+forest_9            2%  t= 128 lvl=5.2 kills=46 gold=83 drops=0.02
+forest_10           0%  t= 120 lvl=4.7 kills=38 gold=67 drops=0.00
+crypt_obsidian      0%  t=  78 lvl=2.7 kills=10 gold=25 drops=0.00
+== fix P3 runs=100 seed=1
+training_1        100%  t= 151 lvl=5.0 kills=54 gold=130 drops=0.00
+training_2        100%  t= 153 lvl=5.7 kills=58 gold=152 drops=0.00
+training_3        100%  t= 185 lvl=7.0 kills=75 gold=211 drops=1.00
+forest_1          100%  t= 190 lvl=6.0 kills=79 gold=163 drops=1.00
+forest_2          100%  t= 191 lvl=6.0 kills=83 gold=168 drops=1.00
+forest_3          100%  t= 191 lvl=7.0 kills=87 gold=204 drops=1.00
+forest_4          100%  t= 195 lvl=7.5 kills=90 gold=222 drops=1.00
+forest_5           89%  t= 292 lvl=10.7 kills=148 gold=369 drops=1.27
+forest_6           96%  t= 197 lvl=8.0 kills=94 gold=238 drops=0.96
+forest_7           99%  t= 198 lvl=8.0 kills=100 gold=253 drops=0.99
+forest_8           80%  t= 207 lvl=8.9 kills=121 gold=279 drops=0.80
+forest_9           81%  t= 205 lvl=9.1 kills=125 gold=289 drops=0.81
+forest_10          11%  t= 334 lvl=11.8 kills=207 gold=414 drops=0.14
+crypt_obsidian      1%  t= 168 lvl=8.8 kills=79 gold=255 drops=0.16
+== fix P4 runs=100 seed=1
+training_1        100%  t= 151 lvl=5.0 kills=54 gold=138 drops=0.00
+training_2        100%  t= 153 lvl=5.8 kills=58 gold=164 drops=0.00
+training_3        100%  t= 184 lvl=7.0 kills=75 gold=229 drops=1.00
+forest_1          100%  t= 189 lvl=6.0 kills=79 gold=175 drops=1.00
+forest_2          100%  t= 190 lvl=6.0 kills=83 gold=180 drops=1.00
+forest_3          100%  t= 190 lvl=7.0 kills=87 gold=221 drops=1.00
+forest_4          100%  t= 192 lvl=7.4 kills=90 gold=241 drops=1.00
+forest_5           95%  t= 288 lvl=10.7 kills=149 gold=410 drops=1.36
+forest_6          100%  t= 195 lvl=8.0 kills=95 gold=262 drops=1.00
+forest_7          100%  t= 196 lvl=8.0 kills=100 gold=277 drops=1.00
+forest_8           92%  t= 206 lvl=9.3 kills=131 gold=331 drops=0.92
+forest_9           94%  t= 208 lvl=9.5 kills=134 gold=341 drops=0.94
+forest_10          32%  t= 375 lvl=12.8 kills=237 gold=547 drops=0.49
+crypt_obsidian     12%  t= 227 lvl=11.9 kills=135 gold=504 drops=0.56
+
+Bot original (scripts/sim/bot.ts), conferência:
+== orig P2 runs=100 seed=1
+forest_6            3%  t= 159 lvl=6.0 kills=61 gold=104 drops=0.03
+forest_10           0%  t= 120 lvl=4.7 kills=38 gold=67 drops=0.00
+crypt_obsidian      0%  t=  78 lvl=2.7 kills=10 gold=25 drops=0.00
+== orig P4 runs=100 seed=1
+forest_6           25%  t= 180 lvl=7.7 kills=88 gold=202 drops=0.25
+forest_10          32%  t= 375 lvl=12.8 kills=237 gold=547 drops=0.49
+crypt_obsidian     12%  t= 227 lvl=11.9 kills=135 gold=504 drops=0.56

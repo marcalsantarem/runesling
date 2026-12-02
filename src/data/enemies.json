@@ -106,7 +106,7 @@
   },
   "miniboss_slime": {
     "id": "miniboss_slime", "name": "Rei Gosma", "spriteKey": "miniboss_slime",
-    "radius": 34, "hpMult": 8.0, "gold": 35, "advancePx": 20, "barrierDmg": 3,
+    "radius": 34, "hpMult": 13.9, "gold": 35, "advancePx": 20, "barrierDmg": 3,
     "isBoss": true, "barrierRecoilPx": 72,
     "behaviors": ["splits", "summoner"],
     "split": { "spawnId": "slime_big", "offsetsXPx": [-28, 28], "edgeMarginPx": 28 },

@@ -61,5 +61,24 @@ Controles negativos (o bot deve confirmar): **P0 na Gosmas 5 ≤5%**, **P1 na Go
 ## O que o bot mede (por fase × perfil, ≥1.000 runs)
 % de vitória, tempo médio de derrota, nível final, ouro da run, abates, HP restante da Barreira na vitória. Ajuste nesta ordem: `hpMult` e `spawn` da fase → HP/ATK do chefe → ouro por abate/`firstWinGold` → custos de talento → `xp`.
 
+## Ajuste de combate (T-140)
+Bot humano com a reação corrigida fora do repo (bug em `scripts/sim/bot.ts:183-184`, ver `docs/qa/sim/m11-combate.txt`), 100 partidas, seed 1. Alavanca: `hpMult` da fase (1ª da ordem acima) e HP do chefe; ritmo, velocidade e dano sem mudança.
+
+| Dado | Antes | Depois | Vitória (perfil): antes → depois |
+| :--- | :--- | :--- | :--- |
+| `forest_1.hpMult` | 0,6 | 4,7 | P1: 100% → 89% |
+| `forest_2.hpMult` | 0,65 | 4,9 | P1: 100% → 80% |
+| `forest_3.hpMult` | 0,65 | 6,3 | P1: 100% → 71% |
+| `forest_4.hpMult` | 0,7 | 8,7 | P1/P2: 100/100% → 33/90% |
+| `forest_5.hpMult` | 0,75 | 8,7 | P2: 100% → 35% (P0: 0%) |
+| `forest_6.hpMult` | 0,75 | 11,6 | P2: 100% → 45% |
+| `forest_7.hpMult` | 0,8 | 12,9 | P2: 100% → 37% |
+| `forest_8.hpMult` | 0,8 | 13,0 | P2/P3: 100/100% → 4/80% |
+| `forest_9.hpMult` | 0,85 | 13,5 | P2/P3: 100/100% → 2/81% |
+| `forest_10.hpMult` + Rei Gosma `hpMult` | 0,9 + 8,0 | 13,5 + 13,9 | P3: 100% → 11%; P4: 100% → 32%; P1/P2: 0% |
+| `crypt_obsidian.hpMult` | (×1) | 13,7 | P4: 100% → 12%; P0: 0% |
+
+Fora da meta: Gosmas 9 com P3 puro (81%; meta 25–35%). A curva monótona de `hpMult` (decisão 103) e "Cripta > fase 10" com os inimigos da Cripta presos ao GDD limitam a fase 9 a ≤ 13,7. Efeito colateral: P0 faz 0% em todo o Cap. 1 (precisa dos talentos do Cap. 0).
+
 ## Não verificado
 Perfis, ouros e níveis são estimativas a partir dos dados (abates = duração ÷ intervalo médio); nada foi simulado. Não conferi se `goldMult` também multiplica XP nem o ouro guardado na derrota além de `recordRun`.

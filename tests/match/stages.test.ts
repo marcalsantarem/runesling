@@ -118,10 +118,10 @@ describe('Fases M10 — tempo real (T-107)', () => {
     expect(m.bossDefeated).toBe(true);
   });
 
-  it('hpMult da fase vale para inimigos, filhos e invocações; Cripta = ×1', () => {
+  it('hpMult da fase vale para inimigos, filhos e invocações; Cripta = ×13,7 (T-140)', () => {
     const st = data.stages.forest_8!;
     const mult = st.hpMult!;
-    expect(mult).toBeLessThan(1);
+    expect(mult).toBe(13);
     const m = match('forest_8');
     expect(m.state.hpMult).toBe(mult);
     const w = 5;
@@ -130,8 +130,8 @@ describe('Fases M10 — tempo real (T-107)', () => {
     expect(en.hp).toBe(expected);
     expect(stageEnemyHp('slime_big', w, data, mult)).toBe(expected);
     const crypt = match(LEGACY_STAGE_ID);
-    expect(crypt.state.hpMult).toBe(1);
-    expect(addEnemy(crypt.state, data, 'goblin', 100, 100, w).hp).toBe(stageEnemyHp('goblin', w, data));
+    expect(crypt.state.hpMult).toBe(13.7);
+    expect(addEnemy(crypt.state, data, 'goblin', 100, 100, w).hp).toBe(stageEnemyHp('goblin', w, data, 13.7));
   });
 
   it('spawn da fase: primeiro nascimento e intervalos pelo `spawn` da fase', () => {
