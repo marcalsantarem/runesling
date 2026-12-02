@@ -1283,7 +1283,7 @@ Generate one square 1:1 image. hollow gravedigger bust, tattered earth-brown hoo
 - Arquivo a devolver: `art-source/raw/enemies/enemy_boar.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: pendente
+- Situação: recebida
 
 ```text
 Generate one square 1:1 image. angry wild boar head front view, dark brown bristles (#8A6A4A to #2B1C12), a thick grey stone crust armor plate on the forehead (#9AA3B5 to #3B4157), curved ivory tusks (#E8DCC0), glowing cyan eyes (#00CEC9), charging stare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
