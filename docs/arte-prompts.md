@@ -1230,7 +1230,7 @@ Generate one square 1:1 image. dark cemetery forest ground, damp black earth wit
 - Arquivo a devolver: `art-source/raw/enemies/enemy_slime.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: pendente
+- Situação: recebida
 
 ```text
 Generate one square 1:1 image. round moss-green jelly slime blob, glossy translucent gel body (#7BC74D to #1F4A1A), a few bits of moss and a lost coin floating inside, pale lime rim highlights (#C8F08F), two glowing amber eyes (#FECA57), simple cute but hungry face. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
