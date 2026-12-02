@@ -313,6 +313,9 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
           firstWinGold: out.firstWinGold,
           unlocked: out.newlyUnlocked.map((id) => stageFullName(id)),
         };
+        // Decisão 111: vencer e liberar a próxima → a seleção pula para a recém-liberada (revencer não muda nada).
+        const next = won ? out.newlyUnlocked[0] : undefined;
+        if (next) void profile?.selectStage(next);
       }
       // Contrato M9: campos do tempo real (opcionais aqui para aceitar o evento antigo). Só com relógio no `run:state`.
       const rt = ev as GameEvents['run:ended'] & Partial<RunEndedRealtime>;

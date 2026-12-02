@@ -155,6 +155,37 @@ describe('dicas da Fase 1 do Campo de treino (decisões 93 e 106)', () => {
   });
 });
 
+describe('seleção após vitória (decisão 111)', () => {
+  it('vencer e liberar a próxima: a seleção pula para ela e o mapa já mostra', async () => {
+    const x = await menu();
+    x.click('menu-play');
+    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_1' });
+    x.bus.emit('run:ended', ended({ won: true, wave: 7, goldEarned: 0, items: [] }));
+    await flush();
+    expect(x.profile.data().selectedStageId).toBe('training_2');
+    x.click('end-menu');
+    await flush();
+    expect(x.q('stage-training_2').classList.contains('rs-node-cur')).toBe(true);
+    expect(x.q('menu-stage').textContent).toBe('Fase 2');
+  });
+
+  it('revencer fase antiga ou perder não muda a seleção', async () => {
+    const x = await menu();
+    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_1' });
+    await x.profile.selectStage('training_1');
+    x.click('menu-play');
+    await x.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_1' });
+    x.bus.emit('run:ended', ended({ won: true, wave: 7, goldEarned: 0, items: [] }));
+    await flush();
+    expect(x.profile.data().selectedStageId).toBe('training_1');
+    x.click('end-again');
+    await x.profile.recordRun({ wave: 2, won: false, goldEarned: 0, stageId: 'training_1' });
+    x.bus.emit('run:ended', ended({ won: false, wave: 2, goldEarned: 0, items: [] }));
+    await flush();
+    expect(x.profile.data().selectedStageId).toBe('training_1');
+  });
+});
+
 describe('fim de run e aviso do chefe com a fase', () => {
   it('vitória no Campo: título da fase e ouro ganho com o bônus da 1ª vitória, sem linhas extras (T-117)', async () => {
     const x = await menu();
