@@ -4,7 +4,7 @@
  */
 import type { GameData, PerkId, StageContentDef } from '../data/types';
 import type { RandomSource } from './rng';
-import { addEnemy, hasPerk, type RunState } from './RunState';
+import { addEnemy, enemyRadius, hasPerk, type RunState } from './RunState';
 
 const FREE_X_ATTEMPTS = 25;
 
@@ -73,7 +73,7 @@ export function spawnWave(state: RunState, data: GameData, chapter: StageContent
   for (let i = 0; i < count; i++) {
     const type = pickWeighted(weights, rng);
     const y = y0 + rng.next() * (y1 - y0);
-    const x = findFreeX(state, chapter, y, data.enemies[type]!.radius, rng);
+    const x = findFreeX(state, chapter, y, enemyRadius(data.enemies[type]!, data), rng);
     addEnemy(state, data, type, x, y, wave);
     n++;
   }

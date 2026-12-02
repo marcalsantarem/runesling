@@ -5,7 +5,7 @@
 import realtimeJson from '../data/realtime.json';
 import type { EnemyDef, GameData, RealtimeDef, StageContentDef, StageSpawn, StageTiming } from '../data/types';
 import type { RandomSource } from './rng';
-import { addEnemy, type RealtimeProgress, type RunState } from './RunState';
+import { addEnemy, enemyRadius, type RealtimeProgress, type RunState } from './RunState';
 import { pickWeighted, poolForWave } from './waves';
 
 const FREE_X_ATTEMPTS = 25;
@@ -241,13 +241,13 @@ export class RealtimeSpawner {
   private spawnFixed(state: RunState, id: string): void {
     const pos = this.chapter.spawnLayout.fixedSpawnPos[id];
     const def = this.data.enemies[id]!;
-    addEnemy(state, this.data, id, pos ? pos.x : this.data.rules.world.width / 2, -def.radius);
+    addEnemy(state, this.data, id, pos ? pos.x : this.data.rules.world.width / 2, -enemyRadius(def, this.data));
   }
 
   /** Nasce logo acima do topo, num x livre de quem ainda está entrando. */
   private spawnTop(state: RunState, type: string, rng: RandomSource): void {
     const L = this.chapter.spawnLayout;
-    const r = this.data.enemies[type]!.radius;
+    const r = enemyRadius(this.data.enemies[type]!, this.data);
     const y = -r;
     let x = L.minX + rng.next() * (L.maxX - L.minX);
     for (let a = 0; a < FREE_X_ATTEMPTS; a++) {

@@ -1003,6 +1003,18 @@
   .rs-modal-actions { gap: 12px; }
   .rs-modal-panel { gap: 20px; }
 }
+/* T-133: com "Próxima fase" são 3 botões; o Fim aperta vãos (folga para a área segura) e, em 640 px, também medalhão e placas. */
+.rs-modal-end.has-next .rs-end-emblem { margin: 8px 0 16px; }
+.rs-modal-end.has-next .rs-modal-actions { gap: 12px; }
+@media (max-height: 700px) {
+  .rs-modal-end.has-next .rs-end-body { gap: 6px; }
+  .rs-modal-end.has-next .rs-end-emblem { width: 84px; margin: 4px 0 10px; }
+  .rs-modal-end.has-next .rs-summary { height: 100px; margin: 2px 0 4px; }
+  .rs-modal-end.has-next .rs-summary-row { height: 36px; }
+  .rs-modal-end.has-next .rs-modal-actions { gap: 8px; }
+  .rs-modal-end.has-next .rs-plate-lg { height: 62px; font-size: 26px; }
+  .rs-modal-end.has-next .rs-modal-actions .rs-plate-md { height: 50px; }
+}
 @media (max-width: 370px) {
   .rs-draft-tx { left: 116px; }
   .rs-draft-desc { font-size: 12px; }

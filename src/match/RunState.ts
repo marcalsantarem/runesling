@@ -137,6 +137,17 @@ export function stageEnemyHp(typeId: string, wave: number, data: GameData, hpMul
 }
 
 /** Cria um inimigo (HP por enemyHp × hpMult da fase) e o adiciona ao estado. */
+/** Fator de tamanho de todos os inimigos em jogo (decisão 113: `rules.enemyScale`, lido sem tipo; ausente = 1). */
+export function enemyScale(data: GameData): number {
+  const v = (data.rules as { enemyScale?: unknown }).enemyScale;
+  return typeof v === 'number' && v > 0 ? v : 1;
+}
+
+/** Raio em jogo (sprite e área de acerto): `radius` do JSON × `enemyScale`. */
+export function enemyRadius(def: EnemyDef, data: GameData): number {
+  return def.radius * enemyScale(data);
+}
+
 export function addEnemy(state: RunState, data: GameData, typeId: string, x: number, y: number, wave = state.wave): EnemyState {
   const def = data.enemies[typeId];
   if (!def) throw new Error(`Inimigo desconhecido: ${typeId}`);
@@ -147,7 +158,7 @@ export function addEnemy(state: RunState, data: GameData, typeId: string, x: num
     def,
     x,
     y,
-    r: def.radius,
+    r: enemyRadius(def, data),
     hp,
     maxHp: hp,
     shocked: false,

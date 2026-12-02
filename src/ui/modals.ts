@@ -186,13 +186,21 @@ export interface EndStage {
   firstWinGold: number;
   /** Nomes das fases liberadas agora. */
   unlocked: readonly string[];
+  /** Fase que esta vitória acabou de liberar (decisão 114): mostra "Próxima fase". */
+  nextId?: string | undefined;
 }
 
 export interface EndView extends ModalView {
   open(r: EndOpen): void;
 }
 
-export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameData): EndView {
+export function createEnd(
+  onMenu: () => void,
+  onAgain: () => void,
+  game?: GameData,
+  onNext?: (stageId: string) => void,
+): EndView {
+  let nextId: string | undefined;
   const titleRibbon = ribbon('', 'rs-ribbon-big rs-modal-ribbon rs-end-ribbon');
   const title = titleRibbon.label;
   title.setAttribute('data-ui', 'end-title');
@@ -226,6 +234,14 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     endItemsRow,
   ]);
   const rivets = ['tl', 'tr', 'bl', 'br'].map((p) => el('i', { className: `rs-rv4 rs-rv4-${p}`, attrs: { 'aria-hidden': 'true' } }));
+  // Decisão 114: "Próxima fase" (principal) só quando a vitória acabou de liberar a fase; aí "Jogar de novo" vira secundário.
+  const nextBtn = plate('gold', t('end.next'), () => nextId && onNext?.(nextId), {
+    size: 'lg',
+    className: 'rs-btn-wide',
+    attrs: { 'data-ui': 'end-next' },
+  });
+  const againBtn = plate('gold', t('end.again'), onAgain, { size: 'lg', className: 'rs-btn-wide', attrs: { 'data-ui': 'end-again' } });
+  const menuBtn = plate('iron', t('end.menu'), onMenu, { attrs: { 'data-ui': 'end-menu', 'data-sfx': 'ui_back' } });
   const root = modalShell(
     'modal-end',
     [
@@ -254,10 +270,7 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
         ]),
       ]),
       endItems,
-      el('div', { className: 'rs-modal-actions' }, [
-        plate('gold', t('end.again'), onAgain, { size: 'lg', className: 'rs-btn-wide', attrs: { 'data-ui': 'end-again' } }),
-        plate('iron', t('end.menu'), onMenu, { attrs: { 'data-ui': 'end-menu', 'data-sfx': 'ui_back' } }),
-      ]),
+      el('div', { className: 'rs-modal-actions' }, [nextBtn, againBtn, menuBtn]),
     ],
     'rs-modal-bare rs-end-body',
   );
@@ -270,6 +283,13 @@ export function createEnd(onMenu: () => void, onAgain: () => void, game?: GameDa
     show(endItems, items.length > 0);
     root.classList.toggle('has-items', items.length > 0);
     const st = r.stage;
+    nextId = r.won && onNext ? st?.nextId : undefined;
+    show(nextBtn, !!nextId);
+    // Mesmo botão, trocando a placa: dourada grande sozinho, ferro média abaixo de "Próxima fase".
+    const second = !!nextId;
+    for (const c of ['rs-plate-gold', 'rs-btn-primary', 'rs-plate-lg', 'rs-btn-wide']) againBtn.classList.toggle(c, !second);
+    for (const c of ['rs-plate-iron', 'rs-btn-secondary', 'rs-plate-md']) againBtn.classList.toggle(c, second);
+    root.classList.toggle('has-next', !!nextId);
     // Cripta (ou fluxo sem fase) mantém "CRIPTA CONQUISTADA"; as outras fases, "FASE VENCIDA".
     const stageWin = r.won && st !== undefined && st.id !== LEGACY_STAGE_ID;
     title.textContent = r.won ? t(stageWin ? 'end.victoryStage' : 'end.victory') : t('end.defeat');

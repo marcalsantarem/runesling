@@ -1,0 +1,125 @@
+/**
+ * Comportamentos de inimigo só do tempo real (T-128, decisão 110), em TS puro e determinísticos:
+ * - `holds_range` (Cogumelo Espinhoso): para a `holdRange.barrierGapPx` acima da barreira e só atira parado;
+ * - `shoot.intervalSec`: ciclo próprio do tiro (em vez de `timers.shooterSec`);
+ * - `ring_summon` (Cogumelo-Avô): anel de `spawnId` à volta a cada `intervalSec` s (não brota após o tempo, decisão 112);
+ * - `spore_cloud` (Cogumelo-Avô): nuvem de esporos uma vez por limiar de HP, fere os inimigos ao redor (como o `explode`).
+ * O CombatResolver move e atira; aqui só se corrige o ciclo antes e se prende/invoca/explode depois.
+ */
+import type { CombatEvent, CombatResolver } from '../core/CombatResolver';
+import type { GameData, StageContentDef } from '../data/types';
+import { addEnemy, enemyRadius, type EnemyState, type RunState } from './RunState';
+
+export class EnemyRealtimeBehaviors {
+  /** Segundos até o próximo anel, por id de inimigo. */
+  private readonly ringLeft = new Map<number, number>();
+  /** Limiares de esporos já disparados, por id de inimigo. */
+  private readonly sporeDone = new Map<number, number>();
+  /** Nuvens de esporos do último passo (evento `explosion`, fonte `golem`), para os efeitos da cena. */
+  readonly events: CombatEvent[] = [];
+
+  constructor(
+    private readonly data: GameData,
+    private readonly stage: StageContentDef,
+    private readonly barrierY: number,
+  ) {}
+
+  /** Antes de `advanceRealtime`: compensa o ciclo do tiro (intervalo próprio; parado só a partir do alcance). */
+  beforeAdvance(state: RunState, dt: number, shooterSec: number): void {
+    this.events.length = 0;
+    const list = state.enemies;
+    for (let i = 0; i < list.length; i++) {
+      const en = list[i]!;
+      const sh = en.def.shoot;
+      if (!sh || en.hp <= 0) continue;
+      const base = (dt * sh.cooldown) / shooterSec; // o que advanceRealtime vai descontar
+      if (en.def.holdRange && !this.holding(en)) {
+        en.shootCd += base; // ainda descendo: não carrega
+        continue;
+      }
+      if (sh.intervalSec) en.shootCd -= (dt * sh.cooldown) / sh.intervalSec - base;
+    }
+  }
+
+  /** Depois de `advanceRealtime`: prende quem segura distância, brota anéis e solta nuvens. `over` = tempo esgotado. */
+  afterAdvance(state: RunState, dt: number, over: boolean, combat: CombatResolver): void {
+    const list = state.enemies;
+    const n = list.length;
+    let clouds = false;
+    for (let i = 0; i < n; i++) {
+      const en = list[i]!;
+      if (en.hp <= 0 || en.dead) continue;
+      const def = en.def;
+      if (def.holdRange) {
+        const maxY = this.barrierY - def.holdRange.barrierGapPx - en.r;
+        if (en.y > maxY) en.y = maxY;
+      }
+      const ring = def.ringSummon;
+      if (ring) {
+        let left = (this.ringLeft.get(en.id) ?? ring.intervalSec) - dt;
+        if (left <= 1e-9) {
+          left += ring.intervalSec;
+          if (!over) this.spawnRing(state, en);
+        }
+        this.ringLeft.set(en.id, left);
+      }
+      if (def.sporeCloud && this.sporeCloud(state, en, combat)) clouds = true;
+    }
+    if (clouds) combat.processDeaths();
+  }
+
+  private holding(en: EnemyState): boolean {
+    return en.y + en.r >= this.barrierY - en.def.holdRange!.barrierGapPx - 1e-6;
+  }
+
+  /** Anel de `count` à volta (diagonais primeiro), dentro da arena e abaixo do HUD, sem sobrepor ninguém, até o limite. */
+  private spawnRing(state: RunState, en: EnemyState): void {
+    const ring = en.def.ringSummon!;
+    const L = this.stage.spawnLayout;
+    const child = this.data.enemies[ring.spawnId]!;
+    const r = enemyRadius(child, this.data);
+    const minY = L.normalY[0];
+    const maxY = this.barrierY - ring.radiusPx;
+    let live = 0;
+    for (const o of state.enemies) if (o.hp > 0 && !o.dead) live++;
+    for (let k = 0; k < ring.count && live < ring.maxArenaCount; k++) {
+      const a = ((k + 0.5) * 2 * Math.PI) / ring.count;
+      const x = Math.max(L.minX, Math.min(L.maxX, en.x + Math.cos(a) * ring.radiusPx));
+      const y = Math.max(minY, Math.min(maxY, en.y + Math.sin(a) * ring.radiusPx));
+      let free = true;
+      for (const o of state.enemies) {
+        if (o.hp > 0 && !o.dead && Math.hypot(o.x - x, o.y - y) < o.r + r) {
+          free = false;
+          break;
+        }
+      }
+      if (!free) continue;
+      addEnemy(state, this.data, ring.spawnId, x, y);
+      live++;
+    }
+  }
+
+  /** Dispara os limiares cruzados; devolve se houve nuvem (mortes resolvidas depois, em cadeia). */
+  private sporeCloud(state: RunState, en: EnemyState, combat: CombatResolver): boolean {
+    const c = en.def.sporeCloud!;
+    let done = this.sporeDone.get(en.id) ?? 0;
+    let fired = false;
+    while (done < c.atHpRatios.length && en.hp <= en.maxHp * c.atHpRatios[done]!) {
+      done++;
+      fired = true;
+      this.events.push({
+        type: 'explosion', enemyId: en.id, typeId: en.typeId, amount: 0, crit: false, source: 'golem',
+        x: en.x, y: en.y, x2: 0, y2: 0, radius: c.radiusPx,
+      });
+      const list = state.enemies;
+      for (let j = 0; j < list.length; j++) {
+        const o = list[j]!;
+        if (o !== en && o.hp > 0 && Math.hypot(o.x - en.x, o.y - en.y) < c.radiusPx + o.r) {
+          combat.applyDamage(o, state.atk * c.atkRatio, 'golem');
+        }
+      }
+    }
+    if (fired) this.sporeDone.set(en.id, done);
+    return fired;
+  }
+}

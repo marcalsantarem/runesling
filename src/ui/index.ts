@@ -26,6 +26,7 @@ import { createMenu, readRecord, stageBoss } from './menu';
 import { splitBanner } from './hud';
 import { isWon } from '../meta/stages';
 import { stageFullName } from './strings';
+import { requestRunStage } from './runStage';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
 import type { SettingsHandlers } from './settings';
 
@@ -154,10 +155,12 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     },
     isReducedMotion,
   );
+  // Decisão 114: "Jogar de novo" repete a fase que acabou (não a seleção do mapa); "Próxima fase" abre a recém-liberada.
   const end = createEnd(
     () => quitToMenu(),
-    () => startRun(),
+    () => startRun(runStageId),
     game,
+    (stageId) => startRun(stageId),
   );
   const pause = createPause({
     onResume: () => {
@@ -238,13 +241,15 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     refreshPause();
   }
 
-  function startRun(): void {
+  /** Inicia a run na fase dada (Fim de run) ou na selecionada no mapa (Jogar do menu). */
+  function startRun(stageId?: string): void {
     if (!data) return;
     lastState = null;
     bestBefore = readRecord(data).bestTimeSec;
     runGot.clear();
     hud.reset(data.settings.runSpeed);
-    runStageId = data.selectedStageId;
+    runStageId = stageId && game.stages[stageId] ? stageId : data.selectedStageId;
+    requestRunStage(runStageId);
     hud.setStage(game.stages[runStageId] ? stageFullName(runStageId) : '');
     setScreen('run');
     // Dicas só na Fase 1 do Campo de treino, enquanto não vencida (decisão 106). Depois do setScreen (que esconde modais).
@@ -316,6 +321,8 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
         // Decisão 111: vencer e liberar a próxima → a seleção pula para a recém-liberada (revencer não muda nada).
         const next = won ? out.newlyUnlocked[0] : undefined;
         if (next) void profile?.selectStage(next);
+        // Decisão 114: só a fase que esta vitória liberou ganha o botão "Próxima fase".
+        if (next && game.stages[next]) payload.stage.nextId = next;
       }
       // Contrato M9: campos do tempo real (opcionais aqui para aceitar o evento antigo). Só com relógio no `run:state`.
       const rt = ev as GameEvents['run:ended'] & Partial<RunEndedRealtime>;
@@ -367,6 +374,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     destroy: () => {
       destroyed = true;
       pendingEnd = null;
+      requestRunStage(null);
       for (const off of offs) off();
       offProfile?.();
       container.removeEventListener('click', onClickSfx, true);

@@ -16,6 +16,7 @@ import { SQUASH_KICK } from './fx/fxMath';
 import { battleStageId, matchModeFrom, type MatchMode } from './matchMode';
 import { MatchSfx } from './matchSfx';
 import { sceneSettings } from './sceneSettings';
+import { requestedRunStage } from '../ui/runStage';
 import { t } from '../ui/strings';
 import { AimView } from './views/AimView';
 import { ArenaView } from './views/ArenaView';
@@ -94,7 +95,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     this.cameras.main.setZoom(this.res).centerOn(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
 
     this.mode = matchModeFrom(window.location.search);
-    this.stageId = battleStageId(this.gameData, this.mode, loadedProfile()?.data().selectedStageId);
+    this.stageId = battleStageId(this.gameData, this.mode, requestedRunStage() ?? loadedProfile()?.data().selectedStageId);
     const stage = this.gameData.stages[this.stageId]!;
     const arenaDef = this.gameData.arenas[stage.arenaId]!;
     const fxRng = new Rng(Date.now() ^ 0x5bd1e995);
@@ -338,6 +339,11 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     const combo = run.state.turnCombo;
     for (let i = 0; i < combat.eventsCount; i++) {
       const ev = combat.getEvent(i);
+      fx.onCombat(ev, this);
+      this.sfx.combat(ev, combo);
+    }
+    // Nuvem de esporos do Cogumelo-Avô (T-128): explosão extra fora do buffer do CombatResolver.
+    for (const ev of run.match.extraEvents) {
       fx.onCombat(ev, this);
       this.sfx.combat(ev, combo);
     }

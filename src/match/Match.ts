@@ -3,10 +3,11 @@
  * Fluxo: aim → launch() → flight (step() por frame; recall()) → fim de turno → próxima onda / draft / won / lost.
  * Buffer de eventos do combate: válido até a próxima chamada de launch/step/recall/pickPerk.
  */
-import { CombatResolver, type RealtimeTimers, type TurnOutcome } from '../core/CombatResolver';
+import { CombatResolver, type CombatEvent, type RealtimeTimers, type TurnOutcome } from '../core/CombatResolver';
 import { PhysicsEngine } from '../core/PhysicsEngine';
 import type { ArenaDef, DropSource, GameData, PerkId, RealtimeDef } from '../data/types';
 import { rollDrop, type ItemRef } from '../meta/items';
+import { EnemyRealtimeBehaviors } from './enemyRealtime';
 import { emptyRunItems, type RunItems } from './loadout';
 import type { Arena, PhysicsConfig } from './physicsTypes';
 import {
@@ -56,6 +57,7 @@ export function physicsConfigFromRules(data: GameData): Partial<PhysicsConfig> {
 
 /** Frame lógico (s) na velocidade 1× (decisão 27: rules.speed.multipliers[0] ciclos por frame a 60 Hz). */
 const FRAME_SEC = 1 / 60;
+const NO_EVENTS: readonly CombatEvent[] = [];
 
 export interface MatchOptions {
   /** Modo tempo real (T-091, `?modo=tempo`): sem turnos, sem ondas de draft. Omitido = modo por ondas. */
@@ -91,6 +93,8 @@ export class Match {
   private readonly timers: RealtimeTimers | null = null;
   /** Timers após o fim do tempo em fase sem chefe: sem invocações (decisão 112). */
   private readonly timersOver: RealtimeTimers | null = null;
+  /** holds_range, intervalo de tiro, ring_summon e spore_cloud (T-128); null no modo por ondas. */
+  private readonly behaviors: EnemyRealtimeBehaviors | null = null;
   private burnAcc = 0;
   private stormAcc = 0;
   private healAcc = 0;
@@ -142,6 +146,7 @@ export class Match {
       this.timers = { secondsPerTurn: this.realtime.secondsPerTurn, shooterSec: this.timing.shooterSec, summonSec: this.timing.summonSec };
       this.timersOver = { ...this.timers, summonSec: Number.POSITIVE_INFINITY };
       this.combat.enableRealtime(this.timing.burnTicks, this.timing.shockSec);
+      this.behaviors = new EnemyRealtimeBehaviors(data, chapter, arenaDef.barrierY);
       return;
     }
     spawnWave(this.state, data, chapter, 1, rng);
@@ -289,6 +294,11 @@ export class Match {
     return this.spawner !== null && rt !== null && this.spawner.timeUp(rt.clock);
   }
 
+  /** Nuvens de esporos do último passo (eventos `explosion` extras para os efeitos; T-128). */
+  get extraEvents(): readonly CombatEvent[] {
+    return this.behaviors?.events ?? NO_EVENTS;
+  }
+
   /** Id do inimigo de uma chegada (para o banner). */
   arrivalEnemy(kind: 'miniboss' | 'boss'): string | null {
     return this.spawner?.bossOf(kind) ?? null;
@@ -340,7 +350,11 @@ export class Match {
     rt.fireCd = cd > 1e-9 ? cd : 0;
     if (this.queued && rt.fireCd <= 0) this.fire(this.queuedAngle, this.queuedPower, cfg);
     const tm = this.timing!;
-    combat.advanceRealtime(dt, over ? this.timersOver! : this.timers!, a.launch.x, a.barrierY);
+    const timers = over ? this.timersOver! : this.timers!;
+    const bh = this.behaviors!;
+    bh.beforeAdvance(s, dt, timers.shooterSec);
+    combat.advanceRealtime(dt, timers, a.launch.x, a.barrierY);
+    bh.afterAdvance(s, dt, over, combat);
     this.burnAcc += dt;
     while (this.burnAcc >= cfg.burnTickSec) {
       this.burnAcc -= cfg.burnTickSec;

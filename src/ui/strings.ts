@@ -247,6 +247,7 @@ const ptBR = {
   'end.items': 'ITENS GANHOS',
   'end.menu': 'MENU',
   'end.again': 'JOGAR DE NOVO',
+  'end.next': 'PRÓXIMA FASE',
 
   'pause.title': 'PAUSA',
   'pause.resume': 'CONTINUAR',
