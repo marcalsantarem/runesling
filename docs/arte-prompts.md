@@ -1366,7 +1366,7 @@ Generate one square 1:1 image. spiteful thorny mushroom creature head, narrow po
 - Arquivo a devolver: `art-source/raw/bosses/miniboss_mushroom.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 384 px
-- Situação: **a gerar** (T-129; entrada pronta no manifesto, o pipeline só avisa "faltando" até o PNG chegar)
+- Situação: **processado** (no jogo)
 - Cogumelo-Avô, chefe da fase 5. Gere as 4 variações, devolva só a escolhida; nada sai do aro (sem chifres).
 
 **Variação A**

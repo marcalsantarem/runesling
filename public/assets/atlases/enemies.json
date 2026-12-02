@@ -360,10 +360,30 @@
         "h": 384
       }
     },
-    "miniboss_slime": {
+    "miniboss_mushroom": {
       "frame": {
         "x": 2,
         "y": 782,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      }
+    },
+    "miniboss_slime": {
+      "frame": {
+        "x": 916,
+        "y": 788,
         "w": 384,
         "h": 384
       },

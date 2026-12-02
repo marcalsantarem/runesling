@@ -120,7 +120,7 @@
     "holdRange": { "barrierGapPx": 160 }
   },
   "miniboss_mushroom": {
-    "id": "miniboss_mushroom", "name": "Cogumelo-Avô", "spriteKey": "boss_gravedigger",
+    "id": "miniboss_mushroom", "name": "Cogumelo-Avô", "spriteKey": "miniboss_mushroom",
     "radius": 32, "hpMult": 6.0, "gold": 25, "advancePx": 20, "barrierDmg": 3,
     "isBoss": true, "barrierRecoilPx": 72,
     "behaviors": ["ring_summon", "spore_cloud"],
