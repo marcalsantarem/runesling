@@ -31,7 +31,7 @@ describe('Bot de balanceamento (T-139)', () => {
     const h1 = runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7, sk);
     expect(runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7, sk)).toEqual(h1);
     const perfect = runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7);
-    expect(h1.kills).toBeLessThan(perfect.kills); // mais lento: menos abates
+    expect(h1.shots).toBeLessThan(perfect.shots); // mais lento: menos disparos (T-147: abates iguais, o bot não para mais de atirar)
   });
 
   it('mesma seed → mesmo resultado; seeds diferentes → partidas diferentes', () => {
@@ -55,5 +55,21 @@ describe('Bot de balanceamento (T-139)', () => {
   it('erros claros para perfil e fase desconhecidos', () => {
     expect(() => simulateStage(data, cfg, 'training_1', profiles, 'x', 1, 1)).toThrow(/Perfil/);
     expect(() => simulateStage(data, cfg, 'nada', profiles, 'P0', 1, 1)).toThrow(/Fase/);
+  });
+
+  it('relógio do jogador (T-147): fase sem chefe com inimigo vivo após o limite → o bot continua atirando', () => {
+    const p = profiles.profiles['P2']!;
+    const dur = data.stages['forest_1']!.timing!.durationSec;
+    const m = buildMatch(data, cfg, 'forest_1', p, 1);
+    expect(m.state.realtime!.clock).toBe(0);
+    // Reação de 3 s ± 1 s: com o relógio da Match (trava em durationSec, decisão 112) o disparo caía depois dele e nunca saía.
+    const r = runOnce(data, cfg, 'forest_1', p, profiles.draftPriority, 1, profiles.skill);
+    expect(r.outcome).toBe('won');
+    expect(r.timeSec).toBeGreaterThan(dur + 5);
+    expect(r.lastShotSec).toBeGreaterThan(dur + 5);
+    // Laço com timeout: sem folga, termina no limite em vez de rodar sem fim.
+    const t = runOnce(data, cfg, 'forest_1', p, profiles.draftPriority, 1, profiles.skill, 0);
+    expect(t.outcome).toBe('timeout');
+    expect(t.timeSec).toBeCloseTo(dur, 1);
   });
 });

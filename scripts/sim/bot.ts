@@ -77,8 +77,11 @@ export function loadProfiles(raw: unknown = profilesJson): SimProfiles {
 export interface RunResultSim {
   readonly seed: number;
   readonly outcome: 'won' | 'lost' | 'timeout';
-  /** Segundos de partida (relógio do tempo real). */
+  /** Segundos de partida no relógio do jogador (soma de dt em 'aim'; não trava no limite como `rt.clock`). */
   readonly timeSec: number;
+  /** Disparos e relógio do jogador no último disparo (T-147: confere que o bot atira depois do limite da fase). */
+  readonly shots: number;
+  readonly lastShotSec: number;
   readonly level: number;
   readonly kills: number;
   readonly gold: number;
@@ -176,23 +179,34 @@ export function runOnce(
   const limit = (m.stage.timing?.durationSec ?? 300) + maxExtraSec;
   const hand = new Rng((seed ^ 0x5bd1e995) >>> 0); // Rng do "jogador", separado do jogo
   const aimErr = (skill.aimErrorDeg * Math.PI) / 180;
-  let fireAt = -1; // relógio em que o jogador dispara (−1: recarga ainda não pronta)
-  while (s.phase !== 'won' && s.phase !== 'lost' && rt.clock < limit) {
+  // T-147: a reação conta num relógio próprio. `rt.clock` trava em `durationSec` nas fases sem chefe (decisão 112):
+  // medida nele, a reação podia cair depois do relógio travado e o bot nunca mais atirava (nem o laço acabava).
+  const dt = 1 / 60; // um passo em velocidade 1x (FRAME_SEC da Match)
+  const maxSteps = Math.ceil((limit * 2) / dt); // timeout duro do laço (inclui passos fora de 'aim')
+  let el = 0; // relógio do jogador
+  let fireAt = -1; // relógio do jogador em que ele dispara (−1: recarga ainda não pronta)
+  let shots = 0;
+  let lastShotSec = -1;
+  for (let steps = 0; s.phase !== 'won' && s.phase !== 'lost' && el < limit && steps < maxSteps; steps++) {
     if (s.phase === 'draft') m.pickPerk(pickDraft(s.draftOptions, draftPriority));
     if (m.canFire()) {
-      if (fireAt < 0) fireAt = rt.clock + Math.max(0, skill.reactionSec + (hand.next() * 2 - 1) * skill.reactionJitterSec);
-      const t = rt.clock + 1e-9 >= fireAt ? pickTarget(s.enemies) : null;
+      if (fireAt < 0) fireAt = el + Math.max(0, skill.reactionSec + (hand.next() * 2 - 1) * skill.reactionJitterSec);
+      const t = el + 1e-9 >= fireAt ? pickTarget(s.enemies) : null;
       if (t) {
         const angle = Math.atan2(t.y - launch.y, t.x - launch.x) + (aimErr ? gauss(hand) * aimErr : 0);
         const power = aim.basePower + aim.powerBonus * (1 - skill.powerVar * hand.next());
         m.launch(clampAimAngle(angle, aim), power);
         fireAt = -1;
+        shots++;
+        lastShotSec = el;
       }
     }
+    const inAim = s.phase === 'aim';
     m.step(speed);
+    if (inAim) el += dt;
   }
   const outcome = s.phase === 'won' ? 'won' : s.phase === 'lost' ? 'lost' : 'timeout';
-  return { seed, outcome, timeSec: rt.clock, level: rt.level, kills: s.kills, gold: finalGold(s, data), drops: [...m.itemDrops] };
+  return { seed, outcome, timeSec: el, shots, lastShotSec, level: rt.level, kills: s.kills, gold: finalGold(s, data), drops: [...m.itemDrops] };
 }
 
 const avg = (xs: readonly number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
