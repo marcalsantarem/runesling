@@ -1,0 +1,41 @@
+{
+  "_comment": "Perfis PROVISÓRIOS do bot (T-139). Serão trocados pelos de docs/balanceamento-m11.md (AG04). talents: id -> nível; equipped: espaço -> {itemId, rarity}; draftPriority: ordem de escolha no Draft (o resto vai na ordem oferecida).",
+  "draftPriority": ["extra_orb", "power_surge", "chain_lightning", "fire_splash", "ignite", "storm_orb", "static_crit", "arcane_flow", "bastion_heal", "ricochet_crit", "molten_core", "supernova", "bumper_shock", "ghost_ball", "wall_clone", "arcane_sight"],
+  "profiles": {
+    "novo": {
+      "label": "Novo jogador (sem talentos e sem itens)",
+      "talents": {},
+      "equipped": {}
+    },
+    "pos_cap0": {
+      "label": "Pós-Cap.0 (Treino vencido)",
+      "talents": { "atk": 2, "hp": 2 },
+      "equipped": {
+        "staff": { "itemId": "staff_lightning", "rarity": "common" },
+        "orb": { "itemId": "orb_fire", "rarity": "common" }
+      }
+    },
+    "meio_cap1": {
+      "label": "Meio do Cap.1 (Floresta 5)",
+      "talents": { "atk": 4, "hp": 4, "crit": 2, "balls": 1, "gold": 1, "cdr": 1 },
+      "equipped": {
+        "staff": { "itemId": "staff_lightning", "rarity": "uncommon" },
+        "orb": { "itemId": "orb_fire", "rarity": "uncommon" },
+        "ring": { "itemId": "ring_lightning", "rarity": "common" },
+        "amulet": { "itemId": "amulet_fire", "rarity": "common" }
+      }
+    },
+    "fim_cap1": {
+      "label": "Fim do Cap.1 (Floresta 10)",
+      "talents": { "atk": 7, "hp": 7, "crit": 4, "balls": 2, "gold": 3, "cdr": 3 },
+      "equipped": {
+        "staff": { "itemId": "staff_lightning", "rarity": "epic" },
+        "orb": { "itemId": "orb_fire", "rarity": "rare" },
+        "ring": { "itemId": "ring_lightning", "rarity": "rare" },
+        "amulet": { "itemId": "amulet_fire", "rarity": "uncommon" },
+        "cloak": { "itemId": "cloak_spectral", "rarity": "uncommon" },
+        "boots": { "itemId": "boots_lightning", "rarity": "uncommon" }
+      }
+    }
+  }
+}
