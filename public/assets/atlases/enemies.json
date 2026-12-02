@@ -180,7 +180,7 @@
         "h": 256
       }
     },
-    "enemy_shield": {
+    "enemy_mushroom_thorn": {
       "frame": {
         "x": 1044,
         "y": 2,
@@ -200,7 +200,7 @@
         "h": 256
       }
     },
-    "enemy_shooter": {
+    "enemy_shield": {
       "frame": {
         "x": 916,
         "y": 526,
@@ -220,7 +220,7 @@
         "h": 256
       }
     },
-    "enemy_slime": {
+    "enemy_shooter": {
       "frame": {
         "x": 1306,
         "y": 2,
@@ -240,7 +240,7 @@
         "h": 256
       }
     },
-    "enemy_slime_big": {
+    "enemy_slime": {
       "frame": {
         "x": 1568,
         "y": 2,
@@ -260,7 +260,7 @@
         "h": 256
       }
     },
-    "enemy_splitter": {
+    "enemy_slime_big": {
       "frame": {
         "x": 1178,
         "y": 264,
@@ -280,7 +280,7 @@
         "h": 256
       }
     },
-    "enemy_training_dummy": {
+    "enemy_splitter": {
       "frame": {
         "x": 1178,
         "y": 526,
@@ -300,9 +300,29 @@
         "h": 256
       }
     },
-    "enemy_training_dummy_shield": {
+    "enemy_training_dummy": {
       "frame": {
         "x": 1440,
+        "y": 264,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_training_dummy_shield": {
+      "frame": {
+        "x": 1702,
         "y": 264,
         "w": 256,
         "h": 256
@@ -383,7 +403,7 @@
     "obstacle_pillar_obsidian": {
       "frame": {
         "x": 1830,
-        "y": 200,
+        "y": 526,
         "w": 192,
         "h": 192
       },
@@ -403,7 +423,7 @@
     "obstacle_ring_multiplier": {
       "frame": {
         "x": 1830,
-        "y": 398,
+        "y": 724,
         "w": 192,
         "h": 192
       },

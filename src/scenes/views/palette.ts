@@ -53,6 +53,7 @@ export const ENEMY_PALETTES: { readonly [spriteKey: string]: EnemyPalette } = {
   enemy_slime_big: { col1: '#55c57a', col2: '#14512b', rim: '#a8f0c0', eye: '#0b2a16' },
   boss_gravedigger: { col1: '#6c7a89', col2: '#1c2129', rim: '#feca57', eye: '#1dd1a1' },
   miniboss_slime: { col1: '#2ed573', col2: '#0c4423', rim: '#feca57', eye: '#ffffff' },
+  enemy_mushroom_thorn: { col1: '#8e6bd8', col2: '#2a1650', rim: '#c9b6ff', eye: '#ff4d4d' },
 };
 
 export const DEFAULT_ENEMY_PALETTE: EnemyPalette = ENEMY_PALETTES['enemy_goblin']!;

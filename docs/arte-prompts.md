@@ -1354,7 +1354,7 @@ Generate one square 1:1 image. abandoned sour pasture ground, dark damp mud with
 - Arquivo a devolver: `art-source/raw/enemies/enemy_mushroom_thorn.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: **a gerar** (T-129; entrada pronta no manifesto, o pipeline só avisa "faltando" até o PNG chegar)
+- Situação: **processado** (no jogo)
 - Cogumelo Espinhoso: atirador fraco, acento violeta como o `enemy_shooter`.
 
 ```text
