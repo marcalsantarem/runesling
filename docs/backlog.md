@@ -198,7 +198,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 
 | Id | Descrição | Marco | Agente(s) | Estado |
 |---|---|---|---|---|
-| T-138 | (BRF-127) Metas do balanceamento: tabela por fase (vitória na 1ª tentativa, tentativas até vencer, nível no fim, ouro, talentos esperados) para Cap. 0, Cap. 1 (puxado) e Cripta, em `docs/balanceamento-m11.md` (decisões 117–119) (tam. P) | M11 | AG04 | em andamento |
+| T-138 | (BRF-127) Metas do balanceamento: tabela por fase (vitória na 1ª tentativa, tentativas até vencer, nível no fim, ouro, talentos esperados) para Cap. 0, Cap. 1 (puxado) e Cripta, em `docs/balanceamento-m11.md` (decisões 117–119) (tam. P) | M11 | AG04 | feita (aguarda aprovação do dono) |
 | T-139 | (BRF-128) Bot de balanceamento: Match sem tela, política de mira simples, perfis de save por estágio, `npm run sim` com relatório por fase (vitória, tempo, nível, ouro, itens) (tam. M) | M11 | AG07 + AG01 | em andamento |
 | T-140 | (BRF-129) Ajuste de combate dos Caps. 0 e 1 e da Cripta pelo bot: HP, dano, velocidade, ritmo de nascimento, chefes (tam. M) | M11 | AG04 | a fazer (depois da T-138 e T-139) |
 | T-141 | (BRF-130) Ajuste de economia pelo bot: ouro por fase, custo dos talentos, raridade dos drops, preço do baú, XP e Drafts por fase (tam. M) | M11 | AG04 | a fazer (depois da T-140) |
