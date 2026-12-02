@@ -40,12 +40,17 @@ function killAll(m: Match): void {
 }
 
 describe('Fases M10 — tempo real (T-107)', () => {
-  it('fase sem chefe (Bosque 1): vence ao fim do tempo, sem chefe e sem bossDefeated', () => {
+  it('fase sem chefe (Bosque 1): vence ao limpar a arena após o tempo, sem chefe e sem bossDefeated', () => {
     const st = data.stages.forest_1!;
     expect(st.timing.bossAtSec).toBeNull();
     const m = match('forest_1');
     jumpTo(m, st.timing.durationSec - 0.5);
-    for (let i = 0; i < FPS && m.state.phase !== 'won'; i++) frame(m);
+    for (let i = 0; i < FPS && !m.timeUp; i++) frame(m);
+    expect(m.timeUp).toBe(true);
+    for (let i = 0; i < 20 && m.state.phase !== 'won'; i++) {
+      killAll(m);
+      frame(m);
+    }
     expect(m.state.phase).toBe('won');
     expect(m.state.realtime!.bossSpawned).toBe(false);
     expect(m.state.enemies.some((e) => e.def.isBoss)).toBe(false);
@@ -176,6 +181,7 @@ describe('Fases M10 — RunController e cena', () => {
     run.state.realtime!.clock = data.stages.forest_1!.timing.durationSec - 0.2;
     for (let i = 0; i < 2 * FPS && !run.isEnded; i++) {
       if (run.state.phase === 'draft') run.match.pickPerk(run.state.draftOptions[0]!);
+      if (run.match.timeUp) killAll(run.match);
       run.frame();
     }
     await run.ended;

@@ -179,7 +179,7 @@ export interface EndOpen {
 
 export interface EndStage {
   id: string;
-  /** Nome completo ("Bosque das Lápides — Fase 5"). */
+  /** Nome completo ("Campo das Gosmas — Fase 5"). */
   name: string;
   /** Chefe da fase (medalhão da vitória), se houver. */
   bossId?: string | undefined;

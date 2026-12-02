@@ -161,7 +161,8 @@ export type RealtimeArrival = 'miniboss' | 'boss' | null;
 
 /**
  * Diretor de nascimentos: inimigos comuns no topo com ritmo crescente, mini-chefe e chefe por tempo (`timing` da
- * fase). Sem chefe (`bossAtSec` null), nascem até `durationSec` e a fase acaba ao sobreviver (decisão 95).
+ * fase). Sem chefe (`bossAtSec` null), nascem até `durationSec`; depois disso nada mais nasce e a fase acaba
+ * quando não restar inimigo vivo (decisão 112, revê a 95).
  */
 export class RealtimeSpawner {
   private nextSpawn: number;
@@ -194,8 +195,8 @@ export class RealtimeSpawner {
     return this.bossId !== null;
   }
 
-  /** Fase sem chefe: o tempo acabou (vitória por sobreviver, decisão 95). */
-  survived(t: number): boolean {
+  /** Fase sem chefe: o tempo acabou (param os nascimentos; vitória ao limpar a arena, decisão 112). */
+  timeUp(t: number): boolean {
     return this.clock.bossAtSec === null && t >= this.clock.durationSec;
   }
 
@@ -207,6 +208,7 @@ export class RealtimeSpawner {
     const t = rt.clock;
     const spawnEnd = ck.bossAtSec ?? ck.durationSec;
     let arrival: RealtimeArrival = null;
+    if (this.timeUp(t)) return null; // decisão 112: inclusive os nascimentos atrasados deste frame
     if (!rt.bossSpawned) state.wave = realtimeWave(cfg, this.chapter, t);
     while (!rt.bossSpawned && this.nextSpawn <= t && this.nextSpawn < spawnEnd) {
       const type = pickWeighted(poolForWave(this.chapter, realtimeWave(cfg, this.chapter, this.nextSpawn)), rng);

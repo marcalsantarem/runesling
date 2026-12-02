@@ -36,10 +36,10 @@ const training = ['training_1', 'training_2', 'training_3'];
 const WON = { unlocked: true, won: true, firstWinPaid: true };
 
 describe('fases e capítulos (decisões 92–97)', () => {
-  it('estrutura: Capítulo 0 (Campo de treino, 3 fases), Bosque com 10 fases, Cripta extra após forest_10', () => {
+  it('estrutura: Capítulo 0 (Campo de treino, 3 fases), Campo das Gosmas com 10 fases, Cripta extra após forest_10', () => {
     expect(chapterList(data).map((c) => [c.id, c.number, c.name, c.stageIds])).toEqual([
       ['training', 0, 'Campo de treino', training],
-      ['forest', 1, 'Bosque das Lápides', forest],
+      ['forest', 1, 'Campo das Gosmas', forest],
     ]);
     expect(stageOrder(data).map((s) => s.id)).toEqual([...training, ...forest, 'crypt_obsidian']);
     expect(stageById('training_ground', data)).toBeUndefined();

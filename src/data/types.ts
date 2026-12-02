@@ -12,8 +12,27 @@ import rulesJson from './rules.json';
 import itemsJson from './items.json';
 
 // ---------- Inimigos (GDD §3.3) ----------
-export type EnemyBehavior = 'front_shield' | 'shooter' | 'explodes' | 'splits' | 'heals' | 'summoner';
-export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = ['front_shield', 'shooter', 'explodes', 'splits', 'heals', 'summoner'];
+export type EnemyBehavior =
+  | 'front_shield'
+  | 'shooter'
+  | 'explodes'
+  | 'splits'
+  | 'heals'
+  | 'summoner'
+  | 'holds_range'
+  | 'ring_summon'
+  | 'spore_cloud';
+export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = [
+  'front_shield',
+  'shooter',
+  'explodes',
+  'splits',
+  'heals',
+  'summoner',
+  'holds_range',
+  'ring_summon',
+  'spore_cloud',
+];
 
 export interface EnemyDef {
   readonly id: string;
@@ -32,8 +51,29 @@ export interface EnemyDef {
   readonly behaviors: readonly EnemyBehavior[];
   /** front_shield: bloqueia impacto com normal (inimigo→orbe) n_y > minNormalY. */
   readonly shieldArc?: { readonly minNormalY: number };
-  /** shooter: a cada `cooldown` turnos causa `damage` na barreira. */
-  readonly shoot?: { readonly cooldown: number; readonly damage: number };
+  /**
+   * shooter: a cada `cooldown` turnos causa `damage` na barreira.
+   * `intervalSec` (opcional, T-127/T-128): intervalo próprio do tiro em s no tempo real; sem ele vale o ciclo `timers.shooterSec`.
+   */
+  readonly shoot?: { readonly cooldown: number; readonly damage: number; readonly intervalSec?: number };
+  /** holds_range (T-127, comportamento na T-128): para de avançar a `barrierGapPx` acima da barreira. */
+  readonly holdRange?: { readonly barrierGapPx: number };
+  /**
+   * ring_summon (T-127, comportamento na T-128): a cada `intervalSec` s brotam `count` `spawnId` em anel de raio
+   * `radiusPx` à volta do inimigo, se a arena tiver menos de `maxArenaCount`.
+   */
+  readonly ringSummon?: {
+    readonly intervalSec: number;
+    readonly spawnId: string;
+    readonly count: number;
+    readonly radiusPx: number;
+    readonly maxArenaCount: number;
+  };
+  /**
+   * spore_cloud (T-127, comportamento na T-128): uma vez por limiar, quando HP ≤ maxHp × atHpRatios[i], nuvem de
+   * esporos que fere os inimigos em `radiusPx` com atkRatio × ATK (como `explode`; detona os `mushroom` em cadeia).
+   */
+  readonly sporeCloud?: { readonly atHpRatios: readonly number[]; readonly radiusPx: number; readonly atkRatio: number };
   /** explodes: ao morrer, dano atkRatio×ATK em radiusPx (+raio do alvo). */
   readonly explode?: { readonly radiusPx: number; readonly atkRatio: number };
   /** splits: gera um `spawnId` por offset X; x preso a [edgeMarginPx, largura-edgeMarginPx]. */
@@ -410,6 +450,23 @@ export function validateGameData(data: GameData): string[] {
     if (has('summoner')) {
       if (!e.summon) errs.push(`${p}: summoner sem summon`);
       else if (!enemyIds.has(e.summon.spawnId)) errs.push(`${p}.summon.spawnId "${e.summon.spawnId}" inexistente`);
+    }
+    if (e.shoot?.intervalSec !== undefined && !isPosNum(e.shoot.intervalSec)) errs.push(`${p}.shoot.intervalSec deve ser número > 0`);
+    if (has('holds_range') && !isPosNum(e.holdRange?.barrierGapPx)) errs.push(`${p}: holds_range sem holdRange`);
+    if (has('ring_summon')) {
+      const r = e.ringSummon;
+      if (!r) errs.push(`${p}: ring_summon sem ringSummon`);
+      else {
+        if (!enemyIds.has(r.spawnId)) errs.push(`${p}.ringSummon.spawnId "${r.spawnId}" inexistente`);
+        if (![r.intervalSec, r.radiusPx].every(isPosNum) || ![r.count, r.maxArenaCount].every((n) => Number.isInteger(n) && n > 0)) {
+          errs.push(`${p}.ringSummon inválido`);
+        }
+      }
+    }
+    if (has('spore_cloud')) {
+      const c = e.sporeCloud;
+      const ratiosOk = Array.isArray(c?.atHpRatios) && c.atHpRatios.length > 0 && c.atHpRatios.every((x) => isNum(x) && x > 0 && x < 1);
+      if (!c || !ratiosOk || !isPosNum(c.radiusPx) || !isPosNum(c.atkRatio)) errs.push(`${p}: spore_cloud sem sporeCloud válido`);
     }
     if (e.isBoss && !isPosNum(e.barrierRecoilPx)) errs.push(`${p}: chefe sem barrierRecoilPx`);
   }

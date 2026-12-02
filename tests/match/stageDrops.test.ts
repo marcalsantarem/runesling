@@ -11,7 +11,7 @@ const RARITIES = Object.keys(data.items.rules.dropOdds.boss);
 
 let lastMatch: Match | null = null;
 
-/** Leva a fase até a vitória: pula o relógio para perto do fim e abate o chefe (se houver). */
+/** Leva a fase até a vitória: pula o relógio para perto do fim e abate o chefe (ou os restantes, decisão 112). */
 function runToWin(stageId: string, seed: number): Match {
   const m = new Match(data, stageId, new Rng(seed), {}, undefined, { realtime: cfg });
   m.state.hp = m.state.maxHp = 1e9;
@@ -20,7 +20,7 @@ function runToWin(stageId: string, seed: number): Match {
   rt.clock = (timing.bossAtSec ?? timing.durationSec) - 0.05;
   for (let i = 0; i < 600 && m.state.phase !== 'won'; i++) {
     if (m.state.phase === 'draft') m.pickPerk(m.state.draftOptions[0]!);
-    if (rt.bossSpawned) {
+    if (rt.bossSpawned || m.timeUp) {
       for (const e of m.state.enemies) e.hp = 0;
       m.combat.processDeaths();
     }

@@ -88,7 +88,7 @@ Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92
 | Ordem | Nome | Papel no mundo |
 | :--- | :--- | :--- |
 | Cap. 0 | Campo de treino | Onde o mago aprende a funda antes de descer; 3 fases (decisão 106; §5.0). |
-| Cap. 1 | Campo de … (nome em aberto, §5.1) | O antigo conteúdo do Bosque: Gosmas e Cogumelos, Rei Gosma no fim (decisão 108; §5.1). |
+| Cap. 1 | Campo das Gosmas (decisão 110, §5.1) | O antigo conteúdo do Bosque: Gosmas e Cogumelos, Rei Gosma no fim (decisão 108; §5.1). |
 | Fase extra | Cripta Obsidiana | A cripta atual (`chapter_1`), fase extra liberada ao terminar o Cap. 1 (o antigo Bosque), até o capítulo dela existir (decisões 96, 98 e 108). |
 | Cap. 2 | Floresta (nome em aberto, §5.1b) | A entrada na floresta de verdade: animais e o líder da matilha (decisão 108). |
 | Cap. 3 | Bosque das Lápides | Cemitério-floresta dos goblins, General Goblin no fim (decisão 108; §5.1c). |
@@ -106,17 +106,14 @@ Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92
 - **Chefe:** `boss_training_dummy` — **Boneco-Mestre**: o boneco que treinou três gerações de aprendizes e ainda acha que é ele quem dá a aula; convoca `training_dummy` como "alunos". Ensina chefe, reforços e o fim da fase.
 - **Como orienta conteúdo:** nada do Campo de treino serve ao Inimigo Selado; os bonecos são da Ordem e só testam o mago.
 
-### 5.1 Capítulo 1 — Campo de … [proposta] (decisão 108)
+### 5.1 Capítulo 1 — Campo das Gosmas (decisões 108 e 110)
 A pastagem da Ordem do Selo, entre o Campo de treino e a floresta. Sem ninguém para cuidar, a terra azedou: gosmas brotaram da lama e cogumelos tomaram as cercas. Os monstros daqui não sabem do Inimigo Selado, mas sentem a Barreira (§9). Ainda é cedo no dark: o humor pesa mais que o medo.
 
-**Nome — 3 opções [proposta]:**
-1. **Campo Bolorento** — a lavoura da Ordem que apodreceu inteira; o bolor virou gosma e o resto virou cogumelo.
-2. **Campo das Gosmas** — pasto onde as gosmas "pastam" o musgo e, quando falta musgo, as cercas.
-3. **Campo dos Esporos** — várzea coberta por uma névoa de esporos que nunca baixa; o Rei Gosma reina sobre ela.
+**Nome (decisão 110):** **Campo das Gosmas** — pasto onde as gosmas "pastam" o musgo e, quando falta musgo, as cercas. Nos dados, o capítulo e as fases mantêm os ids `forest` e `forest_1..10` (save).
 
 As fases aparecem como **"<Nome do capítulo> — Fase N"** (decisões 100 e 101, revistas pela 108). Só as fases 5 e 10 têm chefe; as outras terminam ao sobreviver até o fim do tempo (decisões 95 e 108).
 
-| Fase | Estreia [proposta] |
+| Fase | Estreia |
 | :--- | :--- |
 | 1 | `slime` (Gosma) |
 | 2 | — (mistura) |
@@ -129,11 +126,11 @@ As fases aparecem como **"<Nome do capítulo> — Fase N"** (decisões 100 e 101
 | 9 | — (mistura) |
 | 10 | chefe **Rei Gosma** (`miniboss_slime`) |
 
-- **Inimigo novo [proposta]:** `mushroom_thorn` — **Cogumelo Espinhoso**: cogumelo que nasceu numa cerca de espinheiro e pegou o gênio dela. **Papel:** atirador fraco (pré-`goblin_slinger`/`shooter`): desce devagar, para a uma distância fixa e atira 1 espinho na Barreira a cada ~4 s (1 de dano); HP baixo, morre de um disparo bem mirado. Lento.
-- **Chefe da fase 5 [proposta]:** `miniboss_mushroom` — **Cogumelo-Avô**: cogumelo do tamanho de um celeiro que acha que o campo inteiro é a raiz dele (e é). **Papel:** lento; a cada ~6 s brota um anel de `mushroom` à volta e, ao perder um terço do HP, solta uma nuvem de esporos que explode em raio (ensina reação em cadeia em chefe).
+- **Inimigo novo (decisão 110):** `mushroom_thorn` — **Cogumelo Espinhoso**: cogumelo que nasceu numa cerca de espinheiro e pegou o gênio dela. **Papel:** atirador fraco (pré-`goblin_slinger`/`shooter`): desce devagar, para a uma distância fixa e atira 1 espinho na Barreira a cada ~4 s (1 de dano); HP baixo, morre de um disparo bem mirado. Lento.
+- **Chefe da fase 5 (decisão 110):** `miniboss_mushroom` — **Cogumelo-Avô**: cogumelo do tamanho de um celeiro que acha que o campo inteiro é a raiz dele (e é). **Papel:** lento; a cada ~6 s brota um anel de `mushroom` à volta e, ao perder um terço do HP, solta uma nuvem de esporos que explode em raio (ensina reação em cadeia em chefe).
 - **Chefe da fase 10:** `miniboss_slime` — **Rei Gosma** (§9): Gosma Grande que comeu uma coroa e agora se acha rei; divide-se e convoca `slime`. É o chefe final do Cap. 1 (decisão 108). Se virar chefe nos dados, sugerir o id `boss_slime_king`.
 - **Pista do próximo:** a coroa que o Rei Gosma comeu é de um morto da Ordem do Selo; quem a trouxe até o campo foram os lobos, que roubam tudo o que brilha na floresta.
-- **Saíram do Cap. 1 (decisão 108):** `boar` e `wolf` vão para o Cap. 2; `goblin_slinger` para o Cap. 3; o Coveiro Oco (`boss_gravedigger`) para o Cap. 4. `moss_sprite` (Duende do Musgo) fica sem capítulo; sugestão: Cap. 2, por ser espírito da floresta [proposta].
+- **Saíram do Cap. 1 (decisão 108):** `boar` e `wolf` vão para o Cap. 2; `goblin_slinger` para o Cap. 3; o Coveiro Oco (`boss_gravedigger`) para o Cap. 4. `moss_sprite` (Duende do Musgo) vai para o Cap. 3 (decisão 110).
 
 ### 5.1b Capítulo 2 — Floresta [esqueleto, proposta]
 - **Nome sugerido:** **Mata Funda** — onde o campo acaba e as árvores fecham o céu; a primeira vez que o mundo fica escuro de verdade.
@@ -149,6 +146,7 @@ As fases aparecem como **"<Nome do capítulo> — Fase N"** (decisões 100 e 101
 - `goblin_slinger` — **Goblin Fundeiro**: copiou a funda do mago; mira mal, mas tenta muito (atirador).
 - `goblin_shieldbearer` — **Goblin Tampeiro** [novo]: usa tampa de caixão como escudo (escudo frontal de goblin).
 - `goblin_shaman` — **Goblin Rezador** [novo]: reza para as lápides e cura os goblins à volta (curandeiro).
+- `moss_sprite` — **Duende do Musgo** (decisão 110): espírito do bosque que cura qualquer coisa que pareça uma planta, e de longe tudo parece; curandeiro fraco, fica atrás dos outros (pré-`healer`).
 - **Fase 5:** 2× `miniboss_goblin_soldier` — **Goblin Soldado**: goblin com armadura enferrujada de um morto da Ordem; anda em dupla.
 - **Fase 10:** `boss_goblin_general` — **General Goblin** + 2 Goblins Soldados: o goblin que achou o elmo de um capitão da Ordem e se promoveu sozinho.
 
@@ -249,7 +247,7 @@ Guardião de Ferro (serve ao Senhor) → Senhor Obsidiana (forjado pelo Titã) �
 | Capítulo | Grupo de fases (decisão 92) | — |
 | Fase | Uma run dentro de um capítulo (decisão 92) | — |
 | Campo de treino | Capítulo 0, 3 fases (decisão 106) | — |
-| Campo de … | Capítulo 1, 10 fases; nome em aberto, 3 opções em §5.1 (decisão 108) [proposta] | — |
+| Campo das Gosmas | Capítulo 1, 10 fases (decisões 108 e 110) | `forest` |
 | Mata Funda | Capítulo 2, a floresta; nome sugerido (decisão 108) [proposta] | — |
 | Bosque das Lápides | Capítulo 3, dos goblins (decisão 108); deixou de ser o Cap. 1 | — |
 | Mausoléu Antigo | Capítulo 4, prelúdio da Entrada da Cripta (decisão 108) | — |

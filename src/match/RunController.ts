@@ -177,6 +177,8 @@ export class RunController {
   private readonly hud = new HudTracker();
   private readonly offs: (() => void)[] = [];
   private lastWave = 0;
+  /** Banner "Derrote os inimigos restantes" já emitido (decisão 112). */
+  private clearRestShown = false;
   private draftOpened = false;
   private ending = false;
   private disposed = false;
@@ -326,6 +328,10 @@ export class RunController {
       if (arrival && id) {
         const name = this.data.enemies[id]!.name.toUpperCase();
         this.bus.emit('run:banner', { text: t(arrival === 'boss' ? 'run.bannerBoss' : 'run.bannerMiniBoss', { name }) });
+      }
+      if (!this.clearRestShown && this.match.timeUp) {
+        this.clearRestShown = true;
+        this.bus.emit('run:banner', { text: t('run.bannerClearRest') });
       }
       return;
     }

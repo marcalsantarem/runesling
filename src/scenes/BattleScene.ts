@@ -16,6 +16,7 @@ import { SQUASH_KICK } from './fx/fxMath';
 import { battleStageId, matchModeFrom, type MatchMode } from './matchMode';
 import { MatchSfx } from './matchSfx';
 import { sceneSettings } from './sceneSettings';
+import { t } from '../ui/strings';
 import { AimView } from './views/AimView';
 import { ArenaView } from './views/ArenaView';
 import { BumperView } from './views/BumperView';
@@ -110,9 +111,10 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     this.applyReducedMotion(sceneSettings.reducedMotion);
     this.offBus = [
       gameBus.on('settings:changed', (st) => this.applyReducedMotion(st.reducedMotion)),
-      gameBus.on('run:banner', () => {
+      gameBus.on('run:banner', ({ text }) => {
         this.sfx.waveStart();
-        this.fxLayer.fx.bannerShown();
+        // Banner fixo do fim do tempo (decisão 112): o combo fica abaixo da faixa até o fim da run.
+        this.fxLayer.fx.bannerShown(text === t('run.bannerClearRest') ? Number.POSITIVE_INFINITY : undefined);
       }),
     ];
     // Diagnóstico só no dev (QA de áudio): log de chaves tocadas e a cena.

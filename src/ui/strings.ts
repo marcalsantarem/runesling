@@ -207,6 +207,8 @@ const ptBR = {
   'run.bannerWave': 'ONDA {wave}/{total}',
   'run.bannerBoss': 'CHEFE FINAL: {name}',
   'run.bannerMiniBoss': 'MINI-CHEFE: {name}',
+  /** Fim do tempo em fase sem chefe (decisão 112): o banner fica até o fim da run. */
+  'run.bannerClearRest': 'Derrote os inimigos restantes',
 
   'fx.ring': '×2!',
   'fx.blocked': 'ESCUDO',
@@ -344,7 +346,7 @@ export function stageShortName(id: string): string {
   return s?.name ?? id;
 }
 
-/** Nome completo: "Bosque das Lápides — Fase N" no capítulo; senão o nome da fase. */
+/** Nome completo: "Campo das Gosmas — Fase N" no capítulo; senão o nome da fase. */
 export function stageFullName(id: string): string {
   const n = stageNumber(id);
   const s = loadGameData().stages[id];

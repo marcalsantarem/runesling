@@ -179,10 +179,10 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-124 | (BRF-110) Capítulo 0 no mapa e dicas só na Fase 1 (decisão 106) (tam. P) | M10 | AG02 | feita |
 | T-125 | (BRF-111) Arenas do Capítulo 0: fases 1 e 2 sem obstáculos; fase 3 com dois anéis 2× no lugar dos bumpers (decisão 107) (tam. P) | M10 | AG04 | feita |
 | T-126 | (BRF-113) Bíblia do novo Cap. 1: 3 opções de nome ("campo de …"), lore do Cogumelo espinhoso e do chefe-cogumelo (fase 5); esqueleto dos caps. 2 (floresta), 3 (Bosque das Lápides) e 4 (Mausoléu Antigo) (decisão 108) (tam. P) | M10 | AG06 | feito |
-| T-127 | (BRF-114) Dados do novo Cap. 1 "Campo das Gosmas" (decisão 110): sem Javali e sem Coveiro; estreias de Gosma, Cogumelo, Cogumelo espinhoso e Gosma Grande; chefe-cogumelo na fase 5 (4:00) e Rei Gosma na 10; nome escolhido (decisão 108) (tam. M) | M10 | AG04 | em andamento |
+| T-127 | (BRF-114) Dados do novo Cap. 1 "Campo das Gosmas" (decisão 110): sem Javali e sem Coveiro; estreias de Gosma, Cogumelo, Cogumelo espinhoso e Gosma Grande; chefe-cogumelo na fase 5 (4:00) e Rei Gosma na 10; nome escolhido (decisão 108) (tam. M) | M10 | AG04 | feita |
 | T-128 | Mecânicas novas: ataque do Cogumelo espinhoso e chefe-cogumelo (tam. M) | M10 | AG01 | a fazer (depois da T-127) |
 | T-129 | (BRF-115) Prompts e processamento da arte nova: Cogumelo espinhoso, chefe-cogumelo e, se o nome pedir, chão do Cap. 1 (tam. P) | M10 | AG08 | feita (aguarda as imagens do dono) |
-| T-130 | (BRF-116) Fim do tempo em fase sem chefe: parar de nascer monstros, aviso "Derrote os inimigos restantes", vitória só sem inimigos (decisão 112) (tam. P) | M10 | AG01 | em andamento |
+| T-130 | (BRF-116) Fim do tempo em fase sem chefe: parar de nascer monstros, aviso "Derrote os inimigos restantes", vitória só sem inimigos (decisão 112) (tam. P) | M10 | AG01 | feita |
 | T-131 | (BRF-117) Inimigos 10% maiores: sprite e área de acerto (decisão 113) (tam. P) | M10 | AG01 | a fazer (depois da T-130) |
 | T-132 | (BRF-118) Após vitória, seleção pula para a fase recém-liberada (decisão 111) (tam. P) | M10 | AG02 | feita |
 | T-111 | Versão 0.11.0 (tam. P) | M10 | AG07 | a fazer |

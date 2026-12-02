@@ -23,12 +23,12 @@ async function menu(): Promise<Harness> {
 describe('nomes das fases (decisão 100)', () => {
   it('Capítulo 0 e Bosque em "Fase N"; Cripta pelo nome', () => {
     expect(stageShortName('forest_5')).toBe('Fase 5');
-    expect(stageFullName('forest_5')).toBe('Bosque das Lápides — Fase 5');
+    expect(stageFullName('forest_5')).toBe('Campo das Gosmas — Fase 5');
     expect(stageShortName('training_2')).toBe('Fase 2');
     expect(stageFullName('training_3')).toBe('Campo de treino — Fase 3');
     expect(stageChapterTitle('training_1')).toBe('Capítulo 0 · Campo de treino');
     expect(stageFullName('crypt_obsidian')).toBe('Cripta Obsidiana');
-    expect(stageChapterTitle('forest_3')).toBe('Capítulo I · Bosque das Lápides');
+    expect(stageChapterTitle('forest_3')).toBe('Capítulo I · Campo das Gosmas');
     expect(stageChapterTitle('crypt_obsidian')).toBe('Fase extra · Cripta Obsidiana');
     expect(t('hud.speed.2')).toBe('2×');
   });
@@ -53,7 +53,7 @@ describe('nomes das fases (decisão 100)', () => {
     expect(points[0]?.header).toBe('CAPÍTULO 0 · CAMPO DE TREINO');
     // O cabeçalho do 1º grupo (abaixo do 1º nó) cabe dentro da trilha.
     expect(points[0]!.y - (TRAIL_STEP + TRAIL_GAP) / 2).toBeGreaterThan(0);
-    expect(points.find((p) => p.id === 'forest_1')?.header).toBe('CAPÍTULO I · BOSQUE DAS LÁPIDES');
+    expect(points.find((p) => p.id === 'forest_1')?.header).toBe('CAPÍTULO I · CAMPO DAS GOSMAS');
     expect(points.find((p) => p.id === 'crypt_obsidian')?.header).toBe(t('stage.extraShort'));
     expect(points.filter((p) => p.header).length).toBe(3);
   });
@@ -76,7 +76,7 @@ describe('mapa da tela inicial (decisão 97)', () => {
     const f1 = x.q<HTMLButtonElement>('stage-forest_1');
     expect(f1.disabled).toBe(true);
     expect(f1.classList.contains('rs-node-lock')).toBe(true);
-    expect(f1.getAttribute('aria-label')).toBe('Bosque das Lápides — Fase 1: TRANCADA');
+    expect(f1.getAttribute('aria-label')).toBe('Campo das Gosmas — Fase 1: TRANCADA');
     expect(x.q('menu-chapter').textContent).toBe('Capítulo 0 · Campo de treino');
     expect(x.q('menu-stage').textContent).toBe('Fase 1');
   });
@@ -94,7 +94,7 @@ describe('mapa da tela inicial (decisão 97)', () => {
     await flush();
     expect(x.profile.data().selectedStageId).toBe('forest_1');
     expect(f1.classList.contains('rs-node-cur')).toBe(true);
-    expect(x.q('menu-chapter').textContent).toBe('Capítulo I · Bosque das Lápides');
+    expect(x.q('menu-chapter').textContent).toBe('Capítulo I · Campo das Gosmas');
     expect(x.q('menu-stage').textContent).toBe('Fase 1');
     // Trancada não muda a escolha.
     x.q<HTMLButtonElement>('stage-forest_2').click();

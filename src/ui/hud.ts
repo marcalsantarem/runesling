@@ -18,7 +18,7 @@ export interface HudView {
   /** Limpa para uma nova run; `speed` = velocidade salva no perfil (T-090), padrão 1×. */
   reset(speed?: RunSpeed): void;
   banner(text: string): void;
-  /** Nome da fase da run (T-108): aparece sob o aviso do chefe ("Bosque das Lápides — Fase 5"). */
+  /** Nome da fase da run (T-108): aparece sob o aviso do chefe ("Campo das Gosmas — Fase 5"). */
   setStage(name: string): void;
   /** Dicas do Campo de treino (T-108). */
   readonly tips: TipsView;
@@ -49,6 +49,11 @@ function stat(label: string, key: string): { node: HTMLElement; label: HTMLEleme
 export function splitBanner(text: string): { kicker: string; name: string } | null {
   const i = text.indexOf(': ');
   return i > 0 ? { kicker: text.slice(0, i), name: text.slice(i + 2) } : null;
+}
+
+/** Banner que não some sozinho: fim do tempo em fase sem chefe (decisão 112). */
+export function isStickyBanner(text: string): boolean {
+  return text === t('run.bannerClearRest');
 }
 
 /** Encaixes da faixa de runas mostrados mesmo vazios (mockup: 4 runas + 3 vazios). */
@@ -246,7 +251,8 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     bannerStage.textContent = stageName;
     show(bannerStage, parts !== null && stageName !== '');
     bannerEl.classList.add('is-shown');
-    bannerTimer = setTimeout(hideBanner, BANNER_MS);
+    // "Derrote os inimigos restantes" (decisão 112) fica até o fim da run (reset/destroy escondem).
+    if (!isStickyBanner(text)) bannerTimer = setTimeout(hideBanner, BANNER_MS);
   }
 
   function setSpeed(speed: RunSpeed): void {

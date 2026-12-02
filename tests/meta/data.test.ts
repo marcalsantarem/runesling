@@ -8,11 +8,11 @@ describe('dados do jogo (GDD §7.3)', () => {
     expect(validateGameData(data)).toEqual([]);
   });
 
-  it('tem os 9 inimigos da Cripta e os 9 do Campo de treino e do Bosque (T-106)', () => {
+  it('tem os 9 inimigos da Cripta e os 11 do Campo de treino e dos Caps. 1–4 (T-106, T-127)', () => {
     expect(Object.keys(data.enemies).sort()).toEqual(
       [
         'boar', 'bomb', 'boss_gravedigger', 'boss_obsidian', 'boss_training_dummy', 'goblin', 'healer', 'mini',
-        'miniboss_iron', 'miniboss_slime', 'mushroom', 'shield', 'shooter', 'slime', 'slime_big', 'splitter',
+        'miniboss_iron', 'miniboss_mushroom', 'miniboss_slime', 'mushroom', 'mushroom_thorn', 'shield', 'shooter', 'slime', 'slime_big', 'splitter',
         'training_dummy', 'training_dummy_shield',
       ],
     );

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import realtime from '../../src/data/realtime.json';
 import { loadGameData, type StageDef } from '../../src/data/types';
 
-/** T-106/T-122: números das fases do M10 (decisões 93, 95, 101, 106). Tabela em docs/fases-m10.md. */
+/** T-106/T-122/T-127: números das fases do M10 (decisões 93, 95, 101, 106, 108, 110). Tabela em docs/fases-m10.md. */
 const data = loadGameData();
 const forest = Array.from({ length: 10 }, (_, i) => data.stages[`forest_${i + 1}`]!);
 const trainingSeq = [1, 2, 3].map((n) => data.stages[`training_${n}`]!);
@@ -42,7 +42,7 @@ describe('fases do M10 (T-106)', () => {
   });
 
   it('chefe só nas fases 5 e 10, no fim do tempo e na última onda; sem mini-chefe', () => {
-    const expected: Record<number, string> = { 5: 'boss_gravedigger', 10: 'miniboss_slime' };
+    const expected: Record<number, string> = { 5: 'miniboss_mushroom', 10: 'miniboss_slime' };
     forest.forEach((s, i) => {
       const b = expected[i + 1] ?? null;
       expect(boss(s), s.id).toBe(b);
@@ -52,12 +52,34 @@ describe('fases do M10 (T-106)', () => {
     });
   });
 
-  it('estreias da decisão 101: 1 Gosma, 3 Cogumelo, 6 Javali, 8 Gosma Grande', () => {
+  it('estreias do Campo das Gosmas (decisões 108 e 110): 1 Gosma, 3 Cogumelo, 6 Espinhoso, 8 Gosma Grande', () => {
     const debut: Record<string, number> = {};
     forest.forEach((s, i) => {
       for (const id of ids(s)) if (!data.enemies[id]!.isBoss && !(id in debut)) debut[id] = i + 1;
     });
-    expect(debut).toEqual({ slime: 1, mushroom: 3, boar: 6, slime_big: 8 });
+    expect(debut).toEqual({ slime: 1, mushroom: 3, mushroom_thorn: 6, slime_big: 8 });
+    // fora do Cap. 1 (decisão 108): Javali, Lobo, Goblin Fundeiro e Coveiro
+    const all = new Set(forest.flatMap((s) => [...ids(s)]));
+    for (const id of ['boar', 'wolf', 'goblin_slinger', 'boss_gravedigger']) expect(all.has(id), id).toBe(false);
+  });
+
+  it('decisão 110: Cap. 1 = Campo das Gosmas; ids das fases seguem forest_1..10 (save)', () => {
+    expect(data.campaignChapters.forest?.name).toBe('Campo das Gosmas');
+    forest.forEach((s, i) => expect(s.name).toBe(`Campo das Gosmas ${i + 1}`));
+  });
+
+  it('T-127: números do Cogumelo Espinhoso e do Cogumelo-Avô (comportamento na T-128)', () => {
+    const thorn = data.enemies.mushroom_thorn!;
+    expect(thorn.behaviors).toEqual(['shooter', 'holds_range']);
+    expect(thorn.shoot).toEqual({ cooldown: 1, damage: 1, intervalSec: 4 });
+    expect(thorn.holdRange?.barrierGapPx).toBeGreaterThan(0);
+    expect(thorn.hpMult).toBeLessThan(data.enemies.slime!.hpMult);
+    const grand = data.enemies.miniboss_mushroom!;
+    expect(grand.isBoss).toBe(true);
+    expect(grand.behaviors).toEqual(['ring_summon', 'spore_cloud']);
+    expect(grand.ringSummon).toMatchObject({ intervalSec: 6, spawnId: 'mushroom' });
+    expect(grand.sporeCloud?.atHpRatios).toEqual([0.667]);
+    expect(data.stages.forest_5!.spawnLayout.fixedSpawnPos.miniboss_mushroom).toBeDefined();
   });
 
   it('curva: HP e ritmo crescem do Bosque 1 ao 10 (decisão 103); Campo mais fácil que o Bosque 1', () => {
@@ -92,9 +114,9 @@ describe('fases do M10 (T-106)', () => {
   });
 
   it('velocidades: lento 7 px/s, médio 9 px/s, bonecos 6 px/s, chefes 5 px/s', () => {
-    for (const id of ['slime', 'mushroom', 'slime_big']) expect(pxPerSec(id)).toBe(7);
+    for (const id of ['slime', 'mushroom', 'slime_big', 'mushroom_thorn']) expect(pxPerSec(id)).toBe(7);
     expect(pxPerSec('boar')).toBe(9);
     for (const id of ['training_dummy', 'training_dummy_shield']) expect(pxPerSec(id)).toBe(6);
-    for (const id of ['boss_training_dummy', 'boss_gravedigger', 'miniboss_slime']) expect(pxPerSec(id)).toBe(5);
+    for (const id of ['boss_training_dummy', 'boss_gravedigger', 'miniboss_slime', 'miniboss_mushroom']) expect(pxPerSec(id)).toBe(5);
   });
 });

@@ -126,7 +126,7 @@
   },
   "forest_1": {
     "id": "forest_1",
-    "name": "Bosque das Lápides 1",
+    "name": "Campo das Gosmas 1",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "training_3",
@@ -166,7 +166,7 @@
   },
   "forest_2": {
     "id": "forest_2",
-    "name": "Bosque das Lápides 2",
+    "name": "Campo das Gosmas 2",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_1",
@@ -206,7 +206,7 @@
   },
   "forest_3": {
     "id": "forest_3",
-    "name": "Bosque das Lápides 3",
+    "name": "Campo das Gosmas 3",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_2",
@@ -248,7 +248,7 @@
   },
   "forest_4": {
     "id": "forest_4",
-    "name": "Bosque das Lápides 4",
+    "name": "Campo das Gosmas 4",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_3",
@@ -289,7 +289,7 @@
   },
   "forest_5": {
     "id": "forest_5",
-    "name": "Bosque das Lápides 5",
+    "name": "Campo das Gosmas 5",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_4",
@@ -317,20 +317,20 @@
       "bastion_heal",
       "arcane_flow"
     ],
-    "fixedSpawns": {"14": ["boss_gravedigger"]},
+    "fixedSpawns": {"14": ["miniboss_mushroom"]},
     "poolByWave": [
       {"fromWave": 1, "weights": {"slime": 70, "mushroom": 30}},
       {"fromWave": 5, "weights": {"slime": 55, "mushroom": 45}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"14": 1}},
-    "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {"boss_gravedigger": {"x": 180, "y": 76}}},
+    "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {"miniboss_mushroom": {"x": 180, "y": 76}}},
     "hpMult": 0.75,
     "spawn": {"firstSpawnSec": 1, "startIntervalSec": 2.5, "endIntervalSec": 1.4, "rampSec": 240},
     "timing": {"durationSec": 240, "minibossAtSec": null, "bossAtSec": 240}
   },
   "forest_6": {
     "id": "forest_6",
-    "name": "Bosque das Lápides 6",
+    "name": "Campo das Gosmas 6",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_5",
@@ -361,8 +361,8 @@
     "fixedSpawns": {},
     "poolByWave": [
       {"fromWave": 1, "weights": {"slime": 70, "mushroom": 30}},
-      {"fromWave": 3, "weights": {"slime": 55, "mushroom": 25, "boar": 20}},
-      {"fromWave": 6, "weights": {"slime": 45, "mushroom": 25, "boar": 30}}
+      {"fromWave": 3, "weights": {"slime": 55, "mushroom": 25, "mushroom_thorn": 20}},
+      {"fromWave": 6, "weights": {"slime": 45, "mushroom": 25, "mushroom_thorn": 30}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
@@ -372,7 +372,7 @@
   },
   "forest_7": {
     "id": "forest_7",
-    "name": "Bosque das Lápides 7",
+    "name": "Campo das Gosmas 7",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_6",
@@ -402,8 +402,8 @@
     ],
     "fixedSpawns": {},
     "poolByWave": [
-      {"fromWave": 1, "weights": {"slime": 60, "mushroom": 25, "boar": 15}},
-      {"fromWave": 5, "weights": {"slime": 45, "mushroom": 25, "boar": 30}}
+      {"fromWave": 1, "weights": {"slime": 60, "mushroom": 25, "mushroom_thorn": 15}},
+      {"fromWave": 5, "weights": {"slime": 45, "mushroom": 25, "mushroom_thorn": 30}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
@@ -413,7 +413,7 @@
   },
   "forest_8": {
     "id": "forest_8",
-    "name": "Bosque das Lápides 8",
+    "name": "Campo das Gosmas 8",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_7",
@@ -443,9 +443,9 @@
     ],
     "fixedSpawns": {},
     "poolByWave": [
-      {"fromWave": 1, "weights": {"slime": 60, "mushroom": 20, "boar": 20}},
-      {"fromWave": 3, "weights": {"slime": 45, "mushroom": 20, "boar": 20, "slime_big": 15}},
-      {"fromWave": 6, "weights": {"slime": 35, "mushroom": 20, "boar": 25, "slime_big": 20}}
+      {"fromWave": 1, "weights": {"slime": 60, "mushroom": 20, "mushroom_thorn": 20}},
+      {"fromWave": 3, "weights": {"slime": 45, "mushroom": 20, "mushroom_thorn": 20, "slime_big": 15}},
+      {"fromWave": 6, "weights": {"slime": 35, "mushroom": 20, "mushroom_thorn": 25, "slime_big": 20}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
@@ -455,7 +455,7 @@
   },
   "forest_9": {
     "id": "forest_9",
-    "name": "Bosque das Lápides 9",
+    "name": "Campo das Gosmas 9",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_8",
@@ -485,8 +485,8 @@
     ],
     "fixedSpawns": {},
     "poolByWave": [
-      {"fromWave": 1, "weights": {"slime": 50, "mushroom": 20, "boar": 20, "slime_big": 10}},
-      {"fromWave": 5, "weights": {"slime": 35, "mushroom": 20, "boar": 25, "slime_big": 20}}
+      {"fromWave": 1, "weights": {"slime": 50, "mushroom": 20, "mushroom_thorn": 20, "slime_big": 10}},
+      {"fromWave": 5, "weights": {"slime": 35, "mushroom": 20, "mushroom_thorn": 25, "slime_big": 20}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {}},
@@ -496,7 +496,7 @@
   },
   "forest_10": {
     "id": "forest_10",
-    "name": "Bosque das Lápides 10",
+    "name": "Campo das Gosmas 10",
     "kind": "chapter",
     "chapterId": "forest",
     "unlockAfter": "forest_9",
@@ -526,8 +526,8 @@
     ],
     "fixedSpawns": {"17": ["miniboss_slime"]},
     "poolByWave": [
-      {"fromWave": 1, "weights": {"slime": 45, "mushroom": 20, "boar": 20, "slime_big": 15}},
-      {"fromWave": 7, "weights": {"slime": 30, "mushroom": 20, "boar": 25, "slime_big": 25}}
+      {"fromWave": 1, "weights": {"slime": 45, "mushroom": 20, "mushroom_thorn": 20, "slime_big": 15}},
+      {"fromWave": 7, "weights": {"slime": 30, "mushroom": 20, "mushroom_thorn": 25, "slime_big": 25}}
     ],
     "waveSize": {"base": 3, "wavesPerExtra": 3, "maxExtra": 4, "overrides": {"17": 1}},
     "spawnLayout": {"minX": 34, "maxX": 326, "minGapPx": 10, "normalY": [52, 96], "fixedWaveY": [124, 148], "fixedSpawnPos": {"miniboss_slime": {"x": 180, "y": 76}}},

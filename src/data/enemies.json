@@ -111,5 +111,20 @@
     "behaviors": ["splits", "summoner"],
     "split": { "spawnId": "slime_big", "offsetsXPx": [-28, 28], "edgeMarginPx": 28 },
     "summon": { "cooldown": 2, "spawnId": "slime", "maxArenaCount": 10, "offsetXPx": 52, "offsetYPx": 34 }
+  },
+  "mushroom_thorn": {
+    "id": "mushroom_thorn", "name": "Cogumelo Espinhoso", "spriteKey": "enemy_mushroom",
+    "radius": 16, "hpMult": 0.5, "gold": 2, "advancePx": 28, "barrierDmg": 1,
+    "behaviors": ["shooter", "holds_range"],
+    "shoot": { "cooldown": 1, "damage": 1, "intervalSec": 4 },
+    "holdRange": { "barrierGapPx": 160 }
+  },
+  "miniboss_mushroom": {
+    "id": "miniboss_mushroom", "name": "Cogumelo-Avô", "spriteKey": "boss_gravedigger",
+    "radius": 32, "hpMult": 6.0, "gold": 25, "advancePx": 20, "barrierDmg": 3,
+    "isBoss": true, "barrierRecoilPx": 72,
+    "behaviors": ["ring_summon", "spore_cloud"],
+    "ringSummon": { "intervalSec": 6, "spawnId": "mushroom", "count": 4, "radiusPx": 56, "maxArenaCount": 10 },
+    "sporeCloud": { "atHpRatios": [0.667], "radiusPx": 110, "atkRatio": 2.0 }
   }
 }

@@ -89,6 +89,8 @@ export class Match {
   /** Tempos próprios do tempo real (T-097). */
   private readonly timing: RealtimeTiming | null = null;
   private readonly timers: RealtimeTimers | null = null;
+  /** Timers após o fim do tempo em fase sem chefe: sem invocações (decisão 112). */
+  private readonly timersOver: RealtimeTimers | null = null;
   private burnAcc = 0;
   private stormAcc = 0;
   private healAcc = 0;
@@ -138,6 +140,7 @@ export class Match {
       this.spawner = new RealtimeSpawner(data, chapter, this.realtime);
       this.timing = realtimeTiming(this.realtime);
       this.timers = { secondsPerTurn: this.realtime.secondsPerTurn, shooterSec: this.timing.shooterSec, summonSec: this.timing.summonSec };
+      this.timersOver = { ...this.timers, summonSec: Number.POSITIVE_INFINITY };
       this.combat.enableRealtime(this.timing.burnTicks, this.timing.shockSec);
       return;
     }
@@ -280,6 +283,12 @@ export class Match {
     return this.spawner ? this.spawner.hasBoss && this.state.realtime!.bossSpawned : true;
   }
 
+  /** Fase sem chefe com o tempo esgotado: nada mais nasce e falta derrotar os restantes (decisão 112). */
+  get timeUp(): boolean {
+    const rt = this.state.realtime;
+    return this.spawner !== null && rt !== null && this.spawner.timeUp(rt.clock);
+  }
+
   /** Id do inimigo de uma chegada (para o banner). */
   arrivalEnemy(kind: 'miniboss' | 'boss'): string | null {
     return this.spawner?.bossOf(kind) ?? null;
@@ -322,13 +331,16 @@ export class Match {
     engine.removeSettled();
     if (hadOrbs && engine.activeCount === 0) this.endVolley();
     this.checkComboIdle(dt, cfg);
-    rt.clock += dt;
+    // Sem chefe, o relógio para no limite (decisão 112).
+    const ck = this.spawner!.clock;
+    rt.clock = ck.bossAtSec === null ? Math.min(rt.clock + dt, Math.max(rt.clock, ck.durationSec)) : rt.clock + dt;
+    const over = this.spawner!.timeUp(rt.clock);
     // Tolerância de ponto flutuante: somar dt de 1/60 s deixa resíduo (~1e-15) e atrasava o disparo 1 frame.
     const cd = rt.fireCd - dt;
     rt.fireCd = cd > 1e-9 ? cd : 0;
     if (this.queued && rt.fireCd <= 0) this.fire(this.queuedAngle, this.queuedPower, cfg);
     const tm = this.timing!;
-    combat.advanceRealtime(dt, this.timers!, a.launch.x, a.barrierY);
+    combat.advanceRealtime(dt, over ? this.timersOver! : this.timers!, a.launch.x, a.barrierY);
     this.burnAcc += dt;
     while (this.burnAcc >= cfg.burnTickSec) {
       this.burnAcc -= cfg.burnTickSec;
@@ -355,7 +367,7 @@ export class Match {
     }
     // advanceRealtime pode ter mudado a fase (derrota): relê sem o estreitamento do TS.
     const phase = s.phase as RunState['phase'];
-    if (phase === 'aim' && ((rt.bossSpawned && !this.hasLiveEnemies()) || this.spawner!.survived(rt.clock))) {
+    if (phase === 'aim' && (rt.bossSpawned || over) && !this.hasLiveEnemies()) {
       s.phase = 'won';
       engine.recall();
     }
