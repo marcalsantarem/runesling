@@ -24,10 +24,10 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-085 | (BRF-082) Ressalva M6-02 do QA: contador de combo ao vivo fica até 18,5 px sob o banner da onda (`src/scenes/fx/combo.ts`) (tam. P) | — | AG09 | feita |
 | T-086 | Refazer `item_ring_lightning` e `item_ring_fire` no estilo do `item_ring_spectral` (aro fino, pedra em cima presa em garras); hoje parecem pneus e destoam (dono adiou) (tam. P) | — | AG08 | adiada pelo dono |
 | T-089 | (BRF-083) Ressalvas menores do QA do M8: revelação do drop do chefe por cima do Fim de run (`src/ui/index.ts`); linha "Runa inicial" da gaveta com ▲ em vez de "·" (`src/ui/equipment.ts`); linha "Fusão n/3" na revelação (`src/ui/itemReveal.ts`) (tam. P) | — | AG02 | feita |
-| T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos e chefes nascem sob a faixa do topo (chefes em `y: 76` em `src/data/stages.json`); combo atrás do Fim de run (tam. P) | M11 | AG02 + AG01 | a fazer |
-| T-118 | Esteira de arte com opção de emenda para chão (tileável); hoje a correção dos chãos do M10 foi feita fora da esteira e um `assets:all --force` a desfaz (tam. P) | M11 | AG08 | a fazer |
+| T-113 | Ressalvas menores do QA do M9: Draft e revelação do mini-chefe abrem juntos (`src/ui/index.ts`); 7ª runa cortada em 360 px (`src/ui/hud.ts`); inimigos e chefes nascem sob a faixa do topo (chefes em `y: 76` em `src/data/stages.json`); combo atrás do Fim de run (tam. P) | M11 | AG02 + AG01 | feita (M11, T-113) |
+| T-118 | Esteira de arte com opção de emenda para chão (tileável); hoje a correção dos chãos do M10 foi feita fora da esteira e um `assets:all --force` a desfaz (tam. P) | M11 | AG08 | feita (M11, T-118) |
 | T-121 | `index.html:47` usa `/assets/ui/ui_map_bg.webp` sem `?v=`: fica fora do precache e sem versão (achado da T-120) (tam. P) | — | AG02 | feita (na T-135) |
-| T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | M11 | AG06 | a fazer |
+| T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | M11 | AG06 | feita (M11, T-114) |
 | T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
 
 ## M2 (v0.3.0): Núcleo puro
@@ -217,4 +217,4 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-148 | (BRF-137) GDD §5.1 e texto do talento Cobiça com a economia nova da T-141 (custos, bônus de vitória, +15% por nível) (tam. P) | M11 | AG06 | feita |
 | T-149 | (BRF-138) Campanha do bot (P0 até vencer o Rei Gosma, refazendo fases) dentro do repo, em `scripts/sim/` (hoje no scratchpad do AG04) (tam. P) | M11 | AG07 | feita |
 | T-143 | (BRF-144) Versão 0.12.0 (tam. P) | M11 | AG07 | feita |
-| T-144 | (BRF-145) Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | em andamento |
+| T-144 | (BRF-145) Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | feita (tag v0.12.0 com o dono) |
