@@ -251,15 +251,15 @@ describe('Cadeia de mortes', () => {
     expect(s.enemies[0]!.hp).toBe(enemyHp('mini', 6, data));
   });
 
-  it('decisão 17: ouro final = round(ouro × Cobiça) + 60 fixo na vitória', () => {
+  it('decisão 17: ouro final = round(ouro × Cobiça) + bônus fixo na vitória (T-141: base 0,45, +30)', () => {
     const s = createRunState(data, talentBonuses({ gold: 2, atk: 3, hp: 1 }, data));
-    expect(s.goldMult).toBeCloseTo(1.3);
+    expect(s.goldMult).toBeCloseTo(0.585);
     expect(s.atk).toBe(6);
     expect(s.maxHp).toBe(14);
     s.gold = 10;
-    expect(finalGold(s, data)).toBe(13);
+    expect(finalGold(s, data)).toBe(6);
     s.phase = 'won';
-    expect(finalGold(s, data)).toBe(Math.round(10 * 1.3) + 60);
+    expect(finalGold(s, data)).toBe(Math.round(10 * 0.585) + 30);
   });
 });
 

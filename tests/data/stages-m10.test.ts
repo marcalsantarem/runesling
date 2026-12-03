@@ -33,8 +33,8 @@ describe('fases do M10 (T-106)', () => {
       expect(s.timing.minibossAtSec).toBeNull();
     }
     for (const s of forest) expect(s.itemDrops).toBeUndefined();
-    // ouro da 1ª vitória proporcional à duração (escala do Bosque 1: 30 por 3:00)
-    expect(trainingSeq.map((s) => s.firstWinGold)).toEqual(trainingSeq.map((s) => Math.round((30 * s.timing.durationSec) / 180)));
+    // ouro da 1ª vitória proporcional à duração (T-141: 24 por 3:00)
+    expect(trainingSeq.map((s) => s.firstWinGold)).toEqual(trainingSeq.map((s) => Math.round((24 * s.timing.durationSec) / 180)));
   });
 
   it('decisão 103: duração fixa por tipo (Campo 2:00, normais 3:00, Bosque 5 4:00, Bosque 10 5:00)', () => {

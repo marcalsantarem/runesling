@@ -43,7 +43,7 @@ describe('dados do jogo (GDD §7.3)', () => {
     const r = data.perks.arcane_flow;
     expect(r).toMatchObject({ synergy: 'core', repeatable: true, trigger: 'onAcquire', params: { cdr: 0.1 } });
     expect(r.iconKey).toMatch(/^icon_[a-z0-9_]+$/);
-    expect(data.talents.cdr).toMatchObject({ maxLevel: 5, baseCost: 40, costStep: 30, effect: { stat: 'cdr', perLevel: 0.04 } });
+    expect(data.talents.cdr).toMatchObject({ maxLevel: 5, baseCost: 40, costStep: 35, effect: { stat: 'cdr', perLevel: 0.04 } });
   });
 
   it('validação recusa cdr inválido na runa e no talento', () => {
@@ -72,7 +72,7 @@ describe('dados do jogo (GDD §7.3)', () => {
     expect(a.launch).toEqual({ x: 180, y: 468 });
     expect(a.barrierY).toBe(436);
     expect(data.rules.maxActiveOrbs).toBe(28);
-    expect(data.rules.victoryGoldBonus).toBe(60);
+    expect(data.rules.victoryGoldBonus).toBe(30);
     expect(data.rules.damage).toEqual({ minDamage: 1, ricochetMult: 2, tempCloneMult: 0.7, critMult: 1.75, shockMult: 1.35 });
   });
 

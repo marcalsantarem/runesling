@@ -31,10 +31,10 @@ describe('enemyHp (GDD §3.2)', () => {
 
 describe('talentCost (GDD §5.1)', () => {
   it.each([
-    ['atk', 0, 25], ['atk', 9, 205],
-    ['hp', 0, 20], ['hp', 3, 74],
-    ['balls', 0, 75], ['balls', 2, 255],
-    ['crit', 0, 30], ['crit', 7, 198],
+    ['atk', 0, 25], ['atk', 9, 241],
+    ['hp', 0, 20], ['hp', 3, 86],
+    ['balls', 0, 75], ['balls', 2, 375],
+    ['crit', 0, 30], ['crit', 7, 226],
     ['gold', 0, 35], ['gold', 5, 175],
   ] as const)('%s nível %i custa %i', (id, lvl, cost) => {
     expect(talentCost(id, lvl)).toBe(cost);

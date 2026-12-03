@@ -203,7 +203,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-146 | (BRF-135) Bot com habilidade humana: erro de mira e demora de reação padrão, calibrados para ~95% no Campo de treino com o perfil novo; perfis do `profiles.json` iguais aos de `docs/balanceamento-m11.md` (decisão 121) (tam. P) | M11 | AG07 | feita |
 | T-140 | (BRF-129) Ajuste de combate dos Caps. 0 e 1 e da Cripta pelo bot: HP, dano, velocidade, ritmo de nascimento, chefes (tam. M) | M11 | AG04 | feita (Gosmas 9 com P3 em 81%; decisão do dono) |
 | T-147 | (BRF-136) Bug do bot: reação medida pelo relógio da fase, que trava no fim do tempo (decisão 112); o bot para de atirar nas fases sem chefe (`scripts/sim/bot.ts:181-184`). Relógio próprio do jogador e timeout no laço; refazer a linha de base com ≥1.000 partidas (tam. P) | M11 | AG07 | feita |
-| T-141 | (BRF-130) Ajuste de economia pelo bot: ouro por fase, custo dos talentos, raridade dos drops, preço do baú, XP e Drafts por fase (tam. M) | M11 | AG04 | em andamento |
+| T-141 | (BRF-130) Ajuste de economia pelo bot: ouro por fase, custo dos talentos, raridade dos drops, preço do baú, XP e Drafts por fase (tam. M) | M11 | AG04 | feita (bônus de vitória 60→30 aguarda o dono) |
 | T-113 | (BRF-131) Ressalvas do QA do M9 (ver Fora de marco) | M11 | AG01 + AG02 | feita (inimigos comuns agora nascem dentro da arena; conferir no bot) |
 | T-142 | (BRF-131) Revelação: "CHEFE DERROTADO" quando houve chefe e "FASE CONCLUÍDA" só sem chefe (nova origem de drop `stage`) (tam. P) | M11 | AG02 | feita |
 | T-114 | (BRF-132) GDD sem turnos e ondas, com tempo real e capítulos de 10 fases (ver Fora de marco) | M11 | AG06 | feita |

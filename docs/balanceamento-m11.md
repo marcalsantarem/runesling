@@ -3,9 +3,9 @@
 Metas que o bot (decisão 117) deve bater por fase. Dificuldade **puxada** (decisão 118): Cap. 0 é tutorial; Cap. 1 exige farm a partir da fase 5; Rei Gosma (fase 10) bem difícil. Escopo: decisão 119. Substitui, para os Caps. 0–1, a meta por ondas do GDD §9.2 (escrita antes do tempo real, decisões 80–81).
 
 ## Base de cálculo (dados atuais)
-- **Talento:** custo do nível n+1 = `baseCost + n · costStep` (`src/meta/formulas.ts`). Acumulado (níveis 1/2/3/4/5): Forja (`atk`) 25/70/135/220/325; Barreira (`hp`) 20/58/114/188/280; Orbes (`balls`) 75/240/495; Olho (`crit`) 30/84/162; Cobiça (`gold`) 35/98/189; Mão Ligeira (`cdr`) 40/110/210.
-- **XP = ouro de abate** (`xp.perGold` 1). Nível L→L+1 custa `6 + 4(L−1)`; acumulado para nível 2/4/6/8/10/12: 6/30/70/126/198/278. **Drafts = nível final − 1.**
-- **Ouro da run** é guardado na vitória e na derrota (`recordRun.goldEarned`); 1ª vitória soma `firstWinGold`. Baú = 80 de ouro, 1 item (`chest` 80/17/3%).
+- **Talento:** custo do nível n+1 = `baseCost + n · costStep` (`src/meta/formulas.ts`). Acumulado (níveis 1/2/3/4/5), valores da T-141: Forja (`atk`) 25/74/147/244/365; Barreira (`hp`) 20/62/126/212/320; Orbes (`balls`) 75/300/675; Olho (`crit`) 30/88/174; Cobiça (`gold`) 35/98/189; Mão Ligeira (`cdr`) 40/115/225.
+- **XP = ouro base de abate** (`xp.perGold` 1, sem Cobiça). Nível L→L+1 custa `6 + 4(L−1)`; acumulado para nível 2/4/6/8/10/12: 6/30/70/126/198/278. **Drafts = nível final − 1.**
+- **Ouro da run** = round(ouro de abate × `goldMult`) + 30 na vitória (`victoryGoldBonus`, sem Cobiça, decisão 17); `goldMult` = 0,45 + 0,0675/nível de Cobiça (+15% do base por nível). Guardado na vitória e na derrota; 1ª vitória soma `firstWinGold`. Baú = 110 de ouro, 1 item (`chest` 75/19/6%).
 - Estimativa de abates = duração ÷ intervalo médio de nascimento (`fases-m10.md`); ouro médio por abate ~1 (Cap. 0), ~1,3–1,7 (Cap. 1).
 
 ## Perfis de save do bot
@@ -18,7 +18,7 @@ Metas que o bot (decisão 117) deve bater por fase. Dificuldade **puxada** (deci
 | **P3 fim do Cap. 1** | chega na Gosmas 10 | ~2.400 | atk 6, hp 6, balls 2, crit 3, gold 2, cdr 3 (~1.600) + ~4 baús | ~14 (2–3 incomuns, ≤1 raro) |
 | **P4 farm do Rei** | após farmar 9/10 | ~3.400 | atk 8, hp 8, balls 2, crit 4, gold 3, cdr 4 (~2.500) + ~6 baús | ~18 (4 incomuns, 1 raro) |
 
-Regra de compra do bot: o talento mais barato entre atk/hp/crit/cdr, Orbes assim que couber; baú quando sobrar ≥80 sem talento comprável. Itens: equipa o de maior raridade por espaço e funde trios.
+Regra de compra do bot (revista na T-141): segue a trilha P1→P4, comprando o talento mais barato entre os que estão abaixo do próximo perfil (Orbes incluso); baú (110) enquanto os baús forem ≤20% do gasto. Itens: funde trios e equipa o de maior raridade por espaço. Custos dos perfis com os dados da T-141: P1 ~241, P2 ~694, P3 ~1.757, P4 ~2.795 em talentos.
 
 ## Metas por fase
 
@@ -80,5 +80,54 @@ Bot humano com a reação corrigida fora do repo (bug em `scripts/sim/bot.ts:183
 
 Fora da meta: Gosmas 9 com P3 puro (81%; meta 25–35%). A curva monótona de `hpMult` (decisão 103) e "Cripta > fase 10" com os inimigos da Cripta presos ao GDD limitam a fase 9 a ≤ 13,7. Efeito colateral: P0 faz 0% em todo o Cap. 1 (precisa dos talentos do Cap. 0).
 
+## Ajuste de economia (T-141)
+Medido por uma **campanha do bot** (P0 → vitória no Rei Gosma, refazendo a fase atual até vencer, compra pela regra acima; 120 campanhas, habilidade padrão): `docs/qa/sim/m11-economia-campanha.txt`. Combate conferido com os perfis fixos em 1.000 partidas: `docs/qa/sim/m11-economia-1000.txt`.
+
+| Dado | Antes | Depois | Por quê |
+| :--- | :--- | :--- | :--- |
+| `rules.runStart.goldMult` | 1,0 | 0,45 | ouro de abate ~2× a meta; não mexe no XP (XP usa o ouro base) |
+| `talents.gold.effect.perLevel` | 0,15 | 0,0675 | mantém "+15% de ouro" sobre o novo base |
+| `rules.victoryGoldBonus` | 60 | 30 | com 60, o Cap. 0 passa de 280 só com bônus (GDD §5.1 e decisão 17 citam +60: **pede decisão**) |
+| `firstWinGold` Treino 1/2/3 | 25/25/30 | 20/20/24 | Cap. 0 em 230–280 (24 por 3:00, proporcional à duração) |
+| `training_dummy_shield.gold` / `boss_training_dummy.gold` | 2 / 15 | 1 / 10 | Cap. 0 com nível 5/5/6 (Drafts 4/4/5; antes 5/5,6/7) e menos ouro |
+| `costStep` atk/hp/crit/cdr/balls | 20/18/24/30/90 | 24/22/28/35/150 | runs para fechar o Cap. 1: 16 → 31; Orbes 2 sai do pós-Fase 5 para a Fase 9 |
+| `chest.priceGold` | 80 | 110 | itens ao fim do Cap. 1 perto de 14–18 com baús em ~20% do gasto |
+| `dropOdds` chefe / baú | 75/20/5, 80/17/3 | 75/19/6, 75/19/6 | 1º raro até a Gosmas 10 em 75% das campanhas (antes 35% sem raro); teto da decisão 65 (raro <7%) |
+
+| Meta de economia | Meta | Antes (T-140) | Depois |
+| :--- | :--- | :--- | :--- |
+| Ouro ganho no Cap. 0 | 230–280 | 521 | **243** |
+| Ouro ganho ao chegar na Gosmas 5 | 700–900 | 1.469 | **755** |
+| Ouro ganho ao chegar na Gosmas 10 | 2.000–2.800 | 4.024 | **2.513** |
+| Runs para fechar o Cap. 1 | 30–40 (~2–2,5 h) | 16 (1,05 h) | **31,4** (mediana 31; 19–55; 2,06 h) |
+| Ouro por minuto (Cap. 1) | 35–45 | 91 | **34,5** (−1,5%, na tolerância) |
+| Gasto talentos / baús | ~80/20 | 81/19 | **82/18** (7 baús) |
+| Itens obtidos no Cap. 1 | 14–18 | 24,7 | **18,9** (P2: 6 itens + 1 baú na Gosmas 5; P3: 14 + 4 na 10) |
+| 1º incomum até a Gosmas 5 | sim | — | **87%** das campanhas |
+| 1º raro até a Gosmas 10 | sim | — | **75%** |
+| Drafts por run (vitória) | Cap. 0 3–5; G1–4 5–7; G6–9 7–9; G5 8; G10 11–12 | 4/4,5/6; ~5–6,5; 7–8,5; 9,8; 13,1 | **4/4/5; 4,8–6,3; 7–8,4; 9,8; 13,0** |
+
+Tentativas na campanha (meta → depois): G1 1,1–1,2 → 1,47; G2 1,2–1,3 → 1,30; G3 1,4–1,5 → 1,27; G4 1,6–1,8 → 1,74; **G5 3–4 → 5,9**; G6 2–2,5 → 1,82; G7 2,5–3 → 1,96; G8 3 → 3,64; G9 3–4 → 1,88; **G10 6–8 → 7,35**. A Gosmas 5 fica difícil demais e a 6–9 fáceis porque o P2 (T-140) equipa 6 espaços, e com 6 itens sorteados a campanha enche só ~3,9 (os talentos chegam iguais ao P2). Teste: `forest_5.hpMult` 8,2 dá 4,4 tentativas, mas tira o P2 da meta (36%); não aplicado. Proposta para o M14: P2 com 4 espaços e recalibrar a Gosmas 5.
+
+### Combate final (1.000 partidas, seed 1)
+`m11-combate-1000.txt` (T-140) e `m11-economia-1000.txt` (T-141) dão **os mesmos números no Cap. 1 e na Cripta** (ouro e drops mudaram; vitória, nível e abates não). Único efeito no combate: o Cap. 0 com P0 vai a 100/100/95% (antes 100/100/98%; meta ≥97/95/93%). `hpMult` e `skill` sem mudança.
+
+| Fase | Meta (perfil) | Vitória por perfil (P0/P1/P2/P3/P4) |
+| :--- | :--- | :--- |
+| Treino 1/2/3 | ≥97/95/93% (P0) | P0 100/100/95% |
+| Gosmas 1 | 85–90% (P1) | 0/88/100/100/100% |
+| Gosmas 2 | 75–85% (P1+) | 0/82/100/100/100% |
+| Gosmas 3 | 65–75% (P1+) | 0/73/98/100/100% |
+| Gosmas 4 | 55–65% (~P2−) | 0/40/93/100/100% |
+| Gosmas 5 | 25–35% (P2) | 0/1/29/89/97% |
+| Gosmas 6 | 40–50% (P2+) | 0/1/50/99/100% |
+| Gosmas 7 | 35–45% (P2+) | 0/0/40/97/100% |
+| Gosmas 8 | 30–40% (P2–P3) | 0/0/4/83/94% |
+| Gosmas 9 | 25–35% (~P3−) | 0/0/3/82/94% (P3 fora, aceito até o M14) |
+| Gosmas 10 | 8–15% (P3); 35–45% (P4) | 0/0/0/9/38% |
+| Cripta | 10–20% (P4) | 0/0/0/1/14% |
+
+Controles negativos: P0 na Gosmas 5 0%, P1 na Gosmas 10 0%, P0 na Cripta 0%, P2 na Gosmas 10 0% (todos ok).
+
 ## Não verificado
-Perfis, ouros e níveis são estimativas a partir dos dados (abates = duração ÷ intervalo médio); nada foi simulado. Não conferi se `goldMult` também multiplica XP nem o ouro guardado na derrota além de `recordRun`.
+1º Draft até 0:20 não é medido pelo bot (XP do Boneco e da Gosma não mudou; só o Boneco de Escudo e o Boneco-Mestre). Campanha refaz sempre a fase atual (sem farm em fases anteriores) e não usa anúncios. Texto do talento Cobiça ("+15% de ouro por run") e o GDD §5.1 (custos, +60) não foram atualizados (fora do escopo). Saves antigos: só níveis e ouro são guardados, nada se perde; o mesmo nível de Cobiça passa a render menos ouro absoluto.

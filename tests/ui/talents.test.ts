@@ -27,7 +27,7 @@ describe('Talentos', () => {
     expect(h.profile.talentLevel('atk')).toBe(1);
     expect(h.q('menu-gold').textContent).toBe('15');
     expect(h.q('talent-lv-atk').textContent).toBe('Nv. 1/10');
-    expect(h.q('talent-buy-atk').textContent).toBe('45');
+    expect(h.q('talent-buy-atk').textContent).toBe('49');
     expect(h.q<HTMLButtonElement>('talent-buy-atk').disabled).toBe(true);
     expect(h.q('menu-atk').textContent).toBe('4');
   });

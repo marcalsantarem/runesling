@@ -62,13 +62,13 @@
   },
   "training_dummy_shield": {
     "id": "training_dummy_shield", "name": "Boneco de Escudo", "spriteKey": "enemy_training_dummy_shield",
-    "radius": 18, "hpMult": 0.9, "gold": 2, "advancePx": 24, "barrierDmg": 1,
+    "radius": 18, "hpMult": 0.9, "gold": 1, "advancePx": 24, "barrierDmg": 1,
     "behaviors": ["front_shield"],
     "shieldArc": { "minNormalY": 0.5 }
   },
   "boss_training_dummy": {
     "id": "boss_training_dummy", "name": "Boneco-Mestre", "spriteKey": "boss_training_dummy",
-    "radius": 30, "hpMult": 4.0, "gold": 15, "advancePx": 20, "barrierDmg": 2,
+    "radius": 30, "hpMult": 4.0, "gold": 10, "advancePx": 20, "barrierDmg": 2,
     "isBoss": true, "barrierRecoilPx": 72,
     "behaviors": ["summoner"],
     "summon": { "cooldown": 3, "spawnId": "training_dummy", "maxArenaCount": 6, "offsetXPx": 52, "offsetYPx": 34 }

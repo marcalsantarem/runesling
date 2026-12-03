@@ -1,0 +1,48 @@
+Campanha do bot (T-141): P0 → vitória no Rei Gosma, refazendo a fase atual até vencer; habilidade padrão de profiles.json; seeds 1–120.
+Compra: segue a trilha P1→P4 (talento mais barato entre os abaixo do próximo perfil, Orbes incluso); baú (110) enquanto ≤20% do gasto; funde trios e equipa a maior raridade por espaço.
+
+== DEPOIS (dados da T-141) ==
+campanhas 120 fechou 120
+fase        tent  1ªvit%  ouroChegada  nívelVit  ouroVit  ouroDer  talentosChegada
+training_1   1.00    100           0       5.0       54        0   hp1.0 | eq 0.0 0.0
+training_2   1.00    100          74       5.0       56        0   hp1.0 atk1.0 crit1.0 | eq 0.0 0.0
+training_3   1.00    100         150       6.0       69        0   hp2.0 atk2.0 crit1.0 | eq 0.0 0.0
+forest_1     1.47     68         243       5.8       69       20   hp2.0 atk2.0 crit1.0 balls1.0 gold1.0 | eq 1.0 0.2
+forest_2     1.30     78         351       6.0       71       24   hp2.0 atk2.0 crit2.0 balls1.0 gold1.0 cdr1.0 | eq 1.8 0.4
+forest_3     1.27     81         464       6.9       86       28   hp3.0 atk2.3 crit2.0 balls1.0 gold1.0 cdr1.0 | eq 2.5 0.7
+forest_4     1.74     58         598       7.3       92       26   hp3.4 atk3.0 crit2.0 balls1.0 gold1.0 cdr1.0 | eq 3.3 1.0
+forest_5     5.92     11         755      10.8      173       95   hp4.0 atk3.4 crit2.0 balls1.0 gold1.1 cdr1.0 | eq 3.9 1.2
+forest_6     1.82     67        1465       8.0      112       35   hp5.1 atk4.7 crit3.0 balls1.1 gold2.1 cdr2.6 | eq 4.7 1.8
+forest_7     1.96     54        1660       8.0      118       42   hp5.4 atk5.0 crit3.0 balls1.1 gold2.1 cdr2.8 | eq 5.0 2.0
+forest_8     3.64     33        1879       9.1      141       55   hp5.8 atk5.4 crit3.1 balls1.3 gold2.2 cdr3.0 | eq 5.2 2.3
+forest_9     1.88     53        2231       9.4      153       68   hp6.1 atk5.9 crit3.3 balls1.7 gold2.6 cdr3.2 | eq 5.4 2.5
+forest_10    7.35      4        2513      14.0      338      197   hp6.4 atk6.1 crit3.7 balls1.9 gold2.9 cdr3.5 | eq 5.6 2.7
+runs totais (fechar Cap1): média 31.4 mediana 31 min 19 max 55
+horas 2.06
+ouro/min Cap1 34.5
+gasto talentos/baús % 82 baús 7.0
+itens obtidos 18.9 1º incomum {"forest_2":23,"training_3":27,"forest_1":20,"forest_7":3,"forest_6":6,"forest_10":1,"forest_5":15,"undefined":1,"forest_3":8,"forest_4":11,"forest_8":4,"forest_9":1} 1º raro {"forest_2":14,"forest_5":14,"null":28,"forest_6":9,"training_3":6,"forest_10":13,"forest_9":6,"forest_7":8,"forest_4":4,"forest_1":5,"forest_8":5,"forest_3":6,"undefined":2}
+ouro ganho Cap0 243
+
+== ANTES (dados da T-140; compra antiga: mais barato + Orbes por limiar; 40 campanhas) ==
+campanhas 40 fechou 40
+fase        tent  1ªvit%  ouroChegada  nívelVit  ouroVit  ouroDer  talentosChegada
+training_1   1.00    100           0       5.0      114        0   hp1.0 | eq  
+training_2   1.00    100         139       5.5      130        0   hp1.0 atk1.0 crit1.0 balls1.0 | eq  
+training_3   1.00    100         294       7.0      196        0   hp2.0 atk2.0 crit1.0 balls1.0 gold1.0 cdr1.0 | eq  
+forest_1     1.27     78         521       5.9      156       52   hp3.0 atk2.0 crit2.0 balls1.0 gold1.6 cdr1.0 | eq  
+forest_2     1.02     98         721       5.9      165       35   hp3.2 atk3.0 crit2.0 balls1.0 gold2.0 cdr2.0 | eq  
+forest_3     1.18     85         921       6.9      201       55   hp4.0 atk3.1 crit2.9 balls1.0 gold2.0 cdr2.0 | eq  
+forest_4     1.13     88        1172       7.5      242       84   hp4.7 atk4.0 crit3.0 balls1.0 gold3.0 cdr2.0 | eq  
+forest_5     2.27     25        1469      10.8      427      280   hp5.0 atk4.0 crit3.0 balls1.3 gold3.0 cdr3.0 | eq  
+forest_6     1.07     93        2323       8.0      282      132   hp6.2 atk5.7 crit4.4 balls2.0 gold3.8 cdr3.1 | eq  
+forest_7     1.00    100        2670       8.1      300        0   hp6.8 atk6.2 crit4.9 balls2.0 gold4.1 cdr3.4 | eq  
+forest_8     1.20     80        3029       9.1      365      233   hp7.4 atk6.6 crit5.1 balls2.0 gold4.2 cdr3.9 | eq  
+forest_9     1.23     80        3506       9.5      405      193   hp8.0 atk7.0 crit5.6 balls2.3 gold4.8 cdr4.1 | eq  
+forest_10    1.93     48        4024      14.1      824      602   hp8.3 atk7.2 crit6.0 balls2.8 gold5.0 cdr4.6 | eq  
+runs totais (fechar Cap1): média 16.3 mediana 16 min 14 max 19
+horas 1.05
+ouro/min Cap1 91.2
+gasto talentos/baús % 81 baús 12.8
+itens obtidos 24.7 1º incomum {"forest_1":15,"training_3":9,"forest_5":3,"forest_4":2,"forest_10":1,"forest_3":4,"forest_7":1,"forest_2":5} 1º raro {"null":13,"forest_5":7,"forest_10":2,"forest_4":4,"training_3":2,"forest_1":3,"forest_3":2,"forest_6":3,"forest_2":1,"forest_9":1,"undefined":1,"forest_7":1}
+ouro ganho Cap0 521

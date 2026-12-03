@@ -107,13 +107,13 @@ describe('QA M2 — GDD §4 (perks e fórmula)', () => {
 describe('QA M2 — GDD §5.1 (talentos)', () => {
   it('Custo(L) = C_base + L·ΔC e nível máximo da tabela', () => {
     const t: Record<string, [number, number, number, number]> = {
-      atk: [10, 25, 20, 1], hp: [10, 20, 18, 2], balls: [3, 75, 90, 1], crit: [8, 30, 24, 0.05], gold: [6, 35, 28, 0.15],
+      atk: [10, 25, 24, 1], hp: [10, 20, 22, 2], balls: [3, 75, 150, 1], crit: [8, 30, 28, 0.05], gold: [6, 35, 28, 0.0675], // T-141
     };
     for (const [id, [max, base, step, per]] of Object.entries(t)) {
       const d = data.talents[id]!;
       expect([d.maxLevel, d.effect.perLevel]).toEqual([max, per]);
       for (let L = 0; L < max; L++) expect(talentCost(id, L, data)).toBe(base + L * step);
     }
-    expect(data.rules.victoryGoldBonus).toBe(60);
+    expect(data.rules.victoryGoldBonus).toBe(30);
   });
 });
