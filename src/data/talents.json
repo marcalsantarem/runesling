@@ -16,7 +16,7 @@
     "maxLevel": 8, "baseCost": 30, "costStep": 28, "effect": { "stat": "critChance", "perLevel": 0.05 }
   },
   "gold": {
-    "id": "gold", "name": "Cobiça da Cripta", "desc": "+15% de ouro por run.", "iconKey": "icon_gold_greed",
+    "id": "gold", "name": "Cobiça da Cripta", "desc": "+15% de ouro por nível.", "iconKey": "icon_gold_greed",
     "maxLevel": 6, "baseCost": 35, "costStep": 28, "effect": { "stat": "goldMult", "perLevel": 0.075 }
   },
   "cdr": {

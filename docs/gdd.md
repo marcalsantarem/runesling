@@ -115,20 +115,22 @@ onde $M_k$ é o multiplicador específico do tipo de inimigo. Cada fase multipli
 
 As runas obtidas durante o Draft pertencem a $3$ sinergias elementais principais mais uma categoria de utilidade base (*Arcana*).
 
+**Runas de área (decisão 125):** Raio em Cadeia, Sobrecarga Rúnica, Impacto Flamejante e Detonação Ígnea têm menos dano e raio e saem com metade do peso no Draft (`draftWeight` $0{,}5$). Inimigos com escudo ou casca (ex.: Cavaleiro, Boneco de Escudo, Javali de Casca), mini-chefes e chefes ignoram $50\%$ do dano de área (`aoeResist` em `src/data/enemies.json`; não vale para o acerto direto nem para a queimadura).
+
 ### 4.1 Sinergia Elétrica (Ciano — Controle de Grupo e Reação em Cadeia)
 | ID | Nome | Gatilho | Efeito |
 | :--- | :--- | :--- | :--- |
-| `chain_lightning` | Raio em Cadeia | `onEnemyHit` | $45\%$ de chance de disparar raio em outro inimigo (raio $155\text{ px}$) causando $75\%\text{ ATK}$. |
-| `bumper_shock` | Sobrecarga Rúnica | `onBumperHit` | Quicar num Bumper emite descarga elétrica de $92\text{ px}$ causando $85\%\text{ ATK}$ e aplicando *Choque*. |
+| `chain_lightning` | Raio em Cadeia | `onEnemyHit` | $45\%$ de chance de disparar raio em outro inimigo (alcance $116\text{ px}$) causando $56\%\text{ ATK}$. |
+| `bumper_shock` | Sobrecarga Rúnica | `onBumperHit` | Quicar num Bumper emite descarga elétrica de $69\text{ px}$ causando $64\%\text{ ATK}$ e aplicando *Choque*. |
 | `static_crit` | Voltagem Crítica | `onDamageCalc` | Inimigos sob efeito de *Choque* sofrem $+35\%$ de dano até o próximo disparo. |
 | `storm_orb` | Orbe Tempestuoso | `onAcquire` | Concede $+1$ orbe permanente na run e aumenta em $+15\%$ a chance do Raio em Cadeia. |
 
 ### 4.2 Sinergia Ígnea (Laranja/Magma — Dano em Área e Queimadura)
 | ID | Nome | Gatilho | Efeito |
 | :--- | :--- | :--- | :--- |
-| `fire_splash` | Impacto Flamejante | `onEnemyHit` | Todo impacto causa $45\%\text{ ATK}$ em área ($60\text{ px}$, ou $76\text{ px}$ com *Núcleo de Magma*). |
+| `fire_splash` | Impacto Flamejante | `onEnemyHit` | Todo impacto causa $34\%\text{ ATK}$ em área ($45\text{ px}$, ou $57\text{ px}$ com *Núcleo de Magma*). |
 | `ignite` | Chama Persistente | `onTurnEnd` | Inimigos atingidos por orbes queimam a cada $1\text{ s}$, sofrendo $100\%\text{ ATK}$ (gatilho `onTurnEnd` mantido no código). |
-| `supernova` | Detonação Ígnea | `onKill` | Qualquer inimigo abatido explode ($74\text{ px}$) causando $1.5 \times \text{ATK}$ em área. |
+| `supernova` | Detonação Ígnea | `onKill` | Qualquer inimigo abatido explode ($56\text{ px}$) causando $1.13 \times \text{ATK}$ em área. |
 | `molten_core` | Núcleo de Magma | `onAcquire` | Concede $+3\text{ ATK}$ base e aumenta em $+25\%$ o raio de todas as explosões ígneas. |
 
 ### 4.3 Sinergia Espectral (Violeta — Física Avançada e Multiplicação)
@@ -158,18 +160,24 @@ onde:
 ## 5. Meta-Progressão, Economia e Retenção
 
 ### 5.1 Talentos Permanentes (MVP v0.1 / v1.0)
-Todo ouro coletado durante a expedição é multiplicado pelo bônus de Cobiça e somado ao banco permanente do jogador. Vitória no capítulo concede bônus de $+60$ ouro.
+Economia da T-141, reajustada na T-153 (números em `src/data/rules.json`, `talents.json`, `items.json` e `stages.json`; detalhes em `docs/balanceamento-m11.md`):
+* **Ouro da run:** $\text{round}(\text{ouro de abate} \times \text{goldMult}) + 30$ na vitória. O `goldMult` base é $0{,}5$; cada nível de Cobiça soma $0{,}075$ ($+15\%$ do base). O bônus de vitória ($+30$) é fixo e não passa pela Cobiça (decisões 17 e 122). O ouro é guardado na vitória e na derrota.
+* **1ª vitória da fase:** soma `firstWinGold` da fase (`src/data/stages.json`).
+* **Baú:** custa $110$ de ouro e dá $1$ item. Raridade no baú e no drop de vitória: $75/19/6\%$ (Comum/Incomum/Raro).
 
 O custo de cada nível $L$ (começando em $L=0$) segue progressão linear controlada:
 $$\text{Custo}(L) = C_{\text{base}} + L \cdot \Delta C$$
 
 | Talento | Efeito por Nível | Nível Máx. | $C_{\text{base}}$ | Passo ($\Delta C$) |
 | :--- | :--- | :---: | :---: | :---: |
-| **Forja Rúnica** | $+1\text{ ATK}$ inicial | $10$ | $25$ | $20$ |
-| **Barreira Rúnica** | $+2\text{ HP}$ Máximo da base | $10$ | $20$ | $18$ |
-| **Maestria de Orbes** | $+1$ Orbe inicial | $3$ | $75$ | $90$ |
-| **Olho do Ricochete** | $+5\%$ Chance Crítica | $8$ | $30$ | $24$ |
-| **Cobiça da Cripta** | $+15\%$ Ouro por run | $6$ | $35$ | $28$ |
+| **Forja Rúnica** | $+1\text{ ATK}$ inicial | $10$ | $25$ | $24$ |
+| **Barreira Rúnica** | $+2\text{ HP}$ Máximo da base | $10$ | $20$ | $22$ |
+| **Maestria de Orbes** | $+1$ Orbe inicial | $2$ | $300$ | $300$ |
+| **Olho do Ricochete** | $+5\%$ Chance Crítica | $8$ | $30$ | $28$ |
+| **Cobiça da Cripta** | $+15\%$ de ouro ($+0{,}075$ no `goldMult`) | $6$ | $35$ | $28$ |
+| **Mão Ligeira** | $-4\%$ de recarga do disparo | $5$ | $40$ | $35$ |
+
+* **Maestria de Orbes (decisões 124 e 126):** máximo de $2$ orbes extras, a $300$ e $600$ de ouro. Quem tinha o 3º nível fica com $2$, sem reembolso.
 
 ### 5.2 Sistema de Equipamentos e Fusão (Fase 2 — Retenção Dia 7+)
 * **6 Slots de Equipamento:** Cajado (ATK), Orbe (Efeito Elemental inicial), Anel (Crítico/Tabela), Amuleto (HP/Escudo da Base), Capa (Redução de Dano de Atiradores), Botas (Bônus de Ouro/Draft).
