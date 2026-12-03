@@ -46,6 +46,28 @@ describe('dados do jogo (GDD §7.3)', () => {
     expect(data.talents.cdr).toMatchObject({ maxLevel: 5, baseCost: 40, costStep: 35, effect: { stat: 'cdr', perLevel: 0.04 } });
   });
 
+  it('decisão 124: Maestria de Orbes no máximo 2, custos 300 e 600', () => {
+    expect(data.talents.balls).toMatchObject({ maxLevel: 2, baseCost: 300, costStep: 300, effect: { stat: 'orbs', perLevel: 1 } });
+  });
+
+  it('decisão 125: runas de área com ~−25% de dano e raio e peso 0,5 no Draft', () => {
+    const P = data.perks;
+    expect(P.chain_lightning.params).toMatchObject({ damageRatio: 0.56, rangePx: 116 });
+    expect(P.bumper_shock.params).toMatchObject({ damageRatio: 0.64, radiusPx: 69 });
+    expect(P.fire_splash.params).toMatchObject({ damageRatio: 0.34, radiusPx: 45, radiusPxWithMoltenCore: 57 });
+    expect(P.supernova.params).toMatchObject({ damageRatio: 1.13, radiusPx: 56 });
+    const area = ['bumper_shock', 'chain_lightning', 'fire_splash', 'supernova'];
+    const weighted = Object.values(P).filter((p) => p.draftWeight !== undefined).map((p) => p.id).sort();
+    expect(weighted).toEqual(area);
+    for (const id of area) expect(P[id as keyof typeof P].draftWeight).toBe(0.5);
+  });
+
+  it('validação recusa draftWeight não positivo', () => {
+    const raw = rawGameData();
+    const broken: GameData = { ...raw, perks: { ...raw.perks, supernova: { ...raw.perks.supernova, draftWeight: 0 } } };
+    expect(validateGameData(broken).join('\n')).toMatch(/supernova.draftWeight/);
+  });
+
   it('validação recusa cdr inválido na runa e no talento', () => {
     const raw = rawGameData();
     const broken: GameData = {

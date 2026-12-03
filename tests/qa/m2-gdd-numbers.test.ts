@@ -76,13 +76,13 @@ describe('QA M2 — GDD §3.1–3.4 (capítulo, HP, inimigos, arena)', () => {
 describe('QA M2 — GDD §4 (perks e fórmula)', () => {
   it('parâmetros das 15 runas', () => {
     const P = data.perks;
-    expect(P.chain_lightning.params).toMatchObject({ chance: 0.45, damageRatio: 0.75, rangePx: 155 });
-    expect(P.bumper_shock.params).toMatchObject({ radiusPx: 92, damageRatio: 0.85 });
+    expect(P.chain_lightning.params).toMatchObject({ chance: 0.45, damageRatio: 0.56, rangePx: 116 });
+    expect(P.bumper_shock.params).toMatchObject({ radiusPx: 69, damageRatio: 0.64 });
     expect(P.static_crit.params.damageMult).toBe(1.35);
     expect(P.storm_orb.params).toEqual({ orbBonus: 1, chainChanceBonus: 0.15 });
-    expect(P.fire_splash.params).toEqual({ damageRatio: 0.45, radiusPx: 60, radiusPxWithMoltenCore: 76 });
+    expect(P.fire_splash.params).toEqual({ damageRatio: 0.34, radiusPx: 45, radiusPxWithMoltenCore: 57 });
     expect(P.ignite.params.damageRatio).toBe(1.0);
-    expect(P.supernova.params).toEqual({ radiusPx: 74, damageRatio: 1.5 });
+    expect(P.supernova.params).toEqual({ radiusPx: 56, damageRatio: 1.13 });
     expect(P.molten_core.params).toEqual({ atkBonus: 3, fireRadiusMult: 1.25 });
     expect(P.ghost_ball.params).toEqual({ orbIndex: 0, hitCooldownFrames: 14 });
     expect(P.ricochet_crit.params.damageMult).toBe(2.0);
@@ -107,7 +107,7 @@ describe('QA M2 — GDD §4 (perks e fórmula)', () => {
 describe('QA M2 — GDD §5.1 (talentos)', () => {
   it('Custo(L) = C_base + L·ΔC e nível máximo da tabela', () => {
     const t: Record<string, [number, number, number, number]> = {
-      atk: [10, 25, 24, 1], hp: [10, 20, 22, 2], balls: [3, 75, 150, 1], crit: [8, 30, 28, 0.05], gold: [6, 35, 28, 0.0675], // T-141
+      atk: [10, 25, 24, 1], hp: [10, 20, 22, 2], balls: [2, 300, 300, 1], crit: [8, 30, 28, 0.05], gold: [6, 35, 28, 0.0675], // T-141; balls: decisão 124
     };
     for (const [id, [max, base, step, per]] of Object.entries(t)) {
       const d = data.talents[id]!;

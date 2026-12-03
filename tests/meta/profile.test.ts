@@ -57,9 +57,18 @@ describe('PlayerProfile', () => {
     expect(p.talentCost('hp')).toBe(42);
   });
 
+  it('decisão 124: save antigo com Orbes nível 3 carrega limitado a 2, sem mexer no ouro', async () => {
+    const storage = new MemoryStorage();
+    storage.items.set(KEY, { version: PROFILE_SAVE_VERSION, savedAt: 0, data: { gold: 123, talents: { balls: 3 } } });
+    const p = await load(storage);
+    expect(p.talentLevel('balls')).toBe(2);
+    expect(p.talentCost('balls')).toBeNull();
+    expect(p.data().gold).toBe(123);
+  });
+
   it('ouro insuficiente: não compra e não altera nada', async () => {
     const p = await load(new MemoryStorage());
-    expect(p.canBuy('balls')).toBe(false); // 75 > 40
+    expect(p.canBuy('balls')).toBe(false); // 300 > 40
     const before = p.data();
     expect(await p.buyTalent('balls')).toBe(false);
     expect(p.data()).toBe(before);
@@ -69,15 +78,15 @@ describe('PlayerProfile', () => {
     const storage = new MemoryStorage();
     const p = await load(storage);
     await p.recordRun({ wave: 1, won: false, goldEarned: 10_000 });
-    for (let i = 0; i < 3; i++) expect(await p.buyTalent('balls')).toBe(true);
-    expect(p.talentLevel('balls')).toBe(3);
+    for (let i = 0; i < 2; i++) expect(await p.buyTalent('balls')).toBe(true);
+    expect(p.talentLevel('balls')).toBe(2);
     expect(p.talentCost('balls')).toBeNull();
     expect(p.canBuy('balls')).toBe(false);
     const gold = p.data().gold;
     expect(await p.buyTalent('balls')).toBe(false);
     expect(p.data().gold).toBe(gold);
-    // 75 + 225 + 375 (T-141)
-    expect(gold).toBe(40 + 10_000 - 675);
+    // 300 + 600 (decisão 124)
+    expect(gold).toBe(40 + 10_000 - 900);
   });
 
   it('recordRun soma ao banco, guarda a melhor onda e marca conquista', async () => {

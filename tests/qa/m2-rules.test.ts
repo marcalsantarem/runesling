@@ -165,16 +165,16 @@ describe('QA M2 — pendências conhecidas (documentam o comportamento atual)', 
     expect(b.vy).toBeLessThan(0); // B foi refletido pelo inimigo morto
   });
 
-  it('[pendência] fire_splash com Núcleo de Magma usa 76 px (GDD) e não 60 × 1.25 = 75', () => {
+  it('[pendência] fire_splash com Núcleo de Magma usa 57 px (dado) e não 45 × 1.25 = 56.25 (decisão 125)', () => {
     const { s, c } = setup(high, ['fire_splash', 'molten_core']);
     const a = addEnemy(s, data, 'goblin', 100, 100);
-    const o = addEnemy(s, data, 'goblin', 100 + 75.5 + 17, 100); // fora de 75, dentro de 76
+    const o = addEnemy(s, data, 'goblin', 100 + 56.6 + 17, 100); // fora de 56.25, dentro de 57
     o.hp = 1000;
     c.processPhysics(engineWith([hit(a.id)]));
     expect(o.hp).toBeLessThan(1000);
     let r = 0;
     for (let i = 0; i < c.eventsCount; i++) if (c.getEvent(i).source === 'splash' && c.getEvent(i).type === 'explosion') r = c.getEvent(i).radius;
-    expect(r).toBe(76);
+    expect(r).toBe(57);
   });
 
   it('[interpretação] Núcleo de Magma amplia também a explosão do Golem (92 → 115 px), como no slice', () => {

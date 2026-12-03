@@ -49,6 +49,11 @@ export interface EnemyDef {
   /** Chefes não somem ao tocar a barreira: recuam isto (px). */
   readonly barrierRecoilPx?: number;
   readonly behaviors: readonly EnemyBehavior[];
+  /**
+   * Resistência a dano de área (T-152, decisão 125): fração 0–1 ignorada do dano de explosões, cadeia, choque,
+   * golem/nuvem e supernova. Não vale para o acerto direto do orbe nem para a queimadura. Ausente = 0.
+   */
+  readonly aoeResist?: number;
   /** front_shield: bloqueia impacto com normal (inimigo→orbe) n_y > minNormalY. */
   readonly shieldArc?: { readonly minNormalY: number };
   /**
@@ -143,6 +148,8 @@ export interface PerkDef<K extends PerkId = PerkId> {
   readonly rarity?: 'common' | 'rare' | 'epic';
   readonly iconKey: string;
   readonly repeatable: boolean;
+  /** Peso relativo no sorteio do Draft (padrão 1). Runas de área têm peso menor (decisão 125). */
+  readonly draftWeight?: number;
   readonly trigger: PerkTrigger;
   readonly params: Readonly<PerkParamsById[K]>;
 }
@@ -481,6 +488,7 @@ export function validateGameData(data: GameData): string[] {
     if (!SYNERGIES.includes(perk.synergy)) errs.push(`${p}: sinergia inválida "${perk.synergy}"`);
     if (!PERK_TRIGGERS.includes(perk.trigger)) errs.push(`${p}: gatilho inválido "${perk.trigger}"`);
     if (typeof perk.repeatable !== 'boolean') errs.push(`${p}.repeatable deve ser boolean`);
+    if (perk.draftWeight !== undefined && !isPosNum(perk.draftWeight)) errs.push(`${p}.draftWeight deve ser > 0`);
     if (!perk.name || !perk.desc) errs.push(`${p}: name/desc vazios`);
     if (key === 'arcane_flow' && !(isPosNum((perk.params as { cdr?: number }).cdr) && (perk.params as { cdr: number }).cdr < 1)) {
       errs.push(`${p}.params.cdr deve estar em (0, 1)`);

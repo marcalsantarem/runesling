@@ -1,13 +1,13 @@
 {
   "chain_lightning": {
-    "id": "chain_lightning", "name": "Raio em Cadeia", "desc": "45% de chance de eletrocutar outro inimigo (75% ATK).",
-    "synergy": "lightning", "rarity": "rare", "iconKey": "icon_chain_lightning", "repeatable": false, "trigger": "onEnemyHit",
-    "params": { "chance": 0.45, "damageRatio": 0.75, "rangePx": 155, "applyStatus": "shocked" }
+    "id": "chain_lightning", "name": "Raio em Cadeia", "desc": "45% de chance de eletrocutar outro inimigo (56% ATK).",
+    "synergy": "lightning", "rarity": "rare", "iconKey": "icon_chain_lightning", "repeatable": false, "draftWeight": 0.5, "trigger": "onEnemyHit",
+    "params": { "chance": 0.45, "damageRatio": 0.56, "rangePx": 116, "applyStatus": "shocked" }
   },
   "bumper_shock": {
-    "id": "bumper_shock", "name": "Sobrecarga Rúnica", "desc": "Bumper emite descarga elétrica (85% ATK) e Choque.",
-    "synergy": "lightning", "iconKey": "icon_bumper_shock", "repeatable": false, "trigger": "onBumperHit",
-    "params": { "radiusPx": 92, "damageRatio": 0.85, "applyStatus": "shocked" }
+    "id": "bumper_shock", "name": "Sobrecarga Rúnica", "desc": "Bumper emite descarga elétrica (64% ATK) e Choque.",
+    "synergy": "lightning", "iconKey": "icon_bumper_shock", "repeatable": false, "draftWeight": 0.5, "trigger": "onBumperHit",
+    "params": { "radiusPx": 69, "damageRatio": 0.64, "applyStatus": "shocked" }
   },
   "static_crit": {
     "id": "static_crit", "name": "Voltagem Crítica", "desc": "Inimigos em Choque sofrem +35% de dano até o próximo disparo.",
@@ -20,9 +20,9 @@
     "params": { "orbBonus": 1, "chainChanceBonus": 0.15 }
   },
   "fire_splash": {
-    "id": "fire_splash", "name": "Impacto Flamejante", "desc": "Impactos causam 45% ATK em área.",
-    "synergy": "fire", "iconKey": "icon_fire_splash", "repeatable": false, "trigger": "onEnemyHit",
-    "params": { "damageRatio": 0.45, "radiusPx": 60, "radiusPxWithMoltenCore": 76 }
+    "id": "fire_splash", "name": "Impacto Flamejante", "desc": "Impactos causam 34% ATK em área.",
+    "synergy": "fire", "iconKey": "icon_fire_splash", "repeatable": false, "draftWeight": 0.5, "trigger": "onEnemyHit",
+    "params": { "damageRatio": 0.34, "radiusPx": 45, "radiusPxWithMoltenCore": 57 }
   },
   "ignite": {
     "id": "ignite", "name": "Chama Persistente", "desc": "Inimigos atingidos queimam a cada 1 s (100% ATK).",
@@ -30,9 +30,9 @@
     "params": { "damageRatio": 1.0, "applyStatus": "burning" }
   },
   "supernova": {
-    "id": "supernova", "name": "Detonação Ígnea", "desc": "Inimigos abatidos explodem (1.5× ATK em área).",
-    "synergy": "fire", "iconKey": "icon_supernova", "repeatable": false, "trigger": "onKill",
-    "params": { "radiusPx": 74, "damageRatio": 1.5 }
+    "id": "supernova", "name": "Detonação Ígnea", "desc": "Inimigos abatidos explodem (1.13× ATK em área).",
+    "synergy": "fire", "iconKey": "icon_supernova", "repeatable": false, "draftWeight": 0.5, "trigger": "onKill",
+    "params": { "radiusPx": 56, "damageRatio": 1.13 }
   },
   "molten_core": {
     "id": "molten_core", "name": "Núcleo de Magma", "desc": "+3 ATK e explosões ígneas 25% maiores.",

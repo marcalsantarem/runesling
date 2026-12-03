@@ -7,6 +7,7 @@
   "shield": {
     "id": "shield", "name": "Cavaleiro", "spriteKey": "enemy_shield",
     "radius": 19, "hpMult": 1.25, "gold": 3, "advancePx": 36, "barrierDmg": 2,
+    "aoeResist": 0.5,
     "behaviors": ["front_shield"],
     "shieldArc": { "minNormalY": 0.30 }
   },
@@ -43,6 +44,7 @@
     "id": "miniboss_iron", "name": "Guardião de Ferro", "spriteKey": "miniboss_iron",
     "radius": 31, "hpMult": 5.2, "gold": 18, "advancePx": 22, "barrierDmg": 4,
     "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
     "behaviors": ["front_shield", "summoner"],
     "shieldArc": { "minNormalY": 0.30 },
     "summon": { "cooldown": 2, "spawnId": "goblin", "maxArenaCount": 10, "offsetXPx": 52, "offsetYPx": 34 }
@@ -51,6 +53,7 @@
     "id": "boss_obsidian", "name": "Senhor Obsidiana", "spriteKey": "boss_obsidian",
     "radius": 36, "hpMult": 9.5, "gold": 40, "advancePx": 22, "barrierDmg": 4,
     "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
     "behaviors": ["shooter", "summoner"],
     "shoot": { "cooldown": 2, "damage": 2 },
     "summon": { "cooldown": 2, "spawnId": "goblin", "maxArenaCount": 10, "offsetXPx": 52, "offsetYPx": 34 }
@@ -63,6 +66,7 @@
   "training_dummy_shield": {
     "id": "training_dummy_shield", "name": "Boneco de Escudo", "spriteKey": "enemy_training_dummy_shield",
     "radius": 18, "hpMult": 0.9, "gold": 1, "advancePx": 24, "barrierDmg": 1,
+    "aoeResist": 0.5,
     "behaviors": ["front_shield"],
     "shieldArc": { "minNormalY": 0.5 }
   },
@@ -70,6 +74,7 @@
     "id": "boss_training_dummy", "name": "Boneco-Mestre", "spriteKey": "boss_training_dummy",
     "radius": 30, "hpMult": 4.0, "gold": 10, "advancePx": 20, "barrierDmg": 2,
     "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
     "behaviors": ["summoner"],
     "summon": { "cooldown": 3, "spawnId": "training_dummy", "maxArenaCount": 6, "offsetXPx": 52, "offsetYPx": 34 }
   },
@@ -87,6 +92,7 @@
   "boar": {
     "id": "boar", "name": "Javali de Casca", "spriteKey": "enemy_boar",
     "radius": 19, "hpMult": 1.2, "gold": 3, "advancePx": 36, "barrierDmg": 2,
+    "aoeResist": 0.5,
     "behaviors": ["front_shield"],
     "shieldArc": { "minNormalY": 0.45 }
   },
@@ -100,6 +106,7 @@
     "id": "boss_gravedigger", "name": "Coveiro Oco", "spriteKey": "boss_gravedigger",
     "radius": 32, "hpMult": 6.0, "gold": 25, "advancePx": 20, "barrierDmg": 3,
     "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
     "behaviors": ["front_shield", "summoner"],
     "shieldArc": { "minNormalY": 0.45 },
     "summon": { "cooldown": 2, "spawnId": "slime", "maxArenaCount": 8, "offsetXPx": 52, "offsetYPx": 34 }
@@ -108,6 +115,7 @@
     "id": "miniboss_slime", "name": "Rei Gosma", "spriteKey": "miniboss_slime",
     "radius": 34, "hpMult": 13.9, "gold": 35, "advancePx": 20, "barrierDmg": 3,
     "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
     "behaviors": ["splits", "summoner"],
     "split": { "spawnId": "slime_big", "offsetsXPx": [-28, 28], "edgeMarginPx": 28 },
     "summon": { "cooldown": 2, "spawnId": "slime", "maxArenaCount": 10, "offsetXPx": 52, "offsetYPx": 34 }
@@ -123,6 +131,7 @@
     "id": "miniboss_mushroom", "name": "Cogumelo-Avô", "spriteKey": "miniboss_mushroom",
     "radius": 32, "hpMult": 6.0, "gold": 25, "advancePx": 20, "barrierDmg": 3,
     "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
     "behaviors": ["ring_summon", "spore_cloud"],
     "ringSummon": { "intervalSec": 6, "spawnId": "mushroom", "count": 4, "radiusPx": 56, "maxArenaCount": 10 },
     "sporeCloud": { "atHpRatios": [0.667], "radiusPx": 110, "atkRatio": 2.0 }

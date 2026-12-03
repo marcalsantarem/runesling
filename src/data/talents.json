@@ -9,7 +9,7 @@
   },
   "balls": {
     "id": "balls", "name": "Maestria de Orbes", "desc": "+1 orbe inicial por nível.", "iconKey": "icon_extra_orb",
-    "maxLevel": 3, "baseCost": 75, "costStep": 150, "effect": { "stat": "orbs", "perLevel": 1 }
+    "maxLevel": 2, "baseCost": 300, "costStep": 300, "effect": { "stat": "orbs", "perLevel": 1 }
   },
   "crit": {
     "id": "crit", "name": "Olho do Ricochete", "desc": "+5% de chance crítica por nível.", "iconKey": "icon_ricochet_crit",

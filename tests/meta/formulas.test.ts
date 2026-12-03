@@ -33,7 +33,7 @@ describe('talentCost (GDD §5.1)', () => {
   it.each([
     ['atk', 0, 25], ['atk', 9, 241],
     ['hp', 0, 20], ['hp', 3, 86],
-    ['balls', 0, 75], ['balls', 2, 375],
+    ['balls', 0, 300], ['balls', 1, 600], // decisão 124
     ['crit', 0, 30], ['crit', 7, 226],
     ['gold', 0, 35], ['gold', 5, 175],
   ] as const)('%s nível %i custa %i', (id, lvl, cost) => {
@@ -41,7 +41,7 @@ describe('talentCost (GDD §5.1)', () => {
   });
 
   it('não tem custo no nível máximo nem fora do intervalo', () => {
-    expect(() => talentCost('balls', 3)).toThrow(RangeError);
+    expect(() => talentCost('balls', 2)).toThrow(RangeError);
     expect(() => talentCost('atk', -1)).toThrow(RangeError);
     expect(() => talentCost('atk', 1.5)).toThrow(RangeError);
     expect(() => talentCost('nope', 0)).toThrow();

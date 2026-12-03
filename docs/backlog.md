@@ -210,8 +210,9 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-118 | (BRF-133) Esteira de arte com opção de emenda para chão (ver Fora de marco) | M11 | AG08 | feita |
 | T-145 | (BRF-134) Atlas `enemies` sem a limpeza da T-110: o AG00 rodou `assets:cut`/`pack` ao pôr a arte dos cogumelos e o atlas foi refeito sem apagar os fragmentos soltos (Coveiro, pontinhos). Levar a limpeza (componentes fora do aro, quadro centrado no aro dos chefes) para dentro da esteira e reempacotar (tam. P) | M11 | AG08 | feita |
 | T-150 | (BRF-139) Bot forte: reação ~1 s, Draft esperto (prefere área), compra Orbes cedo; nova linha de base (decisão 123) (tam. P) | M11 | AG07 | em andamento |
-| T-151 | (BRF-140) Orbes (máx. 2, custo ~300/600) e runas de área (menos dano e raio, mais raras no Draft) nos dados (decisões 124 e 125) (tam. P) | M11 | AG04 | em andamento |
-| T-152 | (BRF-141) Resistência a dano de área: campo por inimigo (escudo e chefes tomam menos) no combate (decisão 125) (tam. P) | M11 | AG01 | em andamento |
+| T-151 | (BRF-140) Orbes (máx. 2, custo ~300/600) e runas de área (menos dano e raio, mais raras no Draft) nos dados (decisões 124 e 125) (tam. P) | M11 | AG04 | feita |
+| T-152 | (BRF-141) Resistência a dano de área: campo por inimigo (escudo e chefes tomam menos) no combate (decisão 125) (tam. P) | M11 | AG01 | feita |
+| T-154 | (BRF-143) Draft usa o `draftWeight` das runas (`src/match/waves.ts:84`, `rollDraft` sorteia por igual) (decisão 125) (tam. P) | M11 | AG01 | a fazer |
 | T-153 | (BRF-142) Reajuste de combate e economia com o bot forte, depois das T-150 a T-152 (tam. M) | M11 | AG04 | a fazer (depois da T-150 a T-152) |
 | T-148 | (BRF-137) GDD §5.1 e texto do talento Cobiça com a economia nova da T-141 (custos, bônus de vitória, +15% por nível) (tam. P) | M11 | AG06 | a fazer (depois da T-153) |
 | T-149 | (BRF-138) Campanha do bot (P0 até vencer o Rei Gosma, refazendo fases) dentro do repo, em `scripts/sim/` (hoje no scratchpad do AG04) (tam. P) | M11 | AG07 | em andamento |
