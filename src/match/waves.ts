@@ -80,21 +80,37 @@ export function spawnWave(state: RunState, data: GameData, chapter: StageContent
   return n;
 }
 
-/** Sorteia `count` runas distintas: repetíveis sempre elegíveis; não repetíveis só se ainda não obtidas. */
+/**
+ * Sorteia `count` runas distintas, ponderado por `draftWeight` (padrão 1; decisão 125), sem repetição na oferta.
+ * Repetíveis sempre elegíveis; não repetíveis só se ainda não obtidas.
+ */
 export function rollDraft(state: RunState, data: GameData, chapter: StageContentDef, rng: RandomSource, count = chapter.draftChoices): PerkId[] {
   const pool: PerkId[] = [];
+  const weights: number[] = [];
+  let total = 0;
   for (const id of chapter.perkPool) {
     const perk = data.perks[id as PerkId];
     if (!perk) continue;
-    if (perk.repeatable || !hasPerk(state, perk.id)) pool.push(perk.id);
+    if (perk.repeatable || !hasPerk(state, perk.id)) {
+      const w = perk.draftWeight ?? 1;
+      pool.push(perk.id);
+      weights.push(w);
+      total += w;
+    }
   }
   const n = Math.min(count, pool.length);
+  const out: PerkId[] = [];
   for (let i = 0; i < n; i++) {
-    const j = i + Math.floor(rng.next() * (pool.length - i));
-    const t = pool[i]!;
-    pool[i] = pool[j]!;
-    pool[j] = t;
+    let r = rng.next() * total;
+    let j = 0;
+    for (; j < pool.length - 1; j++) {
+      r -= weights[j]!;
+      if (r < 0) break;
+    }
+    out.push(pool[j]!);
+    total -= weights[j]!;
+    pool.splice(j, 1);
+    weights.splice(j, 1);
   }
-  pool.length = n;
-  return pool;
+  return out;
 }
