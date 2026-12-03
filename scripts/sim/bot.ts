@@ -8,7 +8,7 @@ import { aimConfigFromRules, clampAimAngle } from '../../src/match/aim';
 import { itemStatBonus, mergeBonus, runCooldownMult, runItemsFrom } from '../../src/match/loadout';
 import { Match } from '../../src/match/Match';
 import { Rng } from '../../src/match/rng';
-import { finalGold, talentBonuses, type EnemyState } from '../../src/match/RunState';
+import { finalGold, talentBonuses, type EnemyState, type RunState } from '../../src/match/RunState';
 import profilesJson from './profiles.json';
 
 export interface SimProfile {
@@ -37,10 +37,42 @@ export interface SimSkill {
 /** Bot perfeito (mira exata, sem demora, potência máxima): o comportamento da T-139. */
 export const PERFECT_SKILL: SimSkill = Object.freeze({ aimErrorDeg: 0, reactionSec: 0, reactionJitterSec: 0, powerVar: 0 });
 
+/**
+ * Draft esperto (T-150, decisão 123): nota de cada runa = `value` × `repeatDecay`^(cópias já tidas), quase zero a
+ * partir de `maxUseful`, + `synergy` (se já tem alguma de `withAny`) + `lowHp` (barreira abaixo de `belowFrac`).
+ * Os números ficam em `profiles.json` (`draft`) para o AG04 ajustar.
+ */
+export interface DraftScoring {
+  readonly value: Readonly<Record<string, number>>;
+  readonly repeatDecay: number;
+  readonly maxUseful: Readonly<Record<string, number>>;
+  readonly synergy: readonly { readonly perk: string; readonly withAny: readonly string[]; readonly bonus: number }[];
+  readonly lowHp: readonly { readonly perk: string; readonly belowFrac: number; readonly bonus: number }[];
+}
+
+/** Política de Draft: lista = ordem fixa (T-139); objeto = Draft esperto. */
+export type DraftPolicy = readonly string[] | DraftScoring;
+
+export type DraftMode = 'smart' | 'priority';
+
+/** Regra de compra da campanha (T-150): `trail` = T-141; `orbsFirst` = Orbes antes do resto da trilha (junta ouro). */
+export interface BuyRule {
+  readonly mode: 'trail' | 'orbsFirst';
+  readonly first: readonly string[];
+  readonly chestShare: number;
+}
+
 export interface SimProfiles {
   readonly draftPriority: readonly string[];
-  /** Habilidade padrão (humana, calibrada na T-146). */
+  readonly draftScoring: DraftScoring;
+  readonly draftMode: DraftMode;
+  /** Política em uso (conforme `draftMode`). */
+  readonly draft: DraftPolicy;
+  /** Habilidade padrão (preset `skill` de profiles.json). */
   readonly skill: SimSkill;
+  readonly skillName: string;
+  readonly skillPresets: Readonly<Record<string, SimSkill>>;
+  readonly buy: BuyRule;
   readonly profiles: Readonly<Record<string, SimProfile>>;
 }
 
@@ -53,14 +85,40 @@ function skillOf(raw: Partial<SimSkill> | undefined, def: SimSkill): SimSkill {
   };
 }
 
+type RawSkill = Partial<SimSkill> | string;
+
+function resolveSkill(raw: RawSkill | undefined, presets: Readonly<Record<string, SimSkill>>, def: SimSkill): SimSkill {
+  if (typeof raw === 'string') {
+    const p = presets[raw];
+    if (!p) throw new Error(`Preset de habilidade desconhecido: ${raw} (há: ${Object.keys(presets).join(', ')})`);
+    return p;
+  }
+  return skillOf(raw, def);
+}
+
+function scoringOf(raw: Partial<DraftScoring> | undefined): DraftScoring {
+  return {
+    value: raw?.value ?? {},
+    repeatDecay: raw?.repeatDecay ?? 1,
+    maxUseful: raw?.maxUseful ?? {},
+    synergy: raw?.synergy ?? [],
+    lowHp: raw?.lowHp ?? [],
+  };
+}
+
 /** Perfis P0–P4 de `scripts/sim/profiles.json` (`docs/balanceamento-m11.md`). */
 export function loadProfiles(raw: unknown = profilesJson): SimProfiles {
   const r = raw as {
     draftPriority?: string[];
-    skill?: Partial<SimSkill>;
-    profiles?: Record<string, Omit<SimProfile, 'id' | 'skill'> & { skill?: Partial<SimSkill> }>;
+    draft?: Partial<DraftScoring> & { mode?: DraftMode };
+    skill?: RawSkill;
+    skillPresets?: Record<string, Partial<SimSkill>>;
+    buy?: Partial<BuyRule>;
+    profiles?: Record<string, Omit<SimProfile, 'id' | 'skill'> & { skill?: RawSkill }>;
   };
-  const skill = skillOf(r.skill, PERFECT_SKILL);
+  const presets: Record<string, SimSkill> = {};
+  for (const [k, v] of Object.entries(r.skillPresets ?? {})) presets[k] = skillOf(v, PERFECT_SKILL);
+  const skill = resolveSkill(r.skill, presets, PERFECT_SKILL);
   const profiles: Record<string, SimProfile> = {};
   for (const [id, p] of Object.entries(r.profiles ?? {})) {
     profiles[id] = {
@@ -68,10 +126,38 @@ export function loadProfiles(raw: unknown = profilesJson): SimProfiles {
       label: p.label ?? id,
       talents: p.talents ?? {},
       equipped: p.equipped ?? {},
-      ...(p.skill ? { skill: skillOf(p.skill, skill) } : {}),
+      ...(p.skill ? { skill: resolveSkill(p.skill, presets, skill) } : {}),
     };
   }
-  return { draftPriority: r.draftPriority ?? [], skill, profiles };
+  const draftPriority = r.draftPriority ?? [];
+  const draftScoring = scoringOf(r.draft);
+  const draftMode: DraftMode = r.draft?.mode ?? (r.draft ? 'smart' : 'priority');
+  return {
+    draftPriority,
+    draftScoring,
+    draftMode,
+    draft: draftMode === 'smart' ? draftScoring : draftPriority,
+    skill,
+    skillName: typeof r.skill === 'string' ? r.skill : 'custom',
+    skillPresets: presets,
+    buy: { mode: r.buy?.mode ?? 'trail', first: r.buy?.first ?? [], chestShare: r.buy?.chestShare ?? 0.2 },
+    profiles,
+  };
+}
+
+/** Troca o preset de habilidade e/ou o modo de Draft (CLI e campanha). */
+export function withOptions(p: SimProfiles, opts: { skill?: string | undefined; draft?: string | undefined; buy?: string | undefined }): SimProfiles {
+  const draftMode = (opts.draft ?? p.draftMode) as DraftMode;
+  if (draftMode !== 'smart' && draftMode !== 'priority') throw new Error(`Draft desconhecido: ${draftMode} (há: smart, priority)`);
+  const buyMode = (opts.buy ?? p.buy.mode) as BuyRule['mode'];
+  if (buyMode !== 'trail' && buyMode !== 'orbsFirst') throw new Error(`Compra desconhecida: ${buyMode} (há: trail, orbsFirst)`);
+  return {
+    ...p,
+    ...(opts.skill ? { skill: resolveSkill(opts.skill, p.skillPresets, p.skill), skillName: opts.skill } : {}),
+    draftMode,
+    draft: draftMode === 'smart' ? p.draftScoring : p.draftPriority,
+    buy: { ...p.buy, mode: buyMode },
+  };
 }
 
 export interface RunResultSim {
@@ -150,6 +236,33 @@ export function pickDraft(options: readonly PerkId[], priority: readonly string[
   return options[0]!;
 }
 
+/** Nota de uma runa no Draft esperto (maior = melhor). */
+export function draftScore(id: string, s: Pick<RunState, 'perks' | 'hp' | 'maxHp'>, sc: DraftScoring): number {
+  const have = s.perks[id as PerkId] ?? 0;
+  const max = sc.maxUseful[id];
+  let v = (sc.value[id] ?? 0) * Math.pow(sc.repeatDecay, have);
+  if (max !== undefined && have >= max) v *= 0.01;
+  for (const y of sc.synergy) if (y.perk === id && y.withAny.some((w) => (s.perks[w as PerkId] ?? 0) > 0)) v += y.bonus;
+  for (const h of sc.lowHp) if (h.perk === id && s.maxHp > 0 && s.hp / s.maxHp < h.belowFrac) v += h.bonus;
+  return v;
+}
+
+/** Escolha do Draft: lista = ordem fixa; nota = maior `draftScore` (empate → primeira oferecida). */
+export function chooseDraft(options: readonly PerkId[], s: Pick<RunState, 'perks' | 'hp' | 'maxHp'>, policy: DraftPolicy): PerkId {
+  if (isPriority(policy)) return pickDraft(options, policy);
+  let best = options[0]!;
+  let bestV = -Infinity;
+  for (const id of options) {
+    const v = draftScore(id, s, policy);
+    if (v > bestV) [best, bestV] = [id, v];
+  }
+  return best;
+}
+
+function isPriority(p: DraftPolicy): p is readonly string[] {
+  return Array.isArray(p);
+}
+
 /** Normal padrão (Box-Muller). */
 function gauss(rng: Rng): number {
   const u = 1 - rng.next();
@@ -157,7 +270,7 @@ function gauss(rng: Rng): number {
 }
 
 /**
- * Uma partida completa. `skill`: habilidade (padrão: perfeita). `maxExtraSec`: folga após a duração da fase
+ * Uma partida completa. `draft`: política do Draft (lista fixa ou nota). `skill`: habilidade (padrão: perfeita). `maxExtraSec`: folga após a duração da fase
  * antes de contar como timeout.
  */
 export function runOnce(
@@ -165,7 +278,7 @@ export function runOnce(
   cfg: RealtimeDef,
   stageId: string,
   p: SimProfile,
-  draftPriority: readonly string[],
+  draft: DraftPolicy,
   seed: number,
   skill: SimSkill = PERFECT_SKILL,
   maxExtraSec = 180,
@@ -188,7 +301,7 @@ export function runOnce(
   let shots = 0;
   let lastShotSec = -1;
   for (let steps = 0; s.phase !== 'won' && s.phase !== 'lost' && el < limit && steps < maxSteps; steps++) {
-    if (s.phase === 'draft') m.pickPerk(pickDraft(s.draftOptions, draftPriority));
+    if (s.phase === 'draft') m.pickPerk(chooseDraft(s.draftOptions, s, draft));
     if (m.canFire()) {
       if (fireAt < 0) fireAt = el + Math.max(0, skill.reactionSec + (hand.next() * 2 - 1) * skill.reactionJitterSec);
       const t = el + 1e-9 >= fireAt ? pickTarget(s.enemies) : null;
@@ -244,15 +357,19 @@ export function simulateStage(
   if (!data.stages[stageId]) throw new Error(`Fase desconhecida: ${stageId}`);
   const rs: RunResultSim[] = [];
   const skill = p.skill ?? profiles.skill;
-  for (let i = 0; i < runs; i++) rs.push(runOnce(data, cfg, stageId, p, profiles.draftPriority, runSeed(seed, i), skill));
+  for (let i = 0; i < runs; i++) rs.push(runOnce(data, cfg, stageId, p, profiles.draft, runSeed(seed, i), skill));
   return summarize(stageId, profileId, rs);
 }
 
 const pct = (v: number): string => `${(v * 100).toFixed(0)}%`;
 
 /** Relatório em texto (uma linha por fase). */
-export function formatReport(rows: readonly StageSummary[], meta: { profile: string; runs: number; seed: number }): string {
-  const head = `Bot de balanceamento — perfil ${meta.profile}, ${meta.runs} partidas/fase, seed ${meta.seed}`;
+export function formatReport(
+  rows: readonly StageSummary[],
+  meta: { profile: string; runs: number; seed: number; skill?: string; draft?: string },
+): string {
+  const extra = meta.skill || meta.draft ? `, habilidade ${meta.skill ?? '?'}, Draft ${meta.draft ?? '?'}` : '';
+  const head = `Bot de balanceamento — perfil ${meta.profile}, ${meta.runs} partidas/fase, seed ${meta.seed}${extra}`;
   const cols = 'fase              vitória  tempo(s)  nível  abates   ouro  itens  raridades';
   const lines = rows.map((r) => {
     const rar = Object.entries(r.dropsByRarity)

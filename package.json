@@ -17,7 +17,8 @@
     "assets:pack": "node scripts/build-assets.mjs && node scripts/pwa-icons.mjs",
     "assets:all": "node scripts/build-assets.mjs --all && node scripts/pwa-icons.mjs",
     "icons:pwa": "node scripts/pwa-icons.mjs",
-    "sim": "node scripts/sim/run.mjs"
+    "sim": "node scripts/sim/run.mjs",
+    "sim:campaign": "node scripts/sim/parallel.mjs campaign"
   },
   "dependencies": {
     "@fontsource/cinzel": "5.3.0",

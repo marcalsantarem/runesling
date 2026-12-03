@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data/types';
 import { loadRealtimeDef } from '../../src/match/realtime';
-import { buildMatch, formatReport, loadProfiles, PERFECT_SKILL, pickDraft, runOnce, runSeed, simulateStage } from '../../scripts/sim/bot';
+import { buildMatch, chooseDraft, draftScore, formatReport, loadProfiles, PERFECT_SKILL, pickDraft, runOnce, runSeed, simulateStage, withOptions } from '../../scripts/sim/bot';
+import { campaign, formatCampaign } from '../../scripts/sim/campaign';
 
 const data = loadGameData();
 const cfg = loadRealtimeDef();
@@ -19,8 +20,8 @@ describe('Bot de balanceamento (T-139)', () => {
     expect(p3.cooldownMult).toBeLessThan(1);
   });
 
-  it('habilidade humana (T-146): padrão de profiles.json, determinística e diferente da perfeita', () => {
-    const sk = profiles.skill;
+  it('habilidade humana (T-146): preset medio, determinística e diferente da perfeita', () => {
+    const sk = profiles.skillPresets['medio']!;
     expect(sk.aimErrorDeg).toBeGreaterThan(0);
     expect(sk.reactionSec).toBeGreaterThan(0);
     expect(sk.powerVar).toBeGreaterThan(0);
@@ -63,13 +64,61 @@ describe('Bot de balanceamento (T-139)', () => {
     const m = buildMatch(data, cfg, 'forest_1', p, 1);
     expect(m.state.realtime!.clock).toBe(0);
     // Reação de 3 s ± 1 s: com o relógio da Match (trava em durationSec, decisão 112) o disparo caía depois dele e nunca saía.
-    const r = runOnce(data, cfg, 'forest_1', p, profiles.draftPriority, 1, profiles.skill);
+    const r = runOnce(data, cfg, 'forest_1', p, profiles.draftPriority, 1, profiles.skillPresets['medio']);
     expect(r.outcome).toBe('won');
     expect(r.timeSec).toBeGreaterThan(dur + 5);
     expect(r.lastShotSec).toBeGreaterThan(dur + 5);
     // Laço com timeout: sem folga, termina no limite em vez de rodar sem fim.
-    const t = runOnce(data, cfg, 'forest_1', p, profiles.draftPriority, 1, profiles.skill, 0);
+    const t = runOnce(data, cfg, 'forest_1', p, profiles.draftPriority, 1, profiles.skillPresets['medio'], 0);
     expect(t.outcome).toBe('timeout');
     expect(t.timeSec).toBeCloseTo(dur, 1);
+  });
+
+  it('bot forte (T-150): preset bom é o padrão, mais rápido que o medio; opções trocam preset e Draft', () => {
+    const bom = profiles.skill;
+    const med = profiles.skillPresets['medio']!;
+    expect(profiles.skillName).toBe('bom');
+    expect(bom).toEqual(profiles.skillPresets['bom']);
+    expect(bom.reactionSec).toBeLessThan(med.reactionSec);
+    expect(bom.aimErrorDeg).toBeLessThan(med.aimErrorDeg);
+    expect(bom.powerVar).toBe(0);
+    expect(profiles.draftMode).toBe('smart');
+    const m = withOptions(profiles, { skill: 'medio', draft: 'priority' });
+    expect(m.skill).toEqual(med);
+    expect(m.draft).toEqual(profiles.draftPriority);
+    expect(() => withOptions(profiles, { skill: 'xx' })).toThrow(/Preset/);
+    expect(() => withOptions(profiles, { draft: 'xx' })).toThrow(/Draft/);
+    const p = profiles.profiles['P0']!;
+    const a = runOnce(data, cfg, 'training_1', p, profiles.draft, 7, bom);
+    expect(runOnce(data, cfg, 'training_1', p, profiles.draft, 7, bom)).toEqual(a);
+    expect(a.shots).toBeGreaterThan(runOnce(data, cfg, 'training_1', p, profiles.draftPriority, 7, med).shots);
+  });
+
+  it('Draft esperto (T-150): prefere área, evita repetir o inútil, sinergia e cura com HP baixo', () => {
+    const sc = profiles.draftScoring;
+    const st = (perks: Record<string, number>, hp = 30, maxHp = 30) => ({ perks, hp, maxHp });
+    expect(chooseDraft(['bastion_heal', 'arcane_sight', 'supernova'], st({}), sc)).toBe('supernova');
+    // a partir de maxUseful a runa repetível perde valor
+    const max = sc.maxUseful['extra_orb']!;
+    expect(draftScore('extra_orb', st({ extra_orb: max }), sc)).toBeLessThan(draftScore('arcane_sight', st({}), sc));
+    expect(draftScore('extra_orb', st({ extra_orb: 1 }), sc)).toBeLessThan(draftScore('extra_orb', st({}), sc));
+    // sinergia: Voltagem Crítica vale mais com runa de raio
+    expect(draftScore('static_crit', st({ chain_lightning: 1 }), sc)).toBeGreaterThan(draftScore('static_crit', st({}), sc));
+    // cura só ganha com a barreira baixa
+    expect(chooseDraft(['bastion_heal', 'arcane_sight'], st({}, 5, 30), sc)).toBe('bastion_heal');
+    expect(chooseDraft(['bastion_heal', 'arcane_sight'], st({}, 30, 30), sc)).toBe('arcane_sight');
+    // lista = ordem fixa
+    expect(chooseDraft(['ignite', 'extra_orb'], st({}), ['ignite'])).toBe('ignite');
+  });
+
+  it('campanha (T-149): determinística por seed e relatório no formato da T-141', () => {
+    const a = campaign(3, profiles, { maxRuns: 3, data, cfg });
+    expect(campaign(3, profiles, { maxRuns: 3, data, cfg })).toEqual(a);
+    expect(a.runs).toBe(3);
+    expect(a.log[0]!.sid).toBe('training_1');
+    expect(campaign(3, withOptions(profiles, { buy: 'trail' }), { maxRuns: 1, data, cfg }).spentT).toBeGreaterThan(0);
+    const t = formatCampaign([a]);
+    expect(t).toContain('campanhas 1 fechou 0');
+    expect(t).toContain('training_1');
   });
 });

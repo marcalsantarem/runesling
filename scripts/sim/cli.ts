@@ -1,6 +1,8 @@
 /**
  * CLI do bot (T-139): `npm run sim -- --stage <id|all> --profile <perfil|all> --runs N --seed S [--out nome]`.
- * Habilidade (T-146): `--aim graus --react s --jitter s --power fração` trocam a padrão de `profiles.json` (só para calibrar).
+ * Habilidade (T-146/T-150): `--skill bom|medio` escolhe o preset (padrão de `profiles.json`); `--aim graus --react s --jitter s
+ * --power fração` ajustam por cima (só para calibrar). Draft (T-150): `--draft smart|priority`.
+ * Campanha (T-149): `--campaign --runs N --seed S` (ver `campaign.ts`).
  * Grava `docs/qa/sim/<nome>.txt` e `.json`. Carregado por `run.mjs` (módulo da Vite, resolve os imports do src).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,17 +10,21 @@ import { join } from 'node:path';
 import { loadGameData } from '../../src/data/types';
 import { loadRealtimeDef } from '../../src/match/realtime';
 import { stageOrder } from '../../src/meta/stages';
-import { formatReport, loadProfiles, simulateStage, type SimProfiles, type StageSummary } from './bot';
+import { formatReport, loadProfiles, simulateStage, withOptions, type SimProfiles, type StageSummary } from './bot';
+import { campaignMain } from './campaign';
 
 function arg(argv: readonly string[], name: string, def: string): string {
   const i = argv.indexOf(`--${name}`);
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1]! : def;
 }
 
+const opt = (argv: readonly string[], name: string): string | undefined => (argv.includes(`--${name}`) ? arg(argv, name, '') : undefined);
+
 export function main(argv: readonly string[], root: string): void {
+  if (argv.includes('--campaign')) return campaignMain(argv, root);
   const data = loadGameData();
   const cfg = loadRealtimeDef();
-  const base = loadProfiles();
+  const base = withOptions(loadProfiles(), { skill: opt(argv, 'skill'), draft: opt(argv, 'draft') });
   const num = (name: string, def: number): number => (argv.includes(`--${name}`) ? Number(arg(argv, name, String(def))) : def);
   const profiles: SimProfiles = {
     ...base,
@@ -40,7 +46,7 @@ export function main(argv: readonly string[], root: string): void {
   mkdirSync(dir, { recursive: true });
   const t0 = performance.now();
   let text = '';
-  const json: { profile: string; runs: number; seed: number; stages: StageSummary[] }[] = [];
+  const json: { profile: string; runs: number; seed: number; skill: string; draft: string; stages: StageSummary[] }[] = [];
   for (const pid of profileIds) {
     const rows: StageSummary[] = [];
     for (const id of stages) {
@@ -48,8 +54,8 @@ export function main(argv: readonly string[], root: string): void {
       rows.push(simulateStage(data, cfg, id, profiles, pid, runs, seed));
       console.error(`[sim] ${pid} ${id}: ${((performance.now() - t) / 1000).toFixed(1)} s`);
     }
-    text += formatReport(rows, { profile: pid, runs, seed }) + '\n';
-    json.push({ profile: pid, runs, seed, stages: rows });
+    text += formatReport(rows, { profile: pid, runs, seed, skill: profiles.skillName, draft: profiles.draftMode }) + '\n';
+    json.push({ profile: pid, runs, seed, skill: profiles.skillName, draft: profiles.draftMode, stages: rows });
   }
   writeFileSync(join(dir, `${out}.txt`), text);
   writeFileSync(join(dir, `${out}.json`), JSON.stringify(json, null, 2) + '\n');
