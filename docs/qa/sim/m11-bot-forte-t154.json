@@ -1,0 +1,1146 @@
+[
+  {
+    "profile": "P0",
+    "runs": 200,
+    "seed": 1,
+    "skill": "bom",
+    "draft": "smart",
+    "stages": [
+      {
+        "stageId": "training_1",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 154.81158333334864,
+        "avgLevel": 5,
+        "avgKills": 54,
+        "avgGold": 54,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_2",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 161.01583333335364,
+        "avgLevel": 5,
+        "avgKills": 57.88,
+        "avgGold": 55.98,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_3",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 202.80050000005366,
+        "avgLevel": 6,
+        "avgKills": 77.075,
+        "avgGold": 68.765,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "uncommon": 37,
+          "common": 154,
+          "rare": 9
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_1",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0.03,
+        "avgTimeSec": 104.44625000000066,
+        "avgLevel": 2.065,
+        "avgKills": 13.935,
+        "avgGold": 7.16,
+        "avgDrops": 0.03,
+        "dropsByRarity": {
+          "uncommon": 1,
+          "common": 5
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_2",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0.015,
+        "avgTimeSec": 98.39874999999815,
+        "avgLevel": 2.035,
+        "avgKills": 11.915,
+        "avgGold": 5.82,
+        "avgDrops": 0.015,
+        "dropsByRarity": {
+          "common": 2,
+          "uncommon": 1
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_3",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 78.27424999999693,
+        "avgLevel": 1.16,
+        "avgKills": 3.93,
+        "avgGold": 1.69,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_4",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 67.12574999999757,
+        "avgLevel": 1.06,
+        "avgKills": 1.755,
+        "avgGold": 0.94,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_5",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 66.28841666666398,
+        "avgLevel": 1.04,
+        "avgKills": 1.73,
+        "avgGold": 0.965,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_6",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 62.76883333333099,
+        "avgLevel": 1,
+        "avgKills": 0.42,
+        "avgGold": 0.195,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_7",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 53.849333333331614,
+        "avgLevel": 1.005,
+        "avgKills": 0.355,
+        "avgGold": 0.215,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_8",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 51.834666666665036,
+        "avgLevel": 1,
+        "avgKills": 0.315,
+        "avgGold": 0.175,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_9",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 50.57541666666506,
+        "avgLevel": 1.005,
+        "avgKills": 0.21,
+        "avgGold": 0.15,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_10",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 50.29791666666507,
+        "avgLevel": 1.005,
+        "avgKills": 0.195,
+        "avgGold": 0.145,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "crypt_obsidian",
+        "profile": "P0",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 44.083333333332114,
+        "avgLevel": 1,
+        "avgKills": 0,
+        "avgGold": 0,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      }
+    ]
+  },
+  {
+    "profile": "P1",
+    "runs": 200,
+    "seed": 1,
+    "skill": "bom",
+    "draft": "smart",
+    "stages": [
+      {
+        "stageId": "training_1",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 150.85250000001213,
+        "avgLevel": 5,
+        "avgKills": 54,
+        "avgGold": 54,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_2",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 153.27691666668065,
+        "avgLevel": 5,
+        "avgKills": 58,
+        "avgGold": 56,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_3",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 188.72416666670907,
+        "avgLevel": 6,
+        "avgKills": 75.48,
+        "avgGold": 68.03,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 159,
+          "uncommon": 31,
+          "rare": 10
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_1",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 196.98883333338222,
+        "avgLevel": 5.995,
+        "avgKills": 78.84,
+        "avgGold": 65.915,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 145,
+          "uncommon": 42,
+          "rare": 13
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_2",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.99,
+        "avgTimeSec": 198.62241666671673,
+        "avgLevel": 5.99,
+        "avgKills": 82.76,
+        "avgGold": 66.61,
+        "avgDrops": 0.99,
+        "dropsByRarity": {
+          "common": 136,
+          "uncommon": 45,
+          "rare": 17
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_3",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.99,
+        "avgTimeSec": 197.57266666671612,
+        "avgLevel": 6.985,
+        "avgKills": 86.605,
+        "avgGold": 79.855,
+        "avgDrops": 0.99,
+        "dropsByRarity": {
+          "common": 147,
+          "rare": 13,
+          "uncommon": 38
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_4",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.96,
+        "avgTimeSec": 203.4467500000541,
+        "avgLevel": 7.35,
+        "avgKills": 87.695,
+        "avgGold": 83.72,
+        "avgDrops": 0.96,
+        "dropsByRarity": {
+          "common": 149,
+          "rare": 7,
+          "uncommon": 36
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_5",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.065,
+        "avgTimeSec": 294.16291666672197,
+        "avgLevel": 9.525,
+        "avgKills": 136.22,
+        "avgGold": 93.125,
+        "avgDrops": 0.09,
+        "dropsByRarity": {
+          "uncommon": 2,
+          "common": 15,
+          "rare": 1
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_6",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.42,
+        "avgTimeSec": 164.50450000002706,
+        "avgLevel": 6.245,
+        "avgKills": 65.195,
+        "avgGold": 55.13,
+        "avgDrops": 0.42,
+        "dropsByRarity": {
+          "common": 61,
+          "rare": 6,
+          "uncommon": 17
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_7",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.32,
+        "avgTimeSec": 155.0870000000216,
+        "avgLevel": 6.01,
+        "avgKills": 61.725,
+        "avgGold": 50.525,
+        "avgDrops": 0.32,
+        "dropsByRarity": {
+          "rare": 2,
+          "common": 51,
+          "uncommon": 11
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_8",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.02,
+        "avgTimeSec": 129.8744166666726,
+        "avgLevel": 5.255,
+        "avgKills": 46.645,
+        "avgGold": 31.805,
+        "avgDrops": 0.02,
+        "dropsByRarity": {
+          "common": 1,
+          "rare": 1,
+          "uncommon": 2
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_9",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0.015,
+        "avgTimeSec": 111.14516666666881,
+        "avgLevel": 4.6,
+        "avgKills": 37.53,
+        "avgGold": 25.895,
+        "avgDrops": 0.015,
+        "dropsByRarity": {
+          "uncommon": 1,
+          "common": 2
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_10",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 106.82258333333526,
+        "avgLevel": 4.405,
+        "avgKills": 33.525,
+        "avgGold": 23.075,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "crypt_obsidian",
+        "profile": "P1",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 71.1645833333306,
+        "avgLevel": 2.845,
+        "avgKills": 10.59,
+        "avgGold": 9.655,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      }
+    ]
+  },
+  {
+    "profile": "P2",
+    "runs": 200,
+    "seed": 1,
+    "skill": "bom",
+    "draft": "smart",
+    "stages": [
+      {
+        "stageId": "training_1",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 150.53291666667837,
+        "avgLevel": 5,
+        "avgKills": 54,
+        "avgGold": 58,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_2",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 151.41216666667916,
+        "avgLevel": 5,
+        "avgKills": 58,
+        "avgGold": 60,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_3",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 185.38758333337307,
+        "avgLevel": 6,
+        "avgKills": 75.095,
+        "avgGold": 73.095,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "rare": 14,
+          "common": 142,
+          "uncommon": 44
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_1",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 189.4268333333762,
+        "avgLevel": 6,
+        "avgKills": 79,
+        "avgGold": 71,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 156,
+          "uncommon": 30,
+          "rare": 14
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_2",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 190.15383333337672,
+        "avgLevel": 6,
+        "avgKills": 83,
+        "avgGold": 73,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 155,
+          "uncommon": 32,
+          "rare": 13
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_3",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 191.6696666667112,
+        "avgLevel": 7,
+        "avgKills": 87,
+        "avgGold": 87.73,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 156,
+          "uncommon": 36,
+          "rare": 8
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_4",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 194.594750000047,
+        "avgLevel": 7.445,
+        "avgKills": 90,
+        "avgGold": 94.65,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 147,
+          "uncommon": 43,
+          "rare": 10
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_5",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 0.665,
+        "avgTimeSec": 305.354250000051,
+        "avgLevel": 10.695,
+        "avgKills": 154.465,
+        "avgGold": 149.51,
+        "avgDrops": 0.935,
+        "dropsByRarity": {
+          "uncommon": 37,
+          "common": 138,
+          "rare": 12
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_6",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 0.97,
+        "avgTimeSec": 196.99641666671553,
+        "avgLevel": 7.965,
+        "avgKills": 94.38,
+        "avgGold": 100.955,
+        "avgDrops": 0.97,
+        "dropsByRarity": {
+          "common": 142,
+          "uncommon": 40,
+          "rare": 12
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_7",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 0.975,
+        "avgTimeSec": 197.2842500000489,
+        "avgLevel": 7.995,
+        "avgKills": 99.19,
+        "avgGold": 106.185,
+        "avgDrops": 0.975,
+        "dropsByRarity": {
+          "common": 150,
+          "uncommon": 32,
+          "rare": 13
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_8",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 0.6,
+        "avgTimeSec": 198.1701666667165,
+        "avgLevel": 8.525,
+        "avgKills": 110.88,
+        "avgGold": 102.7,
+        "avgDrops": 0.6,
+        "dropsByRarity": {
+          "uncommon": 22,
+          "rare": 9,
+          "common": 89
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_9",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 0.715,
+        "avgTimeSec": 198.0278333333834,
+        "avgLevel": 8.83,
+        "avgKills": 118.99,
+        "avgGold": 112.225,
+        "avgDrops": 0.715,
+        "dropsByRarity": {
+          "common": 113,
+          "uncommon": 22,
+          "rare": 8
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_10",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 0.01,
+        "avgTimeSec": 275.6201666666891,
+        "avgLevel": 10.275,
+        "avgKills": 165.97,
+        "avgGold": 128.64,
+        "avgDrops": 0.01,
+        "dropsByRarity": {
+          "common": 2
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "crypt_obsidian",
+        "profile": "P2",
+        "runs": 200,
+        "winRate": 0,
+        "avgTimeSec": 117.49800000000279,
+        "avgLevel": 5.68,
+        "avgKills": 36.83,
+        "avgGold": 43.765,
+        "avgDrops": 0.005,
+        "dropsByRarity": {
+          "common": 1
+        },
+        "timeouts": 0
+      }
+    ]
+  },
+  {
+    "profile": "P3",
+    "runs": 200,
+    "seed": 1,
+    "skill": "bom",
+    "draft": "smart",
+    "stages": [
+      {
+        "stageId": "training_1",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 150.0633333333446,
+        "avgLevel": 5,
+        "avgKills": 54,
+        "avgGold": 62,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_2",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 150.89400000001197,
+        "avgLevel": 5,
+        "avgKills": 58,
+        "avgGold": 64,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_3",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 183.08400000003786,
+        "avgLevel": 6,
+        "avgKills": 75.005,
+        "avgGold": 79.005,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 148,
+          "uncommon": 37,
+          "rare": 15
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_1",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 184.75383333337248,
+        "avgLevel": 6,
+        "avgKills": 79,
+        "avgGold": 76,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 140,
+          "uncommon": 45,
+          "rare": 15
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_2",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 185.4665000000397,
+        "avgLevel": 6,
+        "avgKills": 83,
+        "avgGold": 79,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "rare": 15,
+          "common": 139,
+          "uncommon": 46
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_3",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 184.924416666706,
+        "avgLevel": 7,
+        "avgKills": 87,
+        "avgGold": 95.165,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 148,
+          "uncommon": 42,
+          "rare": 10
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_4",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 187.62766666670817,
+        "avgLevel": 7.475,
+        "avgKills": 90,
+        "avgGold": 103.38,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "uncommon": 29,
+          "common": 163,
+          "rare": 8
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_5",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 283.363500000071,
+        "avgLevel": 10.925,
+        "avgKills": 151.595,
+        "avgGold": 177.385,
+        "avgDrops": 1.385,
+        "dropsByRarity": {
+          "common": 224,
+          "rare": 13,
+          "uncommon": 40
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_6",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 189.22625000004274,
+        "avgLevel": 8,
+        "avgKills": 95,
+        "avgGold": 112.055,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "uncommon": 39,
+          "common": 150,
+          "rare": 11
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_7",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 189.31650000004282,
+        "avgLevel": 8.045,
+        "avgKills": 100,
+        "avgGold": 117.61,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 153,
+          "uncommon": 32,
+          "rare": 15
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_8",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 197.21158333338226,
+        "avgLevel": 9.335,
+        "avgKills": 135.345,
+        "avgGold": 143.675,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 145,
+          "rare": 15,
+          "uncommon": 40
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_9",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 195.91058333338137,
+        "avgLevel": 9.715,
+        "avgKills": 140.37,
+        "avgGold": 149.17,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "uncommon": 31,
+          "common": 154,
+          "rare": 15
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_10",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 0.935,
+        "avgTimeSec": 390.5597499999734,
+        "avgLevel": 14.005,
+        "avgKills": 270.37,
+        "avgGold": 275.745,
+        "avgDrops": 1.28,
+        "dropsByRarity": {
+          "common": 192,
+          "uncommon": 51,
+          "rare": 13
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "crypt_obsidian",
+        "profile": "P3",
+        "runs": 200,
+        "winRate": 0.595,
+        "avgTimeSec": 294.7485000000306,
+        "avgLevel": 15.885,
+        "avgKills": 216.55,
+        "avgGold": 350.33,
+        "avgDrops": 1.575,
+        "dropsByRarity": {
+          "common": 253,
+          "rare": 21,
+          "uncommon": 41
+        },
+        "timeouts": 0
+      }
+    ]
+  },
+  {
+    "profile": "P4",
+    "runs": 200,
+    "seed": 1,
+    "skill": "bom",
+    "draft": "smart",
+    "stages": [
+      {
+        "stageId": "training_1",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 150.02650000001114,
+        "avgLevel": 5,
+        "avgKills": 54,
+        "avgGold": 65,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_2",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 150.61950000001167,
+        "avgLevel": 5,
+        "avgKills": 58,
+        "avgGold": 68,
+        "avgDrops": 0,
+        "dropsByRarity": {},
+        "timeouts": 0
+      },
+      {
+        "stageId": "training_3",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 182.38991666670384,
+        "avgLevel": 6,
+        "avgKills": 75,
+        "avgGold": 85,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 139,
+          "uncommon": 46,
+          "rare": 15
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_1",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 183.96608333337167,
+        "avgLevel": 6,
+        "avgKills": 79,
+        "avgGold": 82,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 154,
+          "rare": 12,
+          "uncommon": 34
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_2",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 184.7461666667058,
+        "avgLevel": 6,
+        "avgKills": 83,
+        "avgGold": 84,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 145,
+          "uncommon": 42,
+          "rare": 13
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_3",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 184.7165833333725,
+        "avgLevel": 7,
+        "avgKills": 87,
+        "avgGold": 102.645,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "rare": 18,
+          "uncommon": 34,
+          "common": 148
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_4",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 186.79583333337402,
+        "avgLevel": 7.495,
+        "avgKills": 90,
+        "avgGold": 111.825,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 153,
+          "uncommon": 36,
+          "rare": 11
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_5",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 277.7332500000761,
+        "avgLevel": 10.74,
+        "avgKills": 148.665,
+        "avgGold": 190.125,
+        "avgDrops": 1.465,
+        "dropsByRarity": {
+          "common": 231,
+          "uncommon": 48,
+          "rare": 14
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_6",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 186.99016666670764,
+        "avgLevel": 8,
+        "avgKills": 95,
+        "avgGold": 121.47,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 143,
+          "uncommon": 45,
+          "rare": 12
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_7",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 187.8399166667084,
+        "avgLevel": 8.02,
+        "avgKills": 100,
+        "avgGold": 126.775,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 152,
+          "uncommon": 34,
+          "rare": 14
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_8",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 194.47983333338013,
+        "avgLevel": 9.405,
+        "avgKills": 135.73,
+        "avgGold": 157.485,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "uncommon": 45,
+          "common": 146,
+          "rare": 9
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_9",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 1,
+        "avgTimeSec": 192.9336666667123,
+        "avgLevel": 9.715,
+        "avgKills": 140.85,
+        "avgGold": 163.13,
+        "avgDrops": 1,
+        "dropsByRarity": {
+          "common": 154,
+          "uncommon": 34,
+          "rare": 12
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "forest_10",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 0.995,
+        "avgTimeSec": 379.05916666665064,
+        "avgLevel": 14.055,
+        "avgKills": 271.4,
+        "avgGold": 307.215,
+        "avgDrops": 1.42,
+        "dropsByRarity": {
+          "common": 211,
+          "uncommon": 53,
+          "rare": 20
+        },
+        "timeouts": 0
+      },
+      {
+        "stageId": "crypt_obsidian",
+        "profile": "P4",
+        "runs": 200,
+        "winRate": 0.915,
+        "avgTimeSec": 326.0606666666952,
+        "avgLevel": 17.745,
+        "avgKills": 255.045,
+        "avgGold": 472.27,
+        "avgDrops": 2.24,
+        "dropsByRarity": {
+          "common": 360,
+          "uncommon": 66,
+          "rare": 22
+        },
+        "timeouts": 0
+      }
+    ]
+  }
+]

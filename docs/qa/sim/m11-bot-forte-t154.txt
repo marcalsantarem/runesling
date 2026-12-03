@@ -1,0 +1,85 @@
+Bot de balanceamento — perfil P0, 200 partidas/fase, seed 1, habilidade bom, Draft smart
+fase              vitória  tempo(s)  nível  abates   ouro  itens  raridades
+training_1           100%       155    5.0      54     54   0.00  
+training_2           100%       161    5.0      58     56   0.00  
+training_3           100%       203    6.0      77     69   1.00  uncommon:37 common:154 rare:9
+forest_1               3%       104    2.1      14      7   0.03  uncommon:1 common:5
+forest_2               2%        98    2.0      12      6   0.01  common:2 uncommon:1
+forest_3               0%        78    1.2       4      2   0.00  
+forest_4               0%        67    1.1       2      1   0.00  
+forest_5               0%        66    1.0       2      1   0.00  
+forest_6               0%        63    1.0       0      0   0.00  
+forest_7               0%        54    1.0       0      0   0.00  
+forest_8               0%        52    1.0       0      0   0.00  
+forest_9               0%        51    1.0       0      0   0.00  
+forest_10              0%        50    1.0       0      0   0.00  
+crypt_obsidian         0%        44    1.0       0      0   0.00  
+
+Bot de balanceamento — perfil P1, 200 partidas/fase, seed 1, habilidade bom, Draft smart
+fase              vitória  tempo(s)  nível  abates   ouro  itens  raridades
+training_1           100%       151    5.0      54     54   0.00  
+training_2           100%       153    5.0      58     56   0.00  
+training_3           100%       189    6.0      75     68   1.00  common:159 uncommon:31 rare:10
+forest_1             100%       197    6.0      79     66   1.00  common:145 uncommon:42 rare:13
+forest_2              99%       199    6.0      83     67   0.99  common:136 uncommon:45 rare:17
+forest_3              99%       198    7.0      87     80   0.99  common:147 rare:13 uncommon:38
+forest_4              96%       203    7.3      88     84   0.96  common:149 rare:7 uncommon:36
+forest_5               7%       294    9.5     136     93   0.09  uncommon:2 common:15 rare:1
+forest_6              42%       165    6.2      65     55   0.42  common:61 rare:6 uncommon:17
+forest_7              32%       155    6.0      62     51   0.32  rare:2 common:51 uncommon:11
+forest_8               2%       130    5.3      47     32   0.02  common:1 rare:1 uncommon:2
+forest_9               2%       111    4.6      38     26   0.01  uncommon:1 common:2
+forest_10              0%       107    4.4      34     23   0.00  
+crypt_obsidian         0%        71    2.8      11     10   0.00  
+
+Bot de balanceamento — perfil P2, 200 partidas/fase, seed 1, habilidade bom, Draft smart
+fase              vitória  tempo(s)  nível  abates   ouro  itens  raridades
+training_1           100%       151    5.0      54     58   0.00  
+training_2           100%       151    5.0      58     60   0.00  
+training_3           100%       185    6.0      75     73   1.00  rare:14 common:142 uncommon:44
+forest_1             100%       189    6.0      79     71   1.00  common:156 uncommon:30 rare:14
+forest_2             100%       190    6.0      83     73   1.00  common:155 uncommon:32 rare:13
+forest_3             100%       192    7.0      87     88   1.00  common:156 uncommon:36 rare:8
+forest_4             100%       195    7.4      90     95   1.00  common:147 uncommon:43 rare:10
+forest_5              67%       305   10.7     154    150   0.94  uncommon:37 common:138 rare:12
+forest_6              97%       197    8.0      94    101   0.97  common:142 uncommon:40 rare:12
+forest_7              98%       197    8.0      99    106   0.97  common:150 uncommon:32 rare:13
+forest_8              60%       198    8.5     111    103   0.60  uncommon:22 rare:9 common:89
+forest_9              72%       198    8.8     119    112   0.71  common:113 uncommon:22 rare:8
+forest_10              1%       276   10.3     166    129   0.01  common:2
+crypt_obsidian         0%       117    5.7      37     44   0.01  common:1
+
+Bot de balanceamento — perfil P3, 200 partidas/fase, seed 1, habilidade bom, Draft smart
+fase              vitória  tempo(s)  nível  abates   ouro  itens  raridades
+training_1           100%       150    5.0      54     62   0.00  
+training_2           100%       151    5.0      58     64   0.00  
+training_3           100%       183    6.0      75     79   1.00  common:148 uncommon:37 rare:15
+forest_1             100%       185    6.0      79     76   1.00  common:140 uncommon:45 rare:15
+forest_2             100%       185    6.0      83     79   1.00  rare:15 common:139 uncommon:46
+forest_3             100%       185    7.0      87     95   1.00  common:148 uncommon:42 rare:10
+forest_4             100%       188    7.5      90    103   1.00  uncommon:29 common:163 rare:8
+forest_5             100%       283   10.9     152    177   1.39  common:224 rare:13 uncommon:40
+forest_6             100%       189    8.0      95    112   1.00  uncommon:39 common:150 rare:11
+forest_7             100%       189    8.0     100    118   1.00  common:153 uncommon:32 rare:15
+forest_8             100%       197    9.3     135    144   1.00  common:145 rare:15 uncommon:40
+forest_9             100%       196    9.7     140    149   1.00  uncommon:31 common:154 rare:15
+forest_10             94%       391   14.0     270    276   1.28  common:192 uncommon:51 rare:13
+crypt_obsidian        60%       295   15.9     217    350   1.57  common:253 rare:21 uncommon:41
+
+Bot de balanceamento — perfil P4, 200 partidas/fase, seed 1, habilidade bom, Draft smart
+fase              vitória  tempo(s)  nível  abates   ouro  itens  raridades
+training_1           100%       150    5.0      54     65   0.00  
+training_2           100%       151    5.0      58     68   0.00  
+training_3           100%       182    6.0      75     85   1.00  common:139 uncommon:46 rare:15
+forest_1             100%       184    6.0      79     82   1.00  common:154 rare:12 uncommon:34
+forest_2             100%       185    6.0      83     84   1.00  common:145 uncommon:42 rare:13
+forest_3             100%       185    7.0      87    103   1.00  rare:18 uncommon:34 common:148
+forest_4             100%       187    7.5      90    112   1.00  common:153 uncommon:36 rare:11
+forest_5             100%       278   10.7     149    190   1.47  common:231 uncommon:48 rare:14
+forest_6             100%       187    8.0      95    121   1.00  common:143 uncommon:45 rare:12
+forest_7             100%       188    8.0     100    127   1.00  common:152 uncommon:34 rare:14
+forest_8             100%       194    9.4     136    157   1.00  uncommon:45 common:146 rare:9
+forest_9             100%       193    9.7     141    163   1.00  common:154 uncommon:34 rare:12
+forest_10            100%       379   14.1     271    307   1.42  common:211 uncommon:53 rare:20
+crypt_obsidian        92%       326   17.7     255    472   2.24  common:360 uncommon:66 rare:22
+

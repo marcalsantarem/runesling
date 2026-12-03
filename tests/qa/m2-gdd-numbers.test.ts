@@ -107,7 +107,7 @@ describe('QA M2 — GDD §4 (perks e fórmula)', () => {
 describe('QA M2 — GDD §5.1 (talentos)', () => {
   it('Custo(L) = C_base + L·ΔC e nível máximo da tabela', () => {
     const t: Record<string, [number, number, number, number]> = {
-      atk: [10, 25, 24, 1], hp: [10, 20, 22, 2], balls: [2, 300, 300, 1], crit: [8, 30, 28, 0.05], gold: [6, 35, 28, 0.0675], // T-141; balls: decisão 124
+      atk: [10, 25, 24, 1], hp: [10, 20, 22, 2], balls: [2, 300, 300, 1], crit: [8, 30, 28, 0.05], gold: [6, 35, 28, 0.075], // T-141 (perLevel T-153); balls: decisão 124
     };
     for (const [id, [max, base, step, per]] of Object.entries(t)) {
       const d = data.talents[id]!;
