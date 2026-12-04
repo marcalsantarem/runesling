@@ -224,4 +224,4 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-158 | (BRF-149) Auto-play: botão AUTO no HUD (só em fase vencida), estado lembrado, arrastar desliga, aviso da runa escolhida (decisão 129) (tam. P) | M11 | AG02 | feita |
 | T-159 | (BRF-150) Velocidade 4× no botão de velocidade (1× → 2× → 4×) (decisão 130) (tam. P) | M11 | AG01 | em andamento |
 | T-160 | (BRF-151) Velocidades por desbloqueio: 2× em fase vencida, 4× em capítulo concluído, mensagens no Fim de run (decisão 131) (tam. P) | M11 | AG02 | a fazer (depois da T-159) |
-| T-161 | (BRF-152) Botão temporário "Save máximo" no menu: lendários de fogo, talentos no máximo, todas as fases vencidas (decisão 133; remover antes do M15) (tam. P) | M11 | AG04 | a fazer |
+| T-161 | (BRF-152) Botão temporário "Save máximo" no menu: lendários de fogo, talentos no máximo, todas as fases vencidas (decisão 133; remover antes do M15) (tam. P) | M11 | AG04 | em andamento |
