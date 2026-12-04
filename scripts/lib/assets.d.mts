@@ -22,7 +22,9 @@ export interface ResolvedItem {
   eraseHaze: { dist: number; top?: number; open?: number } | null;
   despill: number | null;
   seamless: { blend?: number } | null;
-  rim: { frame?: boolean } | null;
+  rim: { frame?: boolean; innerGamma?: number; inner?: number } | null;
+  fit: { rotate?: number; width?: number; height?: number } | null;
+  gamma: number | null;
   nineSlice: [number, number, number, number] | null;
   margin: number;
   trimGroup: string | null;
@@ -74,6 +76,8 @@ export function cutAll(
   opts?: { force?: boolean },
   log?: Logger,
 ): Promise<{ cut: string[]; copied: string[]; skipped: string[]; missing: string[] }>;
+export function normalizeFit(input: Buffer | string, fit: { rotate?: number; width?: number; height?: number }): Promise<Buffer>;
+export function applyGamma(input: Buffer | string, gamma: number): Promise<Buffer>;
 export function normalizeSprite(
   input: Buffer | string,
   size: number,

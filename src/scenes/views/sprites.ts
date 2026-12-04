@@ -117,3 +117,61 @@ export function floorTextureFor(textures: TextureLookup, floorTile: string | und
 export function tileScaleFor(textureWidth: number, worldWidth: number): number {
   return textureWidth <= 0 ? 1 : worldWidth / textureWidth;
 }
+
+// ---------- Elementos de arena (M12, decisão 139; arte T-164 lote 4) ----------
+
+/** Trechos de parede: arte já na vertical, mesma espessura (48 px) nas três; pontas não esticam. */
+export const FRAME_WALL = {
+  bumper: 'wall_bumper',
+  multiply: 'wall_multiplier',
+  boost: 'wall_accelerator',
+} as const;
+/** Altura (px do quadro) de cada ponta de ferro das paredes; o miolo entre elas se repete. */
+export const WALL_CAP_PX: { readonly [frame: string]: number } = {
+  wall_bumper: 13,
+  wall_multiplier: 16,
+  wall_accelerator: 11,
+};
+export const FRAME_RAIL = 'obstacle_bumper_rail';
+export const FRAME_CRATE = 'obstacle_crate';
+export const FRAME_CRATE_BROKEN = 'obstacle_crate_broken';
+export const FRAME_ROCK = 'obstacle_rock';
+export const FRAME_PORTAL_A = 'obstacle_portal_a';
+export const FRAME_PORTAL_B = 'obstacle_portal_b';
+
+/** Chão da fase por cena (o `ArenaView` registra; as views de obstáculo escolhem a arte do capítulo). */
+const arenaFloors = new WeakMap<object, string>();
+export function rememberArenaFloor(scene: object, floorTile: string | undefined): void {
+  if (floorTile) arenaFloors.set(scene, floorTile);
+  else arenaFloors.delete(scene);
+}
+export function arenaFloorOf(scene: object): string | undefined {
+  return arenaFloors.get(scene);
+}
+
+/** Variante de cenário: Mata Sombria (Cap. 2, `floor_darkwood`) ou Campo das Gosmas (Cap. 1 e reserva). */
+export function obstacleTheme(floorTile: string | undefined): 'slime' | 'darkwood' {
+  return floorTile === 'floor_darkwood' ? 'darkwood' : 'slime';
+}
+
+/** Frame do obstáculo do cenário pela `kind` e pelo capítulo; kind desconhecido = pedra. */
+export function obstacleFrame(kind: string, floorTile: string | undefined): string {
+  const theme = obstacleTheme(floorTile);
+  if (kind === 'log') return `obstacle_log_${theme}`;
+  if (kind === 'bush') return `obstacle_bush_${theme}`;
+  return FRAME_ROCK;
+}
+
+/**
+ * Corpo do sprite que coincide com a colisão (px do quadro). Fora dele é enfeite que passa da
+ * hitbox (galhos secos do tronco da Mata, musgo do tronco das Gosmas). Sem entrada: o quadro inteiro.
+ */
+export const FRAME_BODY: { readonly [frame: string]: FrameBox } = {
+  obstacle_log_slime: { x: 0, y: 10, w: 256, h: 74 },
+  obstacle_log_darkwood: { x: 6, y: 28, w: 244, h: 68 },
+};
+
+/** Caixa do corpo de `frame` (ou o quadro inteiro `frameW`×`frameH`). */
+export function frameBody(frame: string, frameW: number, frameH: number): FrameBox {
+  return FRAME_BODY[frame] ?? { x: 0, y: 0, w: frameW, h: frameH };
+}

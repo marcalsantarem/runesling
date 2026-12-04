@@ -1514,7 +1514,7 @@ Generate one square 1:1 image. old pack leader wolf bust, battle-scarred dark gr
 
 **Elementos de arena dos Cap. 1 e 2 (M12, T-173, decisão 139)**
 
-> Escrito à mão (BRF-161), mesmo formato dos obstáculos da seção 2. O dono gera e envia; até lá o jogo usa placeholders. Anexe `art-source/anchors/medallion_anchor.png` em todos. Chaves propostas (ainda não estão no manifesto nem em `src/data/`). Cor = mecânica: ciano bumper, ouro multiplica, magma acelera, violeta/esmeralda o par de portais; cenário em tons naturais escuros. Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`.
+> Escrito à mão (BRF-161), mesmo formato dos obstáculos da seção 2. Anexe `art-source/anchors/medallion_anchor.png` em todos. Processados na T-164 lote 4: chaves no manifesto (atlas `enemies`), ligadas nas views de arena (desenho procedural só sem o atlas). Cor = mecânica: ciano bumper, ouro multiplica, magma acelera, violeta/esmeralda o par de portais; cenário em tons naturais escuros. Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`.
 
 **Ordem para gerar:** 1. `wall_bumper` · 2. `wall_multiplier` · 3. `wall_accelerator` · 4. `obstacle_bumper_rail` · 5. `obstacle_crate` · 6. `obstacle_crate_broken` · 7. `obstacle_log_slime` · 8. `obstacle_log_darkwood` · 9. `obstacle_rock` · 10. `obstacle_bush_slime` · 11. `obstacle_bush_darkwood` · 12. `obstacle_portal_a` · 13. `obstacle_portal_b`
 
@@ -1523,7 +1523,7 @@ Generate one square 1:1 image. old pack leader wolf bust, battle-scarred dark gr
 - Arquivo a devolver: `art-source/raw/obstacles/wall_bumper.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: magenta · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` girado para a vertical (48 px de espessura), `despill` 12; pontas fixas e miolo repetido no jogo)
 - Parede-bumper: trecho de parede encaixável que funciona como bumper (ativa a Sobrecarga Rúnica). Ciano = mesmo código do `obstacle_bumper_rune`.
 
 ```text
@@ -1535,7 +1535,7 @@ Generate one square 1:1 image. horizontal runic bumper wall segment, wide flat p
 - Arquivo a devolver: `art-source/raw/obstacles/wall_multiplier.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: magenta · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` girado para a vertical (48 px de espessura), `despill` 12; pontas fixas e miolo repetido no jogo)
 - Parede multiplicadora: o orbe que bate se multiplica. Ouro = mesmo código do `obstacle_ring_multiplier`.
 
 ```text
@@ -1547,7 +1547,7 @@ Generate one square 1:1 image. horizontal golden multiplier wall segment, wide f
 - Arquivo a devolver: `art-source/raw/obstacles/wall_accelerator.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` girado para a vertical (48 px de espessura; chevrons para cima); pontas fixas e miolo repetido no jogo)
 - Parede aceleradora: o orbe sai mais rápido. Magma, com setas (chevrons) apontando para fora da face.
 
 ```text
@@ -1559,7 +1559,7 @@ Generate one square 1:1 image. horizontal accelerator wall segment, wide flat pr
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_bumper_rail.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` (32 px de espessura), `removeEnclosedBg` nos vãos; trilho sob o bumper que se move)
 - Bumper que se move: reaproveita o `obstacle_bumper_rune` em cima deste trilho (o movimento é código). Só o trilho é novo.
 
 ```text
@@ -1571,7 +1571,7 @@ Generate one square 1:1 image. long straight horizontal iron rail track for a mo
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_crate.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 160 px; ajustado ao retângulo do caixote)
 - Caixote inteiro (quebrável).
 
 ```text
@@ -1583,7 +1583,7 @@ Generate one square 1:1 image. square wooden crate seen from above, dark weather
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_crate_broken.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 160 px; aparece depois do 1º golpe e some ao quebrar)
 - Caixote quebrado (resto no chão depois do golpe). Mesmo caixote da 5.25, aberto.
 
 ```text
@@ -1595,7 +1595,7 @@ Generate one square 1:1 image. the same square wooden crate seen from above but 
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_log_slime.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 256 px; Cap. 1)
 - Tronco caído do Campo das Gosmas: madeira mais clara, musgo e gosma verde.
 
 ```text
@@ -1607,7 +1607,7 @@ Generate one square 1:1 image. fallen tree log seen from above, horizontal, wide
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_log_darkwood.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 256 px, `removeEnclosedBg`, clareado na esteira (`gamma` 0.75); galhos passam da colisão; Cap. 2)
 - Tronco caído da Mata Sombria: mais escuro, frio e com raízes.
 
 ```text
@@ -1619,7 +1619,7 @@ Generate one square 1:1 image. fallen tree log seen from above, horizontal, wide
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_rock.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px; os dois capítulos)
 - Pedra: serve aos dois capítulos (cinza neutro).
 
 ```text
@@ -1631,7 +1631,7 @@ Generate one square 1:1 image. one large rounded boulder seen from above, grey s
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_bush_slime.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px; Cap. 1)
 - Arbusto do Campo das Gosmas: verde vivo e redondo.
 
 ```text
@@ -1643,7 +1643,7 @@ Generate one square 1:1 image. round leafy bush seen from above, dense rounded c
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_bush_darkwood.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px, `removeEnclosedBg` entre os espinhos, clareado na esteira (`gamma` 0.8); Cap. 2)
 - Arbusto da Mata Sombria: espinhoso e escuro.
 
 ```text
@@ -1655,7 +1655,7 @@ Generate one square 1:1 image. dark thorny bramble bush seen from above, tangled
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_portal_a.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px, miolo clareado (`rim: { innerGamma: 0.65, inner: 0.7 }` + `gamma` 0.85))
 - Portal de teleporte, entrada A (violeta). O par se lê pela cor diferente; a energia girando é WebGL.
 
 ```text
@@ -1667,7 +1667,7 @@ Generate one square 1:1 image. circular teleport portal seen from above, ornate 
 - Arquivo a devolver: `art-source/raw/obstacles/obstacle_portal_b.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 192 px
-- Situação: **a gerar**
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px, miolo clareado (`rim: { innerGamma: 0.65, inner: 0.7 }` + `gamma` 0.85))
 - Portal de teleporte, saída B (esmeralda). Mesmo aro do A, só muda a cor.
 
 ```text

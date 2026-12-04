@@ -2,7 +2,15 @@ import Phaser from 'phaser';
 import type { RandomSource } from '../../match/rng';
 import { dashedPolyline, ensureCanvasTexture, glowTexture } from './draw';
 import { COLOR } from './palette';
-import { FLOOR_TILE_WORLD, floorTextureFor, hasTexture, TEX_WALL_TRIM, tileScaleFor, WALL_TRIM_WORLD } from './sprites';
+import {
+  FLOOR_TILE_WORLD,
+  floorTextureFor,
+  hasTexture,
+  rememberArenaFloor,
+  TEX_WALL_TRIM,
+  tileScaleFor,
+  WALL_TRIM_WORLD,
+} from './sprites';
 
 const GRID = 45;
 const TORCHES: readonly (readonly [number, number])[] = [
@@ -46,6 +54,7 @@ export class ArenaView {
     floorTile?: string,
   ) {
     this.height = height;
+    rememberArenaFloor(scene, floorTile);
     const floorKey = floorTextureFor(scene.textures, floorTile);
     if (hasTexture(scene.textures, floorKey)) this.addFloor(scene, width, height, res, floorKey);
     else this.addProceduralBg(scene, width, height, res);

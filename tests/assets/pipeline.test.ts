@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  applyGamma,
   buildAll,
   cutAll,
   cleanRim,
@@ -13,6 +14,7 @@ import {
   ingest,
   loadManifest,
   makeSeamless,
+  normalizeFit,
   normalizeSprite,
   normalizeUiPiece,
   packAtlas,
@@ -250,6 +252,61 @@ describe('padronização', () => {
       expect(by(k).rim, k).toEqual({});
     for (const k of ['boss_training_dummy', 'boss_gravedigger', 'miniboss_slime', 'miniboss_mushroom'])
       expect(by(k).rim, k).toEqual({ frame: true });
+  });
+
+  it('normalizeFit (T-164 lote 4): trim, giro e espessura fixa, sem margem', async () => {
+    // barra horizontal 300×60 com ponta esquerda vermelha, fora do centro
+    const shape = '<rect x="40" y="150" width="300" height="60" fill="#345"/><rect x="40" y="150" width="20" height="60" fill="#c00"/>';
+    const cut = await cutBackground(await synth({ bg: '#ffffff', shape, blur: 0.3 }), { bgColor: 'white' });
+    const out = await rgba(await normalizeFit(cut, { rotate: -90, width: 48 }));
+    expect(out.info.width).toBe(48);
+    expect(Math.abs(out.info.height - 240)).toBeLessThanOrEqual(2);
+    expect(out.px(1, 1)[3]).toBeGreaterThan(200); // conteúdo encosta no quadro
+    const end = out.px(24, out.info.height - 3); // −90°: a ponta esquerda vai para baixo
+    expect(end[0]).toBeGreaterThan(150);
+    expect(end[2]).toBeLessThan(80);
+    const flat = await rgba(await normalizeFit(cut, { height: 30 }));
+    expect([flat.info.width, flat.info.height]).toEqual([150, 30]);
+  });
+
+  it('applyGamma: clareia os escuros e mantém o alfa', async () => {
+    const raw = Buffer.from([40, 40, 40, 255, 200, 200, 200, 0]);
+    const img = await sharp(raw, { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer();
+    const out = await rgba(await applyGamma(img, 0.75));
+    expect(out.px(0, 0)[0]).toBeGreaterThan(55);
+    expect(out.px(0, 0)[3]).toBe(255);
+    expect(out.px(1, 0)[3]).toBe(0);
+  });
+
+  it('manifesto e atlas reais: 13 elementos de arena (T-164 lote 4, decisão 139)', () => {
+    const root = fileURLToPath(new URL('../..', import.meta.url));
+    const { items } = loadManifest(resolvePaths({ root }));
+    const keys = [
+      'wall_bumper', 'wall_multiplier', 'wall_accelerator', 'obstacle_bumper_rail', 'obstacle_crate', 'obstacle_crate_broken',
+      'obstacle_log_slime', 'obstacle_log_darkwood', 'obstacle_rock', 'obstacle_bush_slime', 'obstacle_bush_darkwood',
+      'obstacle_portal_a', 'obstacle_portal_b',
+    ];
+    const by = (k: string) => items.find((i) => i.key === k)!;
+    const atlas = JSON.parse(readFileSync(join(root, 'public/assets/atlases/enemies.json'), 'utf8')) as PhaserAtlas;
+    for (const k of keys) {
+      expect(by(k)?.atlas, k).toBe('enemies');
+      expect(existsSync(by(k).raw), k).toBe(true);
+      expect(atlas.frames[k], k).toBeDefined();
+    }
+    expect(by('wall_bumper').bgColor).toBe('magenta');
+    expect(by('wall_multiplier').bgColor).toBe('magenta');
+    expect(by('wall_accelerator').bgColor).toBe('white');
+    // paredes giradas para a vertical, mesma espessura
+    for (const k of ['wall_bumper', 'wall_multiplier', 'wall_accelerator']) {
+      expect(by(k).fit, k).toEqual({ rotate: -90, width: 48 });
+      expect(atlas.frames[k]!.frame.w, k).toBe(48);
+      expect(atlas.frames[k]!.frame.h, k).toBeGreaterThan(48);
+    }
+    expect(by('obstacle_log_darkwood').gamma).toBeLessThan(1);
+    expect(by('obstacle_bush_darkwood').gamma).toBeLessThan(1);
+    expect(by('obstacle_portal_a').rim?.innerGamma).toBeLessThan(1);
+    expect(by('obstacle_portal_b').rim?.innerGamma).toBeLessThan(1);
+    for (const k of ['obstacle_rock', 'obstacle_bush_slime', 'obstacle_portal_a']) expect(atlas.frames[k]!.frame.w, k).toBe(192);
   });
 
   it('atlas Phaser JSON Hash válido, sem sobreposição, com extrude', async () => {

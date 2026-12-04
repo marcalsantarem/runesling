@@ -500,6 +500,26 @@
         "h": 384
       }
     },
+    "obstacle_bumper_rail": {
+      "frame": {
+        "x": 2,
+        "y": 1830,
+        "w": 322,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 322,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 322,
+        "h": 32
+      }
+    },
     "obstacle_bumper_rune": {
       "frame": {
         "x": 1830,
@@ -520,10 +540,170 @@
         "h": 192
       }
     },
-    "obstacle_pillar_obsidian": {
+    "obstacle_bush_darkwood": {
+      "frame": {
+        "x": 1830,
+        "y": 200,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      }
+    },
+    "obstacle_bush_slime": {
+      "frame": {
+        "x": 1830,
+        "y": 398,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      }
+    },
+    "obstacle_crate": {
       "frame": {
         "x": 2,
-        "y": 1830,
+        "y": 1868,
+        "w": 160,
+        "h": 159
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 159
+      }
+    },
+    "obstacle_crate_broken": {
+      "frame": {
+        "x": 168,
+        "y": 1868,
+        "w": 160,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 156
+      }
+    },
+    "obstacle_log_darkwood": {
+      "frame": {
+        "x": 334,
+        "y": 1824,
+        "w": 256,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 128
+      }
+    },
+    "obstacle_log_slime": {
+      "frame": {
+        "x": 596,
+        "y": 1824,
+        "w": 256,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 93
+      }
+    },
+    "obstacle_pillar_obsidian": {
+      "frame": {
+        "x": 1830,
+        "y": 596,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      }
+    },
+    "obstacle_portal_a": {
+      "frame": {
+        "x": 654,
+        "y": 1568,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      }
+    },
+    "obstacle_portal_b": {
+      "frame": {
+        "x": 852,
+        "y": 1568,
         "w": 192,
         "h": 192
       },
@@ -542,8 +722,8 @@
     },
     "obstacle_ring_multiplier": {
       "frame": {
-        "x": 1830,
-        "y": 200,
+        "x": 858,
+        "y": 1766,
         "w": 192,
         "h": 192
       },
@@ -558,6 +738,86 @@
       "sourceSize": {
         "w": 192,
         "h": 192
+      }
+    },
+    "obstacle_rock": {
+      "frame": {
+        "x": 1044,
+        "y": 794,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      }
+    },
+    "wall_accelerator": {
+      "frame": {
+        "x": 526,
+        "y": 782,
+        "w": 48,
+        "h": 125
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 125
+      }
+    },
+    "wall_bumper": {
+      "frame": {
+        "x": 580,
+        "y": 782,
+        "w": 48,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 168
+      }
+    },
+    "wall_multiplier": {
+      "frame": {
+        "x": 1044,
+        "y": 992,
+        "w": 48,
+        "h": 222
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 222
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 222
       }
     }
   },

@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
 import type { ObstacleDef } from '../../data/types';
 import { COLOR } from './palette';
+import { arenaFloorOf, ATLAS_ENEMIES, circleObstacleScale, frameBody, hasTexture, obstacleFrame, pillarFit } from './sprites';
 
 const HIT_FRAMES = 8;
+/** Tom ciano leve no acerto do sprite (como o pilar). */
+const OBSTACLE_HIT_TINT = 0x9ff3f0;
 
 /** Cor por `kind` (procedural até a arte do capítulo, T-173); kind desconhecido = pedra. */
 const KIND_COLOR: { readonly [kind: string]: { readonly fill: number; readonly rim: number } } = {
@@ -11,22 +14,59 @@ const KIND_COLOR: { readonly [kind: string]: { readonly fill: number; readonly r
   bush: { fill: COLOR.emerald, rim: COLOR.emerald },
 };
 
-/** Obstáculo do cenário (T-172): círculo, cápsula ou retângulo girado; arbusto translúcido (só freia). */
+/**
+ * Obstáculo do cenário (T-172): círculo, cápsula ou retângulo girado.
+ * Com o atlas (T-164): arte pela `kind` e pelo capítulo (tronco/arbusto das Gosmas ou da Mata, pedra
+ * única); o corpo do sprite cobre a colisão e os enfeites (galhos) passam dela. Sem o atlas:
+ * desenho procedural, arbusto translúcido (só freia).
+ */
 export class ObstacleView {
-  private readonly g: Phaser.GameObjects.Graphics;
+  private readonly g: Phaser.GameObjects.Graphics | null = null;
+  private readonly img: Phaser.GameObjects.Image | null = null;
   private hit = 0;
 
   constructor(
     scene: Phaser.Scene,
     private readonly o: ObstacleDef,
   ) {
+    const frame = obstacleFrame(o.kind, arenaFloorOf(scene));
+    if (hasTexture(scene.textures, ATLAS_ENEMIES, frame)) {
+      this.img = this.addSprite(scene, frame);
+      return;
+    }
     this.g = scene.add.graphics();
     this.draw(false);
   }
 
-  private draw(hit: boolean): void {
+  private addSprite(scene: Phaser.Scene, frame: string): Phaser.GameObjects.Image {
     const o = this.o;
-    const g = this.g;
+    const img = scene.add.image(0, 0, ATLAS_ENEMIES, frame);
+    const fw = img.frame.realWidth;
+    const fh = img.frame.realHeight;
+    if (o.shape === 'circle') return img.setPosition(o.x, o.y).setScale(circleObstacleScale(o.r, fw));
+    // Cápsula = retângulo de comprimento (segmento + 2r) e espessura 2r, girado no ângulo do segmento.
+    const rect =
+      o.shape === 'capsule'
+        ? {
+            x: (o.x1 + o.x2) / 2,
+            y: (o.y1 + o.y2) / 2,
+            w: Math.hypot(o.x2 - o.x1, o.y2 - o.y1) + o.r * 2,
+            h: o.r * 2,
+            a: Math.atan2(o.y2 - o.y1, o.x2 - o.x1),
+          }
+        : { x: o.x, y: o.y, w: o.w, h: o.h, a: (o.angleDeg * Math.PI) / 180 };
+    const fit = pillarFit(rect.w, rect.h, frameBody(frame, fw, fh), fw, fh);
+    return img.setPosition(rect.x, rect.y).setOrigin(fit.originX, fit.originY).setScale(fit.scaleX, fit.scaleY).setRotation(rect.a);
+  }
+
+  private draw(hit: boolean): void {
+    if (this.img) {
+      if (hit) this.img.setTint(OBSTACLE_HIT_TINT);
+      else this.img.clearTint();
+      return;
+    }
+    const o = this.o;
+    const g = this.g!;
     const c = KIND_COLOR[o.kind] ?? KIND_COLOR['rock']!;
     const soft = o.shape === 'circle' && o.brake !== undefined;
     g.clear();

@@ -7,7 +7,15 @@ import {
   FRAME_BUMPER,
   FRAME_PILLAR,
   FRAME_RING,
+  FRAME_ROCK,
+  FRAME_WALL,
+  frameBody,
+  arenaFloorOf,
   hasTexture,
+  obstacleFrame,
+  obstacleTheme,
+  rememberArenaFloor,
+  WALL_CAP_PX,
   MEDALLION_PX,
   medallionScale,
   pillarFit,
@@ -117,5 +125,32 @@ describe('Sprites do M4 — escala', () => {
     expect(medallionScale(17, 0, false)).toBe(1);
     expect(circleObstacleScale(17, 0)).toBe(1);
     expect(tileScaleFor(0, 10)).toBe(1);
+  });
+});
+
+describe('elementos de arena (T-164 lote 4)', () => {
+  it('tronco/arbusto pelo capítulo (chão da fase); pedra única', () => {
+    expect(obstacleTheme('floor_darkwood')).toBe('darkwood');
+    expect(obstacleTheme('floor_slime_field')).toBe('slime');
+    expect(obstacleTheme(undefined)).toBe('slime');
+    expect(obstacleFrame('log', 'floor_slime_field')).toBe('obstacle_log_slime');
+    expect(obstacleFrame('log', 'floor_darkwood')).toBe('obstacle_log_darkwood');
+    expect(obstacleFrame('bush', 'floor_darkwood')).toBe('obstacle_bush_darkwood');
+    expect(obstacleFrame('bush', 'floor_slime_field')).toBe('obstacle_bush_slime');
+    expect(obstacleFrame('rock', 'floor_darkwood')).toBe(FRAME_ROCK);
+    expect(obstacleFrame('???', undefined)).toBe(FRAME_ROCK);
+  });
+
+  it('chão registrado por cena; corpo do tronco menor que o quadro; pontas das paredes', () => {
+    const scene = {};
+    expect(arenaFloorOf(scene)).toBeUndefined();
+    rememberArenaFloor(scene, 'floor_darkwood');
+    expect(arenaFloorOf(scene)).toBe('floor_darkwood');
+    rememberArenaFloor(scene, undefined);
+    expect(arenaFloorOf(scene)).toBeUndefined();
+    expect(frameBody('obstacle_rock', 192, 192)).toEqual({ x: 0, y: 0, w: 192, h: 192 });
+    const log = frameBody('obstacle_log_darkwood', 256, 128);
+    expect(log.h).toBeLessThan(128);
+    for (const f of Object.values(FRAME_WALL)) expect(WALL_CAP_PX[f], f).toBeGreaterThan(0);
   });
 });

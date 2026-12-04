@@ -238,11 +238,11 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-168 | (BRF-156) Texto "ORBES" do menu igual ao "POR TIRO" do HUD; mapa com o Cap. 2 (seleção de capítulo, nome, desbloqueio após o Rei Gosma) (decisão 138) (tam. P) | M12 | AG02 | feita |
 | T-166 | (BRF-157) Dados do Cap. 2: 4 inimigos + 2 chefes em `enemies.json`, capítulo `darkwood` e 10 fases em `stages.json`/`chapters.json` (placeholders de arte), desbloqueio após `forest_10` (depois das T-162 e T-165) (tam. M) | M12 | AG04 | feita (chão provisório floor_forest) |
 | T-167 | (BRF-158) Balanceamento com o bot: Cap. 1 reconferido com as arenas novas e Cap. 2 até o Presa Velha, ~30–40 runs a partir do fim do Cap. 1 (decisões 137 e 139; depois da T-174) (tam. M) | M12 | AG04 | feita |
-| T-164 | (BRF-163) Arte do Cap. 2, lote 1: `floor_darkwood` (clareado) e `enemy_wolf`; os outros lotes conforme o dono enviar (tam. P) | M12 | AG08 | em andamento (inimigos e chefes do Cap. 2 feitos; faltam os elementos de arena) |
+| T-164 | (BRF-163) Arte do Cap. 2, lote 1: `floor_darkwood` (clareado) e `enemy_wolf`; os outros lotes conforme o dono enviar (tam. P) | M12 | AG08 | feita |
 | T-175 | (BRF-164) Linha de mira com os elementos novos de arena (decisão 139) (tam. P) | M12 | AG01 | feita |
 | T-171 | (BRF-159) Elementos de arena 1: parede-bumper (conta como bumper para a Sobrecarga Rúnica), parede multiplicadora, parede aceleradora, bumper que se move (decisão 139) (tam. M) | M12 | AG01 | feita |
 | T-172 | (BRF-160) Elementos de arena 2: caixote quebrável, obstáculos do cenário (tronco, pedra, arbusto: formas novas de colisão) e portal de teleporte (decisão 139; depois da T-171) (tam. M) | M12 | AG01 | feita |
 | T-173 | (BRF-161) Prompts de arte dos elementos de arena (paredes especiais, caixote, tronco, pedra, arbusto, portal) (decisão 139) (tam. P) | M12 | AG08 | feita |
 | T-174 | (BRF-162) 20 arenas (10 do Cap. 1, 10 do Cap. 2) de simples para complexa, ligadas às fases (decisão 139; depois das T-166, T-171 e T-172) (tam. M) | M12 | AG04 | feita |
 | T-169 | Versão 0.13.0 (tam. P) | M12 | AG07 | feita |
-| T-170 | Validação do M12 e tag v0.13.0 (tam. P) | M12 | AG03 + AG00 | a fazer |
+| T-170 | Validação do M12 e tag v0.13.0 (tam. P) | M12 | AG03 + AG00 | em andamento |
