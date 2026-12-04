@@ -294,7 +294,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
       if (aim) {
         const l = run.match.arenaDef.launch;
         const bounces = run.state.previewBounces >= 2 ? 2 : 1;
-        this.aimView.show(l.x, l.y, aim.angle, bounces, d.sx, d.sy, time);
+        this.aimView.show(l.x, l.y, aim.angle, bounces, d.sx, d.sy, time, run.match.engine.getArena());
       } else {
         this.aimView.hide();
       }

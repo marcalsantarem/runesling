@@ -3,6 +3,7 @@
  * TS puro, sem Phaser. A previsão escreve num buffer reutilizável (sem alocação por frame).
  */
 import type { GameData } from '../data/types';
+import type { Arena } from './physicsTypes';
 
 export interface AimConfig {
   /** Margem da trava: −π + m ≤ θ ≤ −m. */
@@ -96,9 +97,12 @@ export function fanAngle(baseAngle: number, i: number, count: number, spread: nu
 }
 
 /**
- * Previsão da trajetória (paredes laterais e teto) com 1 ou 2 quiques.
+ * Previsão da trajetória com 1 ou 2 quiques: paredes laterais e teto e, com `arena`, os elementos dela
+ * (T-175): bumper (posição atual, inclusive o que se move), pilar, caixote inteiro, obstáculo sólido
+ * (pedra, tronco) e trecho de parede-bumper quicam; o arbusto (obstáculo com `brake`) é atravessado;
+ * o portal leva a linha para a outra ponta. O raio do orbe na previsão é `previewMargin`.
  * Escreve pares (x, y) em `out` e retorna o número de pontos. O primeiro ponto é a origem;
- * os seguintes são os quiques e o ponto final.
+ * os seguintes são os quiques e o ponto final. Um par (NaN, NaN) separa a entrada e a saída de um portal.
  */
 export function predictTrajectory(
   x0: number,
@@ -107,42 +111,213 @@ export function predictTrajectory(
   maxBounces: 1 | 2,
   out: Float32Array,
   cfg: Readonly<AimConfig> = DEFAULT_AIM_CONFIG,
+  arena?: Readonly<Arena>,
 ): number {
   const m = cfg.previewMargin;
   const step = cfg.previewStep;
   const right = cfg.worldWidth - m;
   const length = maxBounces === 2 ? cfg.previewLength2 : cfg.previewLength1;
   const cap = out.length >> 1;
-  let vx = Math.cos(angle);
-  let vy = Math.sin(angle);
-  let px = x0;
-  let py = y0;
+  const p = PREVIEW;
+  p.vx = Math.cos(angle);
+  p.vy = Math.sin(angle);
+  p.x = x0;
+  p.y = y0;
   let bounces = 0;
+  let portals = 0;
   let n = 0;
-  n = writePoint(out, n, cap, px, py);
+  n = writePoint(out, n, cap, p.x, p.y);
   for (let s = 0; s < length; s += step) {
-    px += vx * step;
-    py += vy * step;
-    if (px < m || px > right) {
+    p.x += p.vx * step;
+    p.y += p.vy * step;
+    if (p.x < m || p.x > right) {
       bounces++;
       if (bounces > maxBounces) break;
-      vx = -vx;
-      px = Math.max(m, Math.min(right, px));
-      n = writePoint(out, n, cap, px, py);
+      p.vx = -p.vx;
+      p.x = Math.max(m, Math.min(right, p.x));
+      n = writePoint(out, n, cap, p.x, p.y);
     }
-    if (py < m) {
+    if (p.y < m) {
       bounces++;
       if (bounces > maxBounces) break;
-      vy = -vy;
-      py = m;
-      n = writePoint(out, n, cap, px, py);
+      p.vy = -p.vy;
+      p.y = m;
+      n = writePoint(out, n, cap, p.x, p.y);
+    }
+    if (!arena) continue;
+    if (collideElements(p, arena, m)) {
+      bounces++;
+      if (bounces > maxBounces) break;
+      n = writePoint(out, n, cap, p.x, p.y);
+    }
+    if (arena.portals && portals < MAX_PREVIEW_PORTALS && enterPortal(p, arena)) {
+      portals++;
+      n = writePoint(out, n, cap, p.ex, p.ey);
+      n = writePoint(out, n, cap, Number.NaN, Number.NaN);
+      n = writePoint(out, n, cap, p.x, p.y);
     }
   }
   // A ponta final respeita a margem mesmo quando o laço sai por excesso de quiques (QA M2-03).
-  px = Math.max(m, Math.min(right, px));
-  if (py < m) py = m;
-  n = writePoint(out, n, cap, px, py);
+  p.x = Math.max(m, Math.min(right, p.x));
+  if (p.y < m) p.y = m;
+  n = writePoint(out, n, cap, p.x, p.y);
   return n;
+}
+
+/** Folga da saída do portal (igual à `pillarGap` padrão do motor). */
+const PORTAL_GAP = 0.5;
+
+/** Limite de portais seguidos na previsão (evita laço entre as duas pontas). */
+const MAX_PREVIEW_PORTALS = 2;
+
+/** Estado do ponto da previsão (reutilizado: sem alocação por frame). ex/ey = entrada do último portal. */
+interface PreviewPoint {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  ex: number;
+  ey: number;
+}
+const PREVIEW: PreviewPoint = { x: 0, y: 0, vx: 0, vy: 0, ex: 0, ey: 0 };
+
+/** Reflete a direção pela normal (nx, ny) se v·n < 0 e põe o ponto a `dist` de (cx, cy). true = quicou. */
+function reflect(p: PreviewPoint, nx: number, ny: number, cx: number, cy: number, dist: number): boolean {
+  const dot = p.vx * nx + p.vy * ny;
+  p.x = cx + nx * dist;
+  p.y = cy + ny * dist;
+  if (dot >= 0) return false;
+  p.vx -= 2 * dot * nx;
+  p.vy -= 2 * dot * ny;
+  return true;
+}
+
+/** Contato do ponto (raio r) com o AABB, como no motor; reflete e reposiciona. true = quicou. */
+function reflectRect(p: PreviewPoint, lx: number, ly: number, r: number, x0: number, y0: number, w: number, h: number, cs: number, sn: number, ox: number, oy: number): boolean {
+  const cx = Math.max(x0, Math.min(lx, x0 + w));
+  const cy = Math.max(y0, Math.min(ly, y0 + h));
+  const dx = lx - cx;
+  const dy = ly - cy;
+  const d = Math.hypot(dx, dy);
+  let nx = 0;
+  let ny = 0;
+  let px = cx;
+  let py = cy;
+  if (d > 1e-9) {
+    if (d >= r) return false;
+    nx = dx / d;
+    ny = dy / d;
+  } else {
+    const dl = lx - x0;
+    const dr = x0 + w - lx;
+    const dt = ly - y0;
+    const db = y0 + h - ly;
+    const mn = Math.min(dl, dr, dt, db);
+    px = lx;
+    py = ly;
+    if (mn === dl) {
+      nx = -1;
+      px = x0;
+    } else if (mn === dr) {
+      nx = 1;
+      px = x0 + w;
+    } else if (mn === dt) {
+      ny = -1;
+      py = y0;
+    } else {
+      ny = 1;
+      py = y0 + h;
+    }
+  }
+  // Do referencial local (rotação −θ) de volta ao mundo (+θ).
+  return reflect(p, nx * cs - ny * sn, nx * sn + ny * cs, ox + px * cs - py * sn, oy + px * sn + py * cs, r);
+}
+
+/** Quique do ponto nos elementos da arena (um por passo). Trecho de parede-bumper reflete como a parede. */
+function collideElements(p: PreviewPoint, arena: Readonly<Arena>, r: number): boolean {
+  const bs = arena.bumpers;
+  for (let k = 0; k < bs.length; k++) {
+    const b = bs[k]!;
+    const dx = p.x - b.x;
+    const dy = p.y - b.y;
+    const d = Math.hypot(dx, dy);
+    if (d >= r + b.r || d <= 1e-9) continue;
+    // Bumper: o orbe sai na direção da normal (mesma regra do motor).
+    p.vx = dx / d;
+    p.vy = dy / d;
+    p.x = b.x + p.vx * (r + b.r);
+    p.y = b.y + p.vy * (r + b.r);
+    return true;
+  }
+  const pl = arena.pillars;
+  for (let k = 0; k < pl.length; k++) {
+    const q = pl[k]!;
+    if (reflectRect(p, p.x, p.y, r, q.x, q.y, q.w, q.h, 1, 0, 0, 0)) return true;
+  }
+  const cr = arena.crates;
+  if (cr) {
+    for (let k = 0; k < cr.length; k++) {
+      const c = cr[k]!;
+      if (c.hp > 0 && reflectRect(p, p.x, p.y, r, c.x, c.y, c.w, c.h, 1, 0, 0, 0)) return true;
+    }
+  }
+  const obs = arena.obstacles;
+  if (obs) {
+    for (let k = 0; k < obs.length; k++) {
+      const o = obs[k]!;
+      if (o.shape === 'box') {
+        const a = (o.angleDeg * Math.PI) / 180;
+        const cs = Math.cos(a);
+        const sn = Math.sin(a);
+        const dx = p.x - o.x;
+        const dy = p.y - o.y;
+        if (reflectRect(p, dx * cs + dy * sn, -dx * sn + dy * cs, r, -o.w / 2, -o.h / 2, o.w, o.h, cs, sn, o.x, o.y)) return true;
+        continue;
+      }
+      if (o.shape === 'circle' && o.brake !== undefined) continue; // arbusto: atravessa sem quicar
+      let qx: number;
+      let qy: number;
+      if (o.shape === 'circle') {
+        qx = o.x;
+        qy = o.y;
+      } else {
+        const sx = o.x2 - o.x1;
+        const sy = o.y2 - o.y1;
+        const len2 = sx * sx + sy * sy;
+        const t = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - o.x1) * sx + (p.y - o.y1) * sy) / len2)) : 0;
+        qx = o.x1 + sx * t;
+        qy = o.y1 + sy * t;
+      }
+      const dx = p.x - qx;
+      const dy = p.y - qy;
+      const d = Math.hypot(dx, dy);
+      if (d >= r + o.r || d <= 1e-9) continue;
+      if (reflect(p, dx / d, dy / d, qx, qy, r + o.r)) return true;
+    }
+  }
+  return false;
+}
+
+/** Entra no portal se o ponto estiver no círculo de uma ponta; sai na borda da outra com a mesma direção. */
+function enterPortal(p: PreviewPoint, arena: Readonly<Arena>): boolean {
+  const ps = arena.portals!;
+  for (let k = 0; k < ps.length; k++) {
+    const pt = ps[k]!;
+    let from = pt.a;
+    let to = pt.b;
+    if (Math.hypot(p.x - from.x, p.y - from.y) >= from.r) {
+      from = pt.b;
+      to = pt.a;
+      if (Math.hypot(p.x - from.x, p.y - from.y) >= from.r) continue;
+    }
+    p.ex = p.x;
+    p.ey = p.y;
+    const out = to.r + PORTAL_GAP;
+    p.x = to.x + p.vx * out;
+    p.y = to.y + p.vy * out;
+    return true;
+  }
+  return false;
 }
 
 function writePoint(out: Float32Array, n: number, cap: number, x: number, y: number): number {

@@ -39,7 +39,7 @@ export function glowTexture(scene: Phaser.Scene, key: string, inner: string, res
 
 /**
  * Polilinha tracejada num Graphics (Phaser não tem setLineDash). `pts` = pares (x, y); `n` pontos.
- * `offset` desloca o padrão (animação de "marcha").
+ * `offset` desloca o padrão (animação de "marcha"). Um ponto (NaN, NaN) interrompe a linha.
  */
 export function dashedPolyline(
   g: Phaser.GameObjects.Graphics,
@@ -57,7 +57,7 @@ export function dashedPolyline(
     const dx = pts[i * 2 + 2]! - x0;
     const dy = pts[i * 2 + 3]! - y0;
     const len = Math.hypot(dx, dy);
-    if (len === 0) continue;
+    if (!(len > 0)) continue; // NaN = separador (ex.: portal da mira): não liga os pontos
     const ux = dx / len;
     const uy = dy / len;
     let d = 0;
