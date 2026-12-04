@@ -222,6 +222,6 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-156 | (BRF-147) Nome da fase no topo do HUD e abertura animada "Fase N" / "CHEFE" (decisão 128) (tam. P) | M11 | AG02 | feita |
 | T-157 | (BRF-148) Auto-play: lógica única do bot em `src/match/autoplay.ts` (sim sem mudar resultado), piloto no RunController e Draft automático (decisão 129) (tam. M) | M11 | AG01 | feita |
 | T-158 | (BRF-149) Auto-play: botão AUTO no HUD (só em fase vencida), estado lembrado, arrastar desliga, aviso da runa escolhida (decisão 129) (tam. P) | M11 | AG02 | feita |
-| T-159 | (BRF-150) Velocidade 4× no botão de velocidade (1× → 2× → 4×) (decisão 130) (tam. P) | M11 | AG01 | em andamento |
-| T-160 | (BRF-151) Velocidades por desbloqueio: 2× em fase vencida, 4× em capítulo concluído, mensagens no Fim de run (decisão 131) (tam. P) | M11 | AG02 | a fazer (depois da T-159) |
+| T-159 | (BRF-150) Velocidade 4× no botão de velocidade (1× → 2× → 4×) (decisão 130) (tam. P) | M11 | AG01 | feita |
+| T-160 | (BRF-151) Velocidades por desbloqueio: 2× em fase vencida, 4× em capítulo concluído, mensagens no Fim de run (decisão 131) (tam. P) | M11 | AG02 | em andamento |
 | T-161 | (BRF-152) Botão temporário "Save máximo" no menu: lendários de fogo, talentos no máximo, todas as fases vencidas (decisão 133; remover antes do M15) (tam. P) | M11 | AG04 | em andamento |

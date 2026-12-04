@@ -96,9 +96,9 @@ describe('RunController — fluxo pelo bus', () => {
     expect(log['run:state']!.length).toBeLessThan(frames / 3);
   });
 
-  it('decisões 27/104: normal = 2 ciclos por frame, rápido = 4 (2×, rules.speed.multipliers)', () => {
+  it('decisões 27/104/130: 1× = 2 ciclos por frame, 2× = 4, 4× = 8 (rules.speed.multipliers)', () => {
     const { run } = setup();
-    expect(data.rules.speed.multipliers).toEqual([2, 4]);
+    expect(data.rules.speed.multipliers).toEqual([2, 4, 8]);
     const calls: number[] = [];
     const orig = run.match.step.bind(run.match);
     run.match.step = (k?: number) => {
@@ -109,7 +109,9 @@ describe('RunController — fluxo pelo bus', () => {
     run.frame();
     run.toggleSpeed();
     run.frame();
-    expect(calls).toEqual([2, 4]);
+    run.toggleSpeed();
+    run.frame();
+    expect(calls).toEqual([2, 4, 8]);
   });
 
   it('ui:toggleSpeed, ui:pause e ui:recall', () => {
@@ -252,7 +254,8 @@ describe('RunController — velocidade salva no perfil (T-090)', () => {
     const second = makeRun(bus, profile);
     expect(second.speed).toBe(2);
     expect(states[0]?.speed).toBe(2); // 1º run:state já na salva
-    second.toggleSpeed();
+    second.toggleSpeed(); // 2 → 4
+    second.toggleSpeed(); // 4 → 1
     expect(profile.data().settings.runSpeed).toBe(1);
     second.dispose();
   });
@@ -264,7 +267,8 @@ describe('RunController — velocidade salva no perfil (T-090)', () => {
     await p.updateSettings({ runSpeed: 2 });
     const run = makeRun(new EventBus<GameEvents>());
     expect(run.speed).toBe(2);
-    run.toggleSpeed();
+    run.toggleSpeed(); // 2 → 4
+    run.toggleSpeed(); // 4 → 1
     expect(p.data().settings.runSpeed).toBe(1);
     run.dispose();
   });

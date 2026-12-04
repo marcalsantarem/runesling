@@ -10,7 +10,7 @@ export interface ItemDrop {
 /** Payload vazio (`{}`). */
 export type Empty = Record<string, never>;
 
-export type RunSpeed = 1 | 2;
+export type RunSpeed = 1 | 2 | 4;
 export type RunPhase = 'aim' | 'flight' | 'resolving' | 'draft' | 'ended';
 
 /** Snapshot do estado da run para o HUD. */

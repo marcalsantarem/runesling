@@ -196,6 +196,7 @@ const ptBR = {
   'hud.critValue': '{pct}%',
   'hud.speed.1': '1×',
   'hud.speed.2': '2×',
+  'hud.speed.4': '4×',
   'hud.auto': 'AUTO',
   'hud.autoLabel': 'Jogo automático',
   'hud.autoPick': 'Runa escolhida: {name}',

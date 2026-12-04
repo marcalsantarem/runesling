@@ -169,6 +169,20 @@ export interface RunControllerOptions {
   autoplay?: AutoplayDef;
   /** Acaso do piloto (separado do Rng do jogo); omitido = semente aleatória. */
   autoRng?: RandomSource;
+  /**
+   * Maior velocidade liberada nesta run (decisão 131): o botão cicla só até ela e a velocidade
+   * lembrada acima dela cai para ela. Omitido = 4 (todas).
+   */
+  maxSpeed?: RunSpeed;
+}
+
+/** Velocidades do botão, na ordem do ciclo (decisão 130); o índice casa com `rules.speed.multipliers`. */
+export const RUN_SPEEDS: readonly RunSpeed[] = [1, 2, 4];
+
+/** Valor salvo → velocidade válida limitada a `max` (save antigo ou inválido → 1×). */
+export function clampRunSpeed(v: unknown, max: RunSpeed): RunSpeed {
+  const s: RunSpeed = v === 4 || v === 2 ? v : 1;
+  return s > max ? max : s;
 }
 
 /** O que a run usa do perfil para a velocidade salva. */
@@ -180,6 +194,8 @@ export class RunController {
   readonly realtime: RealtimeDef | null;
   readonly stageId: string;
   speed: RunSpeed = 1;
+  /** Decisão 131: teto do ciclo de velocidade nesta run. */
+  readonly maxSpeed: RunSpeed;
   paused = false;
   /** Auto-play: a run aceita o AUTO / o AUTO está ligado. */
   readonly autoAllowed: boolean;
@@ -216,7 +232,8 @@ export class RunController {
     this.recordRun = opts.recordRun;
     this.addItems = opts.addItems;
     this.profile = opts.profile === undefined ? loadedProfile() : opts.profile;
-    this.speed = this.profile?.data().settings.runSpeed === 2 ? 2 : 1;
+    this.maxSpeed = opts.maxSpeed === 1 || opts.maxSpeed === 2 ? opts.maxSpeed : 4;
+    this.speed = clampRunSpeed(this.profile?.data().settings.runSpeed, this.maxSpeed);
     this.stageId = opts.stageId;
     this.realtime = opts.realtime ?? null;
     this.dropHoldMax = this.realtime ? Math.round(realtimeTiming(this.realtime).dropRevealHoldSec * 60) : 0;
@@ -328,15 +345,16 @@ export class RunController {
     }
     if (!this.simulating) return;
     const mults = this.data.rules.speed.multipliers;
+    const k = mults[RUN_SPEEDS.indexOf(this.speed)]!;
     const pilot = this.autoOn ? this.pilot : null;
     if (pilot && this.canFire()) {
       const shot = pilot.decide(this.match.state.enemies, this.match.arenaDef.launch);
       if (shot) this.launch(shot.angle, shot.power);
     }
     const inAim = this.match.state.phase === 'aim';
-    this.match.step(mults[this.speed - 1]);
-    // Relógio do piloto em tempo de jogo: a 2× a reação passa em metade do tempo real.
-    if (pilot && inAim) pilot.tick(mults[this.speed - 1]! / mults[0]! / 60);
+    this.match.step(k);
+    // Relógio do piloto em tempo de jogo: a 2× a reação passa em metade do tempo real (a 4×, em 1/4).
+    if (pilot && inAim) pilot.tick(k / mults[0]! / 60);
     this.sync();
   }
 
@@ -358,7 +376,11 @@ export class RunController {
 
   toggleSpeed(): void {
     if (this.disposed) return;
-    this.speed = this.speed === 1 ? 2 : 1;
+    // Ciclo 1 → 2 → 4 → 1 (decisão 130), só até `maxSpeed` (decisão 131).
+    const next = RUN_SPEEDS[RUN_SPEEDS.indexOf(this.speed) + 1];
+    const speed: RunSpeed = next !== undefined && next <= this.maxSpeed ? next : 1;
+    if (speed === this.speed) return;
+    this.speed = speed;
     void this.profile?.updateSettings({ runSpeed: this.speed }).catch((e: unknown) => {
       console.warn('[run] falha ao gravar a velocidade', e);
     });

@@ -313,7 +313,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     const speedText = t(`hud.speed.${speed}`);
     setPlateLabel(speedBtn, speedText);
     speedBtn.setAttribute('aria-label', t('hud.speedLabel', { speed: speedText }));
-    speedBtn.classList.toggle('is-on', speed === 2);
+    speedBtn.classList.toggle('is-on', speed !== 1);
   }
 
   function setAuto(allowed: boolean, on: boolean): void {
