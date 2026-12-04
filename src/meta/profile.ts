@@ -7,6 +7,7 @@ import type { ItemRarity, ItemSlot } from '../data/types';
 import type { RandomSource } from '../match/rng';
 import { talentCost as talentCostFormula } from './formulas';
 import * as itemsLogic from './items';
+import { buildMaxSave } from './maxSave';
 import { emptyItems, sanitizeItems, type ItemRef, type ItemsState } from './items';
 import {
   applyStageWin,
@@ -353,6 +354,11 @@ export class PlayerProfile {
    */
   async reset(): Promise<void> {
     await this.commit({ ...defaults(this.game), settings: { ...this.state.settings } });
+  }
+
+  /** TEMP T-161 (decisão 133): remover antes do M15. Aplica o "Save máximo" e grava; ouro e configurações mantidos. */
+  async maxOut(): Promise<void> {
+    await this.commit(buildMaxSave(this.state, this.game).data);
   }
 
   /** Assina mudanças; devolve a função para cancelar. */

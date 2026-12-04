@@ -314,6 +314,30 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   );
   show(resetModal, false);
 
+  // TEMP T-161 (decisão 133): remover antes do M15, igual ao Resetar. Aplica o save máximo; a tela atualiza pelo onChange do perfil.
+  let menuProfile: PlayerProfile | null = null;
+  const maxBtn = TEMP_RESET_SAVE
+    ? plate('iron', t('maxSave.label'), () => show(maxModal, true), { size: 'mini', className: 'rs-btn-reset', attrs: { 'data-ui': 'menu-max-save', style: 'top: 18px; z-index: 2' } })
+    : null;
+  const maxModal = el(
+    'section',
+    { className: 'rs-modal rs-modal-center', attrs: { 'data-ui': 'modal-max-save', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('maxSave.title') } },
+    [
+      el('div', { className: 'rs-modal-body rs-modal-panel' }, [
+        ribbon(t('maxSave.title'), 'rs-ribbon-big rs-modal-ribbon').node,
+        el('p', { className: 'rs-modal-sub rs-reset-body', text: t('maxSave.body') }),
+        el('div', { className: 'rs-modal-stack' }, [
+          plate('iron', t('maxSave.confirm'), () => {
+            show(maxModal, false);
+            void menuProfile?.maxOut();
+          }, { attrs: { 'data-ui': 'max-save-confirm' } }),
+          plate('gold', t('reset.cancel'), () => show(maxModal, false), { attrs: { 'data-ui': 'max-save-cancel', 'data-sfx': 'ui_back' } }),
+        ]),
+      ]),
+    ],
+  );
+  show(maxModal, false);
+
   const foot = el('div', { className: 'rs-menu-foot' }, [
     playBtn,
     resetBtn,
@@ -397,6 +421,8 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     settings,
     ...equipment.overlays,
     TEMP_RESET_SAVE ? resetModal : null,
+    maxBtn, // TEMP T-161: canto superior direito (no rodapé não cabe em 360×640)
+    TEMP_RESET_SAVE ? maxModal : null, // TEMP T-161
   ]);
 
   // A trilha só tem altura depois de visível: centraliza a fase escolhida quando ganha tamanho.
@@ -414,6 +440,8 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     show(equipment.root, tab === 'items');
     equipment.reset();
     show(resetModal, false); // TEMP T-061
+    show(maxModal, false); // TEMP T-161
+    if (maxBtn) show(maxBtn, tab === 'play'); // TEMP T-161
     if (tab === 'talents') talentList.scrollTop = 0;
   }
   setTab('play');
@@ -492,6 +520,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   function render(data: Readonly<PlayerData> | null, profile: PlayerProfile | null): void {
     playBtn.disabled = !data;
     lastData = data;
+    menuProfile = profile; // TEMP T-161
     if (data) renderStages(data);
     equipment.render(data, profile);
     if (!data || !profile) {

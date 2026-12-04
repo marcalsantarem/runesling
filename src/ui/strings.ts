@@ -57,6 +57,11 @@ const ptBR = {
   'reset.body': 'Apaga o ouro, os talentos e o recorde. O som fica como está. Não dá para desfazer.',
   'reset.confirm': 'APAGAR',
   'reset.cancel': 'CANCELAR',
+  // TEMP T-161 (decisão 133): remover antes do M15, junto com o botão "Save máximo".
+  'maxSave.label': 'Save máximo',
+  'maxSave.title': 'SAVE MÁXIMO',
+  'maxSave.body': 'Apaga o inventário, equipa lendários de fogo, maximiza os talentos e vence todas as fases. O ouro fica. Não dá para desfazer.',
+  'maxSave.confirm': 'APLICAR',
 
   'talents.title': 'TALENTOS',
   'talents.subtitle': 'Melhorias mantidas entre todas as partidas',
