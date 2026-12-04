@@ -220,3 +220,5 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-144 | (BRF-145) Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | feita (tag v0.12.0 com o dono) |
 | T-155 | (BRF-146) Abertura da fase: relógio, nascimentos e tiro parados por ~1,5 s, eventos `run:intro`/`run:introEnd` (decisão 128) (tam. P) | M11 | AG01 | feita |
 | T-156 | (BRF-147) Nome da fase no topo do HUD e abertura animada "Fase N" / "CHEFE" (decisão 128) (tam. P) | M11 | AG02 | feita |
+| T-157 | (BRF-148) Auto-play: lógica única do bot em `src/match/autoplay.ts` (sim sem mudar resultado), piloto no RunController e Draft automático (decisão 129) (tam. M) | M11 | AG01 | a fazer |
+| T-158 | (BRF-149) Auto-play: botão AUTO no HUD (só em fase vencida), estado lembrado, arrastar desliga, aviso da runa escolhida (decisão 129) (tam. P) | M11 | AG02 | a fazer |
