@@ -237,7 +237,7 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-166 | (BRF-157) Dados do Cap. 2: 4 inimigos + 2 chefes em `enemies.json`, capítulo `darkwood` e 10 fases em `stages.json`/`chapters.json` (placeholders de arte), desbloqueio após `forest_10` (depois das T-162 e T-165) (tam. M) | M12 | AG04 | feita (chão provisório floor_forest) |
 | T-167 | (BRF-158) Balanceamento com o bot: Cap. 1 reconferido com as arenas novas e Cap. 2 até o Presa Velha, ~30–40 runs a partir do fim do Cap. 1 (decisões 137 e 139; depois da T-174) (tam. M) | M12 | AG04 | em andamento |
 | T-164 | (BRF-163) Arte do Cap. 2, lote 1: `floor_darkwood` (clareado) e `enemy_wolf`; os outros lotes conforme o dono enviar (tam. P) | M12 | AG08 | em andamento (lotes 1–2 feitos: chão, lobo, corvo, texugo) |
-| T-175 | (BRF-164) Linha de mira com os elementos novos de arena (decisão 139) (tam. P) | M12 | AG01 | a fazer |
+| T-175 | (BRF-164) Linha de mira com os elementos novos de arena (decisão 139) (tam. P) | M12 | AG01 | em andamento |
 | T-171 | (BRF-159) Elementos de arena 1: parede-bumper (conta como bumper para a Sobrecarga Rúnica), parede multiplicadora, parede aceleradora, bumper que se move (decisão 139) (tam. M) | M12 | AG01 | feita |
 | T-172 | (BRF-160) Elementos de arena 2: caixote quebrável, obstáculos do cenário (tronco, pedra, arbusto: formas novas de colisão) e portal de teleporte (decisão 139; depois da T-171) (tam. M) | M12 | AG01 | feita |
 | T-173 | (BRF-161) Prompts de arte dos elementos de arena (paredes especiais, caixote, tronco, pedra, arbusto, portal) (decisão 139) (tam. P) | M12 | AG08 | feita |
