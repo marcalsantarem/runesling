@@ -178,7 +178,7 @@ describe('chão tileável (T-118)', () => {
     const root = fileURLToPath(new URL('../..', import.meta.url));
     const { items } = loadManifest(resolvePaths({ root }));
     const floors = items.filter((it) => it.preset === 'floor_tile').map((it) => it.key).sort();
-    expect(floors).toEqual(['floor_crypt', 'floor_forest', 'floor_slime_field', 'floor_training']);
+    expect(floors).toEqual(['floor_crypt', 'floor_darkwood', 'floor_forest', 'floor_slime_field', 'floor_training']);
     for (const it of items.filter((i) => i.preset === 'floor_tile')) {
       expect(it.seamless?.blend).toBe(110);
       expect(it.removeBg).toBe(false);

@@ -321,6 +321,36 @@
       "geminiPrompt": "Generate one square 1:1 image. spiteful thorny mushroom creature head, narrow pointed dark violet cap bristling with sharp bramble thorns (#9C6BFF to #2D1459), lilac rim highlights (#D1B3FF), a pale stem wrapped in old fence bramble (#C9B89A to #4A3A2A), one long thorn spike ready to be spat, glowing red eyes (#FF5E57), squinting sniper glare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject."
     },
     {
+      "key": "enemy_wolf",
+      "preset": "enemy_medallion",
+      "rim": {},
+      "prompt": "hungry grey wolf head front view, lean ash-grey fur swept back by speed (#9AA0A8 to #2A2E35), long narrow muzzle, bared fangs (#E8DCC0), ears flattened back, a faint cyan wisp of magic scent near the nose (#00CEC9), glowing amber eyes (#FECA57), starving hunter glare",
+      "bgColor": "white",
+      "file": "art-source/raw/enemies/enemy_wolf.png",
+      "note": "BRF-154/T-163 e BRF-163/T-164 (M12, decisoes 134-136; arte-prompts 5.16). Status: processado. Lobo Cinzento (wolf): corredor; acento ambar nos olhos e fiapo ciano no focinho.",
+      "geminiPrompt": "Generate one square 1:1 image. hungry grey wolf head front view, lean ash-grey fur swept back by speed (#9AA0A8 to #2A2E35), long narrow muzzle, bared fangs (#E8DCC0), ears flattened back, a faint cyan wisp of magic scent near the nose (#00CEC9), glowing amber eyes (#FECA57), starving hunter glare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject."
+    },
+    {
+      "key": "enemy_raven",
+      "preset": "enemy_medallion",
+      "rim": {},
+      "prompt": "ominous black raven head front view, glossy blue-black feathers (#2D3350 to #07080F), sharp hooked beak (#3B4157), wings half spread inside the circle, a small stolen glowing violet spark held in the beak (#9C6BFF), glowing violet eyes (#C9A6FF), sly thief stare",
+      "bgColor": "white",
+      "file": "art-source/raw/enemies/enemy_raven.png",
+      "note": "BRF-154/T-163 e T-164 lote 2 (M12, decisoes 134-136; arte-prompts 5.17). Status: processado. Corvo Agourento (raven): voa em zigue-zague.",
+      "geminiPrompt": "Generate one square 1:1 image. ominous black raven head front view, glossy blue-black feathers (#2D3350 to #07080F), sharp hooked beak (#3B4157), wings half spread inside the circle, a small stolen glowing violet spark held in the beak (#9C6BFF), glowing violet eyes (#C9A6FF), sly thief stare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject."
+    },
+    {
+      "key": "enemy_badger",
+      "preset": "enemy_medallion",
+      "rim": {},
+      "prompt": "stubborn digging badger head front view, black and white striped face (#F2EEE6 and #141414), grizzled grey back fur (#7A7A72 to #2A2A26), big dirt-caked front claws raised (#C9B89A), clumps of dark soil and roots flying around it, glowing emerald eyes (#2ECC71), determined grumpy face",
+      "bgColor": "white",
+      "file": "art-source/raw/enemies/enemy_badger.png",
+      "note": "BRF-154/T-163 e T-164 lote 2 (M12, decisoes 134-136; arte-prompts 5.18). Status: processado. Texugo Cavador (badger): some sob a terra.",
+      "geminiPrompt": "Generate one square 1:1 image. stubborn digging badger head front view, black and white striped face (#F2EEE6 and #141414), grizzled grey back fur (#7A7A72 to #2A2A26), big dirt-caked front claws raised (#C9B89A), clumps of dark soil and roots flying around it, glowing emerald eyes (#2ECC71), determined grumpy face. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject."
+    },
+    {
       "key": "miniboss_mushroom",
       "preset": "boss_medallion",
       "rim": { "frame": true },
@@ -556,6 +586,16 @@
       "anchor": "art-source/raw/tiles/floor_crypt.png",
       "note": "BRF-115/T-129 (M10, decisao 110; narrativa 5.1). Status: processado. Chao do Campo das Gosmas (Cap. 1, fases 1-10); substitui floor_forest no Cap. 1 quando o theme.floorTile das fases mudar (AG04). floor_forest fica para o Cap. 3.",
       "geminiPrompt": "Generate one square 1:1 image. abandoned sour pasture ground, dark damp mud with patches of short sour grass and moss, small flat puddles of green slime goo (#3E6B2A), a few toadstool caps squashed flat into the mud, old fence splinters pressed flush into the soil, muted dark olive and mud palette (#1A2214 to #0A0D08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes."
+    },
+    {
+      "key": "floor_darkwood",
+      "preset": "floor_tile",
+      "seamless": { "blend": 110, "gamma": 0.82 },
+      "prompt": "deep dark forest floor under a closed canopy, black damp soil covered in fallen dead leaves and pine needles, thick gnarled roots crossing flush with the ground, patches of dark moss, a few small flat stones, faint cold blue-green moonlight specks, very dark muted palette of deep forest green, bark brown and shadow (#121A14 to #050806), darker than a pasture",
+      "file": "art-source/raw/tiles/floor_darkwood.png",
+      "anchor": "art-source/raw/tiles/floor_crypt.png",
+      "note": "BRF-154/T-163 e BRF-163/T-164 (M12, decisoes 134-136; arte-prompts 5.15). Status: processado. Chao da Mata Sombria (darkwood_1..10). O original e muito escuro: clareado so no processamento (gamma 0.82 no seamless), para o lobo cinza e o corvo lerem.",
+      "geminiPrompt": "Generate one square 1:1 image. deep dark forest floor under a closed canopy, black damp soil covered in fallen dead leaves and pine needles, thick gnarled roots crossing flush with the ground, patches of dark moss, a few small flat stones, faint cold blue-green moonlight specks, very dark muted palette of deep forest green, bark brown and shadow (#121A14 to #050806), darker than a pasture. top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes."
     },
     {
       "key": "app_icon",

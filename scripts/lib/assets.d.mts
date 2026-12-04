@@ -58,7 +58,7 @@ export function ingest(
   paths: AssetPaths,
   log?: Logger,
 ): Promise<{ ingested: string[]; unknown: string[]; duplicates: string[]; missing: string[] }>;
-export function makeSeamless(input: Buffer | string, opts?: { blend?: number }): Promise<Buffer>;
+export function makeSeamless(input: Buffer | string, opts?: { blend?: number; gamma?: number }): Promise<Buffer>;
 export function cutBackground(
   input: Buffer | string,
   opts?: { bgColor?: string | null; t0?: number; t1?: number; removeEnclosedBg?: boolean;

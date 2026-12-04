@@ -55,7 +55,7 @@ export const ENEMY_PALETTES: { readonly [spriteKey: string]: EnemyPalette } = {
   miniboss_slime: { col1: '#2ed573', col2: '#0c4423', rim: '#feca57', eye: '#ffffff' },
   enemy_mushroom_thorn: { col1: '#8e6bd8', col2: '#2a1650', rim: '#c9b6ff', eye: '#ff4d4d' },
   miniboss_mushroom: { col1: '#e67e22', col2: '#4a2508', rim: '#feca57', eye: '#ffb142' },
-  // M12 (provisórias até os sprites do AG08, decisão 136): Mata Sombria.
+  // M12 (provisórias até os sprites do AG08, decisão 136): Mata Sombria. enemy_wolf, enemy_raven e enemy_badger já têm sprite (T-164); o rim segue nos efeitos.
   enemy_wolf: { col1: '#8395a7', col2: '#222f3e', rim: '#c8d6e5', eye: '#feca57' },
   enemy_raven: { col1: '#4b4b6b', col2: '#12121f', rim: '#a29bfe', eye: '#ff5e57' },
   enemy_badger: { col1: '#7f6a5a', col2: '#231a14', rim: '#f1f2f6', eye: '#ff9f43' },

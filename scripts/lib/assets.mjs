@@ -370,6 +370,7 @@ export async function cutBackground(input, opts = {}) {
  * Emenda de chão tileável (T-118; antes feita à mão na T-110). Desloca meia peça (as bordas
  * passam a ser o miolo, contínuo ao repetir), mescla essa versão nas bordas numa faixa de
  * `blend` px com smoothstep, preserva o contraste na faixa e repõe o tom médio original.
+ * `gamma` (opcional, T-164) clareia o chão escuro demais sem mexer no original.
  */
 export async function makeSeamless(input, opts = {}) {
   const { data, info } = await sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -401,7 +402,10 @@ export async function makeSeamless(input, opts = {}) {
   }
   const out = Buffer.alloc(data.length);
   for (let c = 0; c < C; c++) outMean[c] = mean[c] - outMean[c] / (W * H);
-  for (let i = 0; i < data.length; i++) out[i] = Math.max(0, Math.min(255, Math.round(tmp[i] + outMean[i % C])));
+  // Clareamento opcional (T-164): gamma < 1 levanta os escuros sem estourar os claros (só no processamento).
+  const g = opts.gamma ?? 1;
+  const tone = (v) => (g === 1 ? v : 255 * Math.pow(Math.max(0, v) / 255, g));
+  for (let i = 0; i < data.length; i++) out[i] = Math.max(0, Math.min(255, Math.round(tone(tmp[i] + outMean[i % C]))));
   return sharp(out, { raw: { width: W, height: H, channels: C } }).png().toBuffer();
 }
 
@@ -567,7 +571,7 @@ export async function cutAll(paths, opts = {}, log = console) {
       writeFileSync(it.cut, it.rim ? await cleanRim(cut) : cut);
       report.cut.push(it.key);
     } else if (it.seamless) {
-      writeFileSync(it.cut, await makeSeamless(buf, { blend: it.seamless.blend }));
+      writeFileSync(it.cut, await makeSeamless(buf, { blend: it.seamless.blend, gamma: it.seamless.gamma }));
       report.copied.push(it.key);
     } else {
       await sharp(buf).png().toFile(it.cut);

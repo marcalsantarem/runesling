@@ -1404,7 +1404,7 @@ Generate one square 1:1 image. ancient grandfather mushroom bust, huge wide old 
 - Arquivo a devolver: `art-source/raw/tiles/floor_darkwood.png`
 - Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
 - Fundo: nenhum · tamanho final 512 px
-- Situação: **a gerar** (o `theme.floorTile` das fases `darkwood_1..10` aponta para `floor_darkwood`, T-166)
+- Situação: **processado** (T-164; clareado só no processamento, `seamless.gamma` 0.82; `theme.floorTile` das fases `darkwood_1..10` = `floor_darkwood`)
 - Mata Sombria: floresta fechada sem céu; mais escuro e mais frio que o `floor_slime_field`.
 
 ```text
@@ -1416,7 +1416,7 @@ Generate one square 1:1 image. deep dark forest floor under a closed canopy, bla
 - Arquivo a devolver: `art-source/raw/enemies/enemy_wolf.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: **a gerar** (até lá, placeholder no jogo)
+- Situação: **processado** (T-164; atlas `enemies`, `rim: {}`)
 - Lobo Cinzento: corredor faminto que segue o cheiro da magia; focinho alongado para ler como rápido.
 
 ```text
@@ -1428,7 +1428,7 @@ Generate one square 1:1 image. hungry grey wolf head front view, lean ash-grey f
 - Arquivo a devolver: `art-source/raw/enemies/enemy_raven.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: **a gerar** (até lá, placeholder no jogo)
+- Situação: **processado** (T-164 lote 2; atlas `enemies`, `rim: {}`)
 - Corvo Agourento: voa em zigue-zague e rouba o brilho dos orbes; acento violeta de magia roubada.
 
 ```text
@@ -1440,7 +1440,7 @@ Generate one square 1:1 image. ominous black raven head front view, glossy blue-
 - Arquivo a devolver: `art-source/raw/enemies/enemy_badger.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 256 px
-- Situação: **a gerar** (até lá, placeholder no jogo)
+- Situação: **processado** (T-164 lote 2; atlas `enemies`, `rim: {}`)
 - Texugo Cavador: some sob a terra e reaparece mais perto da Barreira; terra e garras para ler como cavador.
 
 ```text

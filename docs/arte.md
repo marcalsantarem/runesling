@@ -50,3 +50,7 @@ Fonte: GDD §6.1 e §8; decisões 29–32. Prompts prontos: [`arte-prompts.md`](
 ## Elementos de arena (M12, T-173, decisão 139)
 - 13 chaves (seção 5.21–5.33 do `arte-prompts.md`, status a gerar): paredes `wall_bumper` (ciano), `wall_multiplier` (ouro), `wall_accelerator` (magma, setas), trechos 4:1 com pontas retas para encaixar; `obstacle_bumper_rail` (o bumper móvel reusa `obstacle_bumper_rune`); `obstacle_crate` e `_broken`; `obstacle_log_slime`/`_darkwood`, `obstacle_rock` (único), `obstacle_bush_slime`/`_darkwood`; `obstacle_portal_a` (violeta) e `_b` (esmeralda).
 - 192 px, âncora `medallion_anchor.png`; fundo `magenta` nas paredes ciano/ouro, `white` no resto. Cenário em tons naturais escuros. Chaves propostas: falta entrar no manifesto e em `src/data/`.
+
+## Mata Sombria (M12, T-164)
+- `floor_darkwood` (5.15): o original do dono é escuro demais (lum. média ~19 contra ~34 dos outros chãos); clareado só na esteira com `seamless: { blend: 110, gamma: 0.82 }` (`makeSeamless` aplica a gama depois da emenda; média ~30). O PNG original fica intacto.
+- `enemy_wolf` (5.16), `enemy_raven` (5.17) e `enemy_badger` (5.18): atlas `enemies` com `rim: {}` (limpeza da moldura pela esteira); os outros quadros do atlas saem iguais (alfa idêntico). O corvo lê pelo aro e pelos olhos violeta; o miolo é escuro sobre o `floor_darkwood`.
