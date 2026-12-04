@@ -9,6 +9,8 @@ import { ATLAS_ENEMIES, hasTexture, medallionScale } from './sprites';
 
 /** Fração do caminho até a posição lógica por frame (avanço suave no fim do turno). */
 const FOLLOW = 0.2;
+/** Tremor do telégrafo da investida (px, T-165). */
+const TELEGRAPH_SHAKE_PX = 1.5;
 const DEPTH_ENEMY = 5;
 const FLASH_FRAMES = hitFlashFrames();
 /** Tempo real (T-093): passos do anel de carga do atirador (redesenha só quando muda de passo). */
@@ -134,6 +136,7 @@ export class EnemyView {
   private flash = 0;
   private tinted = false;
   private readonly spring = new SquashSpring();
+  private shakeTick = 0;
   /** Marca de varredura usada pela cena para descartar views de inimigos mortos. */
   seen = 0;
 
@@ -213,7 +216,16 @@ export class EnemyView {
   }
 
   update(en: EnemyState, frames: number): void {
+    // burrow (T-165): enterrado fica oculto; ao reaparecer, surge já no lugar (sem deslizar).
+    if (en.burrowed) {
+      if (this.root.visible) this.root.setVisible(false);
+      return;
+    }
+    if (!this.root.visible) this.root.setVisible(true).setPosition(en.x, en.y);
     this.updateFeel(frames);
+    // charge (T-165): tremor no telégrafo da investida (sem tremor com movimento reduzido).
+    const shake = en.telegraph > 0 && !this.spring.reduced ? TELEGRAPH_SHAKE_PX : 0;
+    this.body.x = shake ? (++this.shakeTick % 2 === 0 ? shake : -shake) : 0;
     const k = frames <= 0 ? 1 : Math.min(1, FOLLOW * frames);
     const dx = en.x - this.root.x;
     const dy = en.y - this.root.y;

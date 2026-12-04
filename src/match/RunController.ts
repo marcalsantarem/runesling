@@ -353,6 +353,8 @@ export class RunController {
     }
     const inAim = this.match.state.phase === 'aim';
     this.match.step(k);
+    // Sinais do Cap. 2 (T-165) para VFX/UI/áudio.
+    for (const c of this.match.takeEnemyCues()) this.bus.emit(c.name, c.payload as never);
     // Relógio do piloto em tempo de jogo: a 2× a reação passa em metade do tempo real (a 4×, em 1/4).
     if (pilot && inAim) pilot.tick(k / mults[0]! / 60);
     this.sync();

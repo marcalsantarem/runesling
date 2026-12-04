@@ -21,6 +21,10 @@ export interface EnemyState extends EnemyShape {
   burnLeft: number;
   shootCd: number;
   summonCd: number;
+  /** burrow (T-165): enterrado (fora da física e do dano; a cena oculta). */
+  burrowed: boolean;
+  /** charge (T-165): segundos restantes do telégrafo da investida (0 = sem telégrafo; a cena treme). */
+  telegraph: number;
   /** Morte já resolvida (sai da lista ao fim da passada). */
   dead: boolean;
   /** Quiques do orbe que causou o último dano (-1 se o último dano não foi de orbe). */
@@ -167,6 +171,8 @@ export function addEnemy(state: RunState, data: GameData, typeId: string, x: num
     burnLeft: 0,
     shootCd: def.shoot?.cooldown ?? 0,
     summonCd: def.summon?.cooldown ?? 0,
+    burrowed: false,
+    telegraph: 0,
     dead: false,
     killBounces: -1,
   };

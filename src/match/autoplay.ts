@@ -21,7 +21,7 @@ export const PERFECT_SKILL: AutoSkill = Object.freeze({ aimErrorDeg: 0, reaction
 export function pickTarget(enemies: readonly EnemyState[]): EnemyState | null {
   let best: EnemyState | null = null;
   for (const e of enemies) {
-    if (e.hp <= 0 || e.dead) continue;
+    if (e.hp <= 0 || e.dead || e.burrowed) continue;
     if (
       !best ||
       e.y > best.y + 0.5 ||

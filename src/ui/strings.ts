@@ -14,7 +14,7 @@ const ptBR = {
   'menu.play': 'JOGAR',
   'menu.stat.atk': 'ATK',
   'menu.stat.hp': 'HP',
-  'menu.stat.orbs': 'ORBES',
+  'menu.stat.orbs': 'POR TIRO',
   'menu.stat.crit': 'CRIT',
   'menu.startStats': 'Atributos iniciais',
   'menu.record': 'RECORDE',

@@ -42,7 +42,33 @@ export interface RunState {
 /** Origem do drop na partida (T-142): `stage` = vitória em fase sem chefe (revelação "FASE CONCLUÍDA"). */
 export type ItemDropSource = 'miniboss' | 'boss' | 'stage';
 
-export type GameEvents = {
+/**
+ * Sinais dos comportamentos do Cap. 2 (T-165), jogo → VFX/UI/áudio. Coordenadas no mundo lógico.
+ * `enemy:burrow`/`enemy:surface`: enterrou/reapareceu (`x`,`y` = onde); `enemy:chargeTelegraph`: começou a telegrafar a
+ * investida (`durationSec`); `enemy:charge`: investiu (`distancePx` para baixo); `enemy:howl`: uivou, chamou `spawned`
+ * `spawnId` e acelerou os `spawnId` em +`speedBonus` por `durationSec` s.
+ */
+export type EnemyCueEvents = {
+  'enemy:burrow': { enemyId: number; typeId: string; x: number; y: number };
+  'enemy:surface': { enemyId: number; typeId: string; x: number; y: number };
+  'enemy:chargeTelegraph': { enemyId: number; typeId: string; x: number; y: number; durationSec: number };
+  'enemy:charge': { enemyId: number; typeId: string; x: number; y: number; distancePx: number };
+  'enemy:howl': {
+    enemyId: number;
+    typeId: string;
+    x: number;
+    y: number;
+    spawnId: string;
+    spawned: number;
+    speedBonus: number;
+    durationSec: number;
+  };
+};
+
+/** Um sinal de `EnemyCueEvents` com o nome (fila da Match, repassada ao bus pelo RunController). */
+export type EnemyCue = { [K in keyof EnemyCueEvents]: { name: K; payload: EnemyCueEvents[K] } }[keyof EnemyCueEvents];
+
+export type GameEvents = EnemyCueEvents & {
   // Jogo → UI
   'app:ready': Empty;
   'run:state': RunState;

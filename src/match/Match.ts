@@ -9,6 +9,7 @@ import type { ItemDropSource as MatchDropSource } from '../core/events';
 import type { ArenaDef, GameData, PerkId, RealtimeDef } from '../data/types';
 import { rollDrop, type ItemRef } from '../meta/items';
 import { EnemyRealtimeBehaviors } from './enemyRealtime';
+import type { EnemyCue } from '../core/events';
 import { emptyRunItems, type RunItems } from './loadout';
 import type { Arena, PhysicsConfig } from './physicsTypes';
 import {
@@ -58,6 +59,7 @@ export function physicsConfigFromRules(data: GameData): Partial<PhysicsConfig> {
 
 /** Frame lógico (s) na velocidade 1× (decisão 27: rules.speed.multipliers[0] ciclos por frame a 60 Hz). */
 const FRAME_SEC = 1 / 60;
+const NO_CUES: readonly EnemyCue[] = [];
 const NO_EVENTS: readonly CombatEvent[] = [];
 
 export interface MatchOptions {
@@ -302,6 +304,16 @@ export class Match {
     return this.behaviors?.events ?? NO_EVENTS;
   }
 
+  /** Sinais do Cap. 2 (enterrar, investida, uivo; T-165) desde a última chamada, para o bus; esvazia. */
+  takeEnemyCues(): readonly EnemyCue[] {
+    return this.behaviors?.takeCues() ?? NO_CUES;
+  }
+
+  /** Segundos restantes do bônus de velocidade do uivo para o tipo (0 = sem bônus; T-165). */
+  howlBuffLeft(typeId: string): number {
+    return this.behaviors?.howlBuffLeft(typeId) ?? 0;
+  }
+
   /** Id do inimigo de uma chegada (para o banner). */
   arrivalEnemy(kind: 'miniboss' | 'boss'): string | null {
     return this.spawner?.bossOf(kind) ?? null;
@@ -355,7 +367,7 @@ export class Match {
     const tm = this.timing!;
     const timers = over ? this.timersOver! : this.timers!;
     const bh = this.behaviors!;
-    bh.beforeAdvance(s, dt, timers.shooterSec);
+    bh.beforeAdvance(s, dt, timers.shooterSec, timers.secondsPerTurn);
     combat.advanceRealtime(dt, timers, a.launch.x, a.barrierY);
     bh.afterAdvance(s, dt, over, combat);
     this.burnAcc += dt;

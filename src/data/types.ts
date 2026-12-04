@@ -22,7 +22,11 @@ export type EnemyBehavior =
   | 'summoner'
   | 'holds_range'
   | 'ring_summon'
-  | 'spore_cloud';
+  | 'spore_cloud'
+  | 'zigzag'
+  | 'burrow'
+  | 'charge'
+  | 'pack_howl';
 export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = [
   'front_shield',
   'shooter',
@@ -33,6 +37,10 @@ export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = [
   'holds_range',
   'ring_summon',
   'spore_cloud',
+  'zigzag',
+  'burrow',
+  'charge',
+  'pack_howl',
 ];
 
 export interface EnemyDef {
@@ -80,6 +88,36 @@ export interface EnemyDef {
    * esporos que fere os inimigos em `radiusPx` com atkRatio × ATK (como `explode`; detona os `mushroom` em cadeia).
    */
   readonly sporeCloud?: { readonly atHpRatios: readonly number[]; readonly radiusPx: number; readonly atkRatio: number };
+  /** zigzag (T-165, Cap. 2): oscila na horizontal enquanto desce. Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.zigzag`. */
+  readonly zigzag?: { readonly amplitudePx?: number; readonly periodSec?: number };
+  /**
+   * burrow (T-165): a cada `intervalSec` s na superfície fica `durationSec` s enterrado (sem dano nem colisão, oculto)
+   * e reaparece `forwardPx` mais perto da barreira. Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.burrow`.
+   */
+  readonly burrow?: { readonly intervalSec?: number; readonly durationSec?: number; readonly forwardPx?: number };
+  /**
+   * charge (T-165): a cada `intervalSec` s para, telegrafa `telegraphSec` s e investe `distancePx` para a frente a
+   * `speedPxSec`. Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.charge`.
+   */
+  readonly charge?: {
+    readonly intervalSec?: number;
+    readonly telegraphSec?: number;
+    readonly distancePx?: number;
+    readonly speedPxSec?: number;
+  };
+  /**
+   * pack_howl (T-165): a cada `intervalSec` s uiva, chama `count` `spawnId` à volta (se a arena tiver menos de
+   * `maxArenaCount`) e dá +`speedBonus` (fração) de velocidade a todos os `spawnId` por `durationSec` s.
+   * Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.packHowl`.
+   */
+  readonly packHowl?: {
+    readonly intervalSec?: number;
+    readonly spawnId?: string;
+    readonly count?: number;
+    readonly speedBonus?: number;
+    readonly durationSec?: number;
+    readonly maxArenaCount?: number;
+  };
   /** explodes: ao morrer, dano atkRatio×ATK em radiusPx (+raio do alvo). */
   readonly explode?: { readonly radiusPx: number; readonly atkRatio: number };
   /** splits: gera um `spawnId` por offset X; x preso a [edgeMarginPx, largura-edgeMarginPx]. */
@@ -95,6 +133,14 @@ export interface EnemyDef {
     readonly offsetYPx: number;
   };
 }
+
+/** Valores padrão dos comportamentos do Cap. 2 (T-165) quando o inimigo não os traz no JSON. */
+export const ENEMY_BEHAVIOR_DEFAULTS = {
+  zigzag: { amplitudePx: 40, periodSec: 1.8 },
+  burrow: { intervalSec: 3, durationSec: 1.2, forwardPx: 60 },
+  charge: { intervalSec: 5, telegraphSec: 0.6, distancePx: 70, speedPxSec: 260 },
+  packHowl: { intervalSec: 9, spawnId: 'wolf', count: 2, speedBonus: 0.5, durationSec: 3, maxArenaCount: 14 },
+} as const;
 
 // ---------- Perks (GDD §4) ----------
 export type Synergy = 'lightning' | 'fire' | 'spectral' | 'core';
@@ -475,6 +521,19 @@ export function validateGameData(data: GameData): string[] {
       const c = e.sporeCloud;
       const ratiosOk = Array.isArray(c?.atHpRatios) && c.atHpRatios.length > 0 && c.atHpRatios.every((x) => isNum(x) && x > 0 && x < 1);
       if (!c || !ratiosOk || !isPosNum(c.radiusPx) || !isPosNum(c.atkRatio)) errs.push(`${p}: spore_cloud sem sporeCloud válido`);
+    }
+    const optPos = (block: string, o: object | undefined): void => {
+      for (const [k, v] of Object.entries(o ?? {})) if (typeof v !== 'string' && !isPosNum(v)) errs.push(`${p}.${block}.${k} deve ser número > 0`);
+    };
+    optPos('zigzag', e.zigzag);
+    optPos('burrow', e.burrow);
+    optPos('charge', e.charge);
+    optPos('packHowl', e.packHowl);
+    if (has('pack_howl')) {
+      const h = e.packHowl;
+      const sid = h?.spawnId ?? ENEMY_BEHAVIOR_DEFAULTS.packHowl.spawnId;
+      if (!enemyIds.has(sid)) errs.push(`${p}.packHowl.spawnId "${sid}" inexistente`);
+      if ([h?.count, h?.maxArenaCount].some((n) => n !== undefined && !Number.isInteger(n))) errs.push(`${p}.packHowl inválido`);
     }
     if (e.isBoss && !isPosNum(e.barrierRecoilPx)) errs.push(`${p}: chefe sem barrierRecoilPx`);
   }
