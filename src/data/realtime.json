@@ -1,5 +1,6 @@
 {
   "durationSec": 300,
+  "introSec": 1.5,
   "minibossAtSec": 150,
   "bossAtSec": 300,
   "secondsPerTurn": 4,

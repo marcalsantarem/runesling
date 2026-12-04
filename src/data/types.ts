@@ -10,6 +10,7 @@ import chaptersJson from './chapters.json';
 import stagesJson from './stages.json';
 import rulesJson from './rules.json';
 import itemsJson from './items.json';
+import autoplayJson from './autoplay.json';
 
 // ---------- Inimigos (GDD §3.3) ----------
 export type EnemyBehavior =
@@ -49,6 +50,11 @@ export interface EnemyDef {
   /** Chefes não somem ao tocar a barreira: recuam isto (px). */
   readonly barrierRecoilPx?: number;
   readonly behaviors: readonly EnemyBehavior[];
+  /**
+   * Resistência a dano de área (T-152, decisão 125): fração 0–1 ignorada do dano de explosões, cadeia, choque,
+   * golem/nuvem e supernova. Não vale para o acerto direto do orbe nem para a queimadura. Ausente = 0.
+   */
+  readonly aoeResist?: number;
   /** front_shield: bloqueia impacto com normal (inimigo→orbe) n_y > minNormalY. */
   readonly shieldArc?: { readonly minNormalY: number };
   /**
@@ -143,6 +149,8 @@ export interface PerkDef<K extends PerkId = PerkId> {
   readonly rarity?: 'common' | 'rare' | 'epic';
   readonly iconKey: string;
   readonly repeatable: boolean;
+  /** Peso relativo no sorteio do Draft (padrão 1). Runas de área têm peso menor (decisão 125). */
+  readonly draftWeight?: number;
   readonly trigger: PerkTrigger;
   readonly params: Readonly<PerkParamsById[K]>;
 }
@@ -363,8 +371,8 @@ export interface RulesDef {
     readonly bumper: { readonly speedMult: number; readonly minSpeed: number; readonly maxSpeed: number };
     readonly ring: { readonly clonesPerOrb: number; readonly cloneAngleRad: number; readonly cloneRadius: number };
   };
-  /** Decisão 27: ciclos de física por frame para normal (`speed` 1) e rápido (`speed` 2). */
-  readonly speed: { readonly multipliers: readonly [number, number] };
+  /** Decisões 27 e 130: ciclos de física por frame para 1×, 2× e 4× (`speed` 1, 2, 4). */
+  readonly speed: { readonly multipliers: readonly [number, number, number] };
   readonly maxActiveOrbs: number;
   readonly victoryGoldBonus: number;
   readonly runStart: { readonly hp: number; readonly atk: number; readonly orbs: number; readonly critChance: number; readonly goldMult: number };
@@ -481,6 +489,7 @@ export function validateGameData(data: GameData): string[] {
     if (!SYNERGIES.includes(perk.synergy)) errs.push(`${p}: sinergia inválida "${perk.synergy}"`);
     if (!PERK_TRIGGERS.includes(perk.trigger)) errs.push(`${p}: gatilho inválido "${perk.trigger}"`);
     if (typeof perk.repeatable !== 'boolean') errs.push(`${p}.repeatable deve ser boolean`);
+    if (perk.draftWeight !== undefined && !isPosNum(perk.draftWeight)) errs.push(`${p}.draftWeight deve ser > 0`);
     if (!perk.name || !perk.desc) errs.push(`${p}: name/desc vazios`);
     if (key === 'arcane_flow' && !(isPosNum((perk.params as { cdr?: number }).cdr) && (perk.params as { cdr: number }).cdr < 1)) {
       errs.push(`${p}.params.cdr deve estar em (0, 1)`);
@@ -692,4 +701,55 @@ export interface RealtimeDef {
   readonly xp: { readonly perGold: number; readonly firstLevel: number; readonly perLevel: number };
   /** Queimadura (ignite/hit_burn): um tick a cada burnTickSec. */
   readonly burnTickSec: number;
+}
+
+/**
+ * Habilidade do piloto automático (T-146/T-157, decisões 121 e 129).
+ * - `aimErrorDeg`: desvio-padrão (normal) do erro do ângulo, em graus.
+ * - `reactionSec` ± `reactionJitterSec`: demora (uniforme) entre a recarga pronta e o disparo (s de jogo).
+ * - `powerVar`: a potência perde até essa fração do bônus de puxada (uniforme em [1 − powerVar, 1]).
+ */
+export interface AutoplaySkillDef {
+  readonly aimErrorDeg: number;
+  readonly reactionSec: number;
+  readonly reactionJitterSec: number;
+  readonly powerVar: number;
+}
+
+/**
+ * Draft esperto (T-150, decisão 123): nota = `value` × `repeatDecay`^(cópias já tidas), quase zero a partir de
+ * `maxUseful`, + `synergy` (se já tem alguma de `withAny`) + `lowHp` (barreira abaixo de `belowFrac`).
+ */
+export interface AutoplayDraftDef {
+  readonly value: Readonly<Record<string, number>>;
+  readonly repeatDecay: number;
+  readonly maxUseful: Readonly<Record<string, number>>;
+  readonly synergy: readonly { readonly perk: string; readonly withAny: readonly string[]; readonly bonus: number }[];
+  readonly lowHp: readonly { readonly perk: string; readonly belowFrac: number; readonly bonus: number }[];
+}
+
+/** Auto-play (T-157, decisões 129 e 132): `autoplay.json`. `draft`: 'random' = sorteio uniforme; objeto = Draft esperto. */
+export interface AutoplayDef {
+  readonly skill: AutoplaySkillDef;
+  readonly draft: 'random' | AutoplayDraftDef;
+}
+
+/** Carrega e valida `autoplay.json`. Lança Error se inválido. */
+export function loadAutoplayDef(raw: unknown = autoplayJson): AutoplayDef {
+  const r = raw as Partial<AutoplayDef>;
+  const errs: string[] = [];
+  const sk = r.skill;
+  for (const f of ['aimErrorDeg', 'reactionSec', 'reactionJitterSec', 'powerVar'] as const) {
+    if (!sk || !isNum(sk[f]) || sk[f] < 0) errs.push(`skill.${f} deve ser número ≥ 0`);
+  }
+  const d = r.draft;
+  const smart = typeof d === 'object' && d !== null;
+  if (d !== 'random' && (!smart || typeof d.value !== 'object' || !isNum(d.repeatDecay))) {
+    errs.push("draft deve ser 'random' ou { value, repeatDecay, ... }");
+  }
+  if (errs.length > 0) throw new Error(`autoplay.json inválido:\n- ${errs.join('\n- ')}`);
+  return {
+    skill: sk!,
+    draft: smart ? { value: d.value, repeatDecay: d.repeatDecay, maxUseful: d.maxUseful ?? {}, synergy: d.synergy ?? [], lowHp: d.lowHp ?? [] } : 'random',
+  };
 }

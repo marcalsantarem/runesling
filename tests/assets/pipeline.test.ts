@@ -7,9 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   buildAll,
   cutAll,
+  cleanRim,
   cutBackground,
+  findRim,
   ingest,
   loadManifest,
+  makeSeamless,
   normalizeSprite,
   normalizeUiPiece,
   packAtlas,
@@ -146,6 +149,43 @@ describe('recorte de fundo', () => {
   });
 });
 
+describe('chão tileável (T-118)', () => {
+  it('makeSeamless: some a emenda das bordas, preserva o miolo e o tom médio', async () => {
+    // Degradê horizontal + listras verticais: borda esquerda escura, direita clara (emenda forte).
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><defs><linearGradient id="g"><stop offset="0" stop-color="#101820"/><stop offset="1" stop-color="#90a0b0"/></linearGradient></defs><rect width="256" height="256" fill="url(#g)"/><rect x="0" y="40" width="256" height="12" fill="#304050"/></svg>`;
+    const src = await sharp(Buffer.from(svg)).png().toBuffer();
+    const a = await rgba(src);
+    const b = await rgba(await makeSeamless(src, { blend: 32 }));
+    expect(b.info.width).toBe(256);
+    expect(b.info.height).toBe(256);
+    const seam = (r: Awaited<ReturnType<typeof rgba>>) => {
+      let d = 0;
+      for (let y = 0; y < 256; y++) d += Math.abs(r.px(0, y)[0] - r.px(255, y)[0]) + Math.abs(r.px(y, 0)[0] - r.px(y, 255)[0]);
+      return d / 512;
+    };
+    expect(seam(a)).toBeGreaterThan(60);
+    expect(seam(b)).toBeLessThan(4);
+    expect(Math.abs(b.px(128, 128)[0] - a.px(128, 128)[0])).toBeLessThanOrEqual(3);
+    const mean = (r: Awaited<ReturnType<typeof rgba>>) => {
+      let m = 0;
+      for (let i = 0; i < r.data.length; i += 4) m += r.data[i]!;
+      return m / (256 * 256);
+    };
+    expect(Math.abs(mean(b) - mean(a))).toBeLessThan(1);
+  });
+
+  it('manifesto real: os 4 chãos usam o preset floor_tile com emenda', () => {
+    const root = fileURLToPath(new URL('../..', import.meta.url));
+    const { items } = loadManifest(resolvePaths({ root }));
+    const floors = items.filter((it) => it.preset === 'floor_tile').map((it) => it.key).sort();
+    expect(floors).toEqual(['floor_crypt', 'floor_forest', 'floor_slime_field', 'floor_training']);
+    for (const it of items.filter((i) => i.preset === 'floor_tile')) {
+      expect(it.seamless?.blend).toBe(110);
+      expect(it.removeBg).toBe(false);
+    }
+  });
+});
+
 describe('padronização', () => {
   it('centraliza com 4% de margem a partir de sprite fora do centro', async () => {
     const cut = await cutBackground(
@@ -176,6 +216,40 @@ describe('padronização', () => {
     const edge = masked.px(Math.round(128 + 117.76 * Math.SQRT1_2), Math.round(128 + 117.76 * Math.SQRT1_2))[3];
     expect(edge).toBeGreaterThan(0);
     expect(edge).toBeLessThan(255);
+  });
+
+  it('medalhão pelo aro (T-145): acha o aro, apaga o solto fora dele e centra o quadro no aro', async () => {
+    // aro r=120 em (230, 200), coroa colada saindo por cima, fragmento solto fora e pontinho
+    const shape =
+      '<circle cx="230" cy="200" r="120" fill="#333"/><polygon points="200,90 230,40 260,90" fill="#a83"/>' +
+      '<rect x="20" y="330" width="30" height="20" fill="#533"/><circle cx="380" cy="40" r="3" fill="#444"/>';
+    const cut = await cutBackground(await synth({ bg: '#ffffff', w: 420, h: 400, shape }), { bgColor: 'white' });
+    const rim = await findRim(cut);
+    expect(Math.abs(rim.cx - 230)).toBeLessThanOrEqual(2);
+    expect(Math.abs(rim.cy - 200)).toBeLessThanOrEqual(2);
+    expect(Math.abs(rim.r - 120)).toBeLessThanOrEqual(3);
+    const clean = await rgba(await cleanRim(cut));
+    expect(clean.px(35, 340)[3]).toBe(0); // fragmento
+    expect(clean.px(380, 40)[3]).toBe(0); // pontinho
+    expect(clean.px(230, 60)[3]).toBe(255); // coroa colada fica
+    expect(clean.px(230, 200)[3]).toBe(255);
+    // quadro no aro: centro do aro no centro do quadro, aro = 92% (a coroa não puxa o quadro)
+    const out = await rgba(await normalizeSprite(await cleanRim(cut), 384, { rim }));
+    const r = 384 * 0.46;
+    expect(out.px(192, 192)[3]).toBe(255);
+    expect(out.px(Math.round(192 - r + 3), 192)[3]).toBeGreaterThan(240);
+    expect(out.px(Math.round(192 - r - 4), 192)[3]).toBeLessThan(10);
+    expect(out.px(Math.round(192 + r - 3), 192)[3]).toBeGreaterThan(240);
+    expect(out.px(Math.round(192 + r + 4), 192)[3]).toBeLessThan(10);
+  });
+
+  it('manifesto: medalhões do Cap. 0/1 limpos pelo aro; chefes com quadro no aro', () => {
+    const { items } = loadManifest(resolvePaths());
+    const by = (k: string) => items.find((i) => i.key === k)!;
+    for (const k of ['enemy_training_dummy', 'enemy_training_dummy_shield', 'enemy_slime', 'enemy_mushroom', 'enemy_boar', 'enemy_slime_big', 'enemy_mushroom_thorn'])
+      expect(by(k).rim, k).toEqual({});
+    for (const k of ['boss_training_dummy', 'boss_gravedigger', 'miniboss_slime', 'miniboss_mushroom'])
+      expect(by(k).rim, k).toEqual({ frame: true });
   });
 
   it('atlas Phaser JSON Hash válido, sem sobreposição, com extrude', async () => {

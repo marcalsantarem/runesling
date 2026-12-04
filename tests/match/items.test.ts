@@ -104,10 +104,10 @@ describe('stats novos', () => {
     const far = tank(s, 'goblin', 300, 300);
     c.processPhysics(fakeEngine([hit(a.id)]));
     expect(dmg(c, a.id)).toEqual([100]);
-    expect(dmg(c, b.id)).toEqual([54]); // 45% × 1,2
+    expect(dmg(c, b.id)).toEqual([41]); // 34% × 1,2 (decisão 125)
     c.clearEvents();
     c.processPhysics(fakeEngine([ev('bumperHit', { index: 0 })]));
-    expect(dmg(c, far.id)).toEqual([102]); // 85% × 1,2
+    expect(dmg(c, far.id)).toEqual([77]); // 64% × 1,2 (decisão 125)
   });
 
   it('shotBlockChance: anula o tiro (RNG da run) e emite blocked na barreira', () => {

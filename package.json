@@ -1,7 +1,7 @@
 {
   "name": "runesling",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.12.0",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -16,7 +16,9 @@
     "assets:cut": "node scripts/cut-assets.mjs",
     "assets:pack": "node scripts/build-assets.mjs && node scripts/pwa-icons.mjs",
     "assets:all": "node scripts/build-assets.mjs --all && node scripts/pwa-icons.mjs",
-    "icons:pwa": "node scripts/pwa-icons.mjs"
+    "icons:pwa": "node scripts/pwa-icons.mjs",
+    "sim": "node scripts/sim/run.mjs",
+    "sim:campaign": "node scripts/sim/parallel.mjs campaign"
   },
   "dependencies": {
     "@fontsource/cinzel": "5.3.0",

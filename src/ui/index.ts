@@ -5,7 +5,7 @@
 import '../styles/ui.css';
 import '../styles/items.css';
 import { mountSkin } from './skin';
-import { gameBus, type GameEvents, type RunState } from '../core/events';
+import { gameBus, type GameEvents, type RunSpeed, type RunState } from '../core/events';
 import type { EventBus } from '../core/EventBus';
 import { loadGameData } from '../data/types';
 import { audio as defaultAudio, type AudioEngine } from '../audio';
@@ -25,8 +25,9 @@ import { watchLayout } from './layout';
 import { createMenu, readRecord, stageBoss } from './menu';
 import { splitBanner } from './hud';
 import { isWon } from '../meta/stages';
-import { stageFullName } from './strings';
+import { perkName, stageFullName, stageHudName, stageIntroText, t } from './strings';
 import { requestRunStage } from './runStage';
+import { clampSpeed, stageMaxSpeed } from './runSpeed';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
 import type { SettingsHandlers } from './settings';
 
@@ -76,6 +77,11 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   let appReady = false;
   /** Melhor tempo salvo antes da run (T-098): o perfil grava o novo recorde no mesmo `run:ended`. */
   let bestBefore = 0;
+  /** Auto-play da run atual (decisão 129): permitido só em fase já vencida; `autoOn` segue o `run:auto`. */
+  let autoAllowed = false;
+  let autoOn = false;
+  /** Decisão 131: teto de velocidade da fase da run atual (calculado no início, com o save de antes da run). */
+  let runMaxSpeed: RunSpeed = 4;
   /** Revelação do drop aberta na partida, aguardando fechar para emitir `ui:dropClosed`. */
   let dropClosePending = false;
 
@@ -144,7 +150,14 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       pause.open();
       bus.emit('ui:pause', { paused: true });
     },
-    onToggleSpeed: () => bus.emit('ui:toggleSpeed', {}),
+    // Decisão 131: em fase nunca vencida o 1× fica travado; o toque só mostra a dica.
+    onToggleSpeed: () => {
+      if (screen === 'run' && runMaxSpeed === 1) hud.notice(t('hud.speedLocked'), t('tips.label'));
+      else bus.emit('ui:toggleSpeed', {});
+    },
+    onToggleAuto: () => {
+      if (autoAllowed) bus.emit('ui:toggleAuto', { on: !autoOn });
+    },
     onRecall: () => bus.emit('ui:recall', {}),
   });
   const draft = createDraft(
@@ -223,8 +236,11 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     return (data ? countOf(data.items, ref.itemId, ref.rarity) : 0) + got;
   }
 
+  // Muda a cada troca de tela: o que ficou na fila (Draft após a revelação) não vaza para a run seguinte.
+  let screenSeq = 0;
   function setScreen(next: Screen): void {
     screen = next;
+    screenSeq++;
     pendingEnd = null;
     container.setAttribute('data-screen', next);
     show(menu.root, next === 'menu');
@@ -247,13 +263,20 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     lastState = null;
     bestBefore = readRecord(data).bestTimeSec;
     runGot.clear();
-    hud.reset(data.settings.runSpeed);
     runStageId = stageId && game.stages[stageId] ? stageId : data.selectedStageId;
     requestRunStage(runStageId);
-    hud.setStage(game.stages[runStageId] ? stageFullName(runStageId) : '');
+    const known = game.stages[runStageId] !== undefined;
+    runMaxSpeed = known ? stageMaxSpeed(runStageId, data.stages, game) : 1;
+    hud.reset(clampSpeed(data.settings.runSpeed, runMaxSpeed));
+    hud.setSpeedMax(runMaxSpeed);
+    hud.setStage(known ? stageFullName(runStageId) : '', known ? stageHudName(runStageId) : '');
     setScreen('run');
     // Dicas só na Fase 1 do Campo de treino, enquanto não vencida (decisão 106). Depois do setScreen (que esconde modais).
     hud.tips.start(runStageId === TIPS_STAGE_ID && !isWon(runStageId, data.stages));
+    // Decisão 129: o AUTO só aparece em fase já vencida; o estado ligado vem do perfil (lembrado entre partidas).
+    autoAllowed = known && isWon(runStageId, data.stages);
+    autoOn = autoAllowed && data.settings.autoPlay === true;
+    hud.setAuto(autoAllowed, autoOn);
     bus.emit('ui:startRun', {});
   }
 
@@ -276,6 +299,27 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
         hud.tips.update(s);
       }
     }),
+    bus.on('run:intro', ({ stageId, boss, durationSec }) => {
+      if (screen !== 'run' || !game.stages[stageId]) return;
+      hud.intro({ ...stageIntroText(stageId), boss, durationSec });
+    }),
+    bus.on('run:introEnd', () => hud.hideIntro()),
+    bus.on('run:auto', ({ on }) => {
+      if (screen !== 'run') return;
+      autoOn = autoAllowed && on;
+      hud.setAuto(autoAllowed, autoOn);
+      // Lembrado entre partidas (decisão 129).
+      if (autoAllowed && profile && data?.settings.autoPlay !== on) void profile.updateSettings({ autoPlay: on });
+    }),
+    bus.on('run:autoPick', ({ perkId }) => {
+      if (screen !== 'run' || !game.perks[perkId]) return;
+      // T-157: o AUTO ligado com o Draft já aberto escolhe pelo jogador; o modal fecha.
+      if (draft.visible) {
+        draft.hide();
+        refreshPause();
+      }
+      hud.notice(t('hud.autoPick', { name: perkName(perkId) }));
+    }),
     bus.on('run:banner', ({ text }) => {
       if (screen !== 'run') return;
       hud.banner(text);
@@ -283,10 +327,18 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     }),
     bus.on('draft:open', ({ choices }) => {
       if (screen !== 'run') return;
-      draft.open(choices, lastState?.perks ?? []);
-      hud.tips.draft();
-      sfx.play('draft_open');
-      refreshPause();
+      const openDraft = (): void => {
+        draft.open(choices, lastState?.perks ?? []);
+        hud.tips.draft();
+        sfx.play('draft_open');
+        refreshPause();
+      };
+      // T-113: o nível e o drop do mini-chefe chegam no mesmo frame; o Draft espera a revelação fechar.
+      if (!reveal.visible) return openDraft();
+      const seq = screenSeq;
+      reveal.afterClose(() => {
+        if (screen === 'run' && seq === screenSeq && !end.visible && !pendingEnd) openDraft();
+      });
     }),
     bus.on('run:itemDrop', ({ items, source }) => {
       if (screen !== 'run') return;
@@ -323,6 +375,9 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
         if (next) void profile?.selectStage(next);
         // Decisão 114: só a fase que esta vitória liberou ganha o botão "Próxima fase".
         if (next && game.stages[next]) payload.stage.nextId = next;
+        // Decisão 131: a vitória que subiu o teto de velocidade da fase avisa no Fim de run (4× = capítulo concluído).
+        const after = won && profile ? stageMaxSpeed(runStageId, profile.data().stages, game) : runMaxSpeed;
+        if (after > runMaxSpeed && after !== 1) payload.stage.speedUnlocked = after;
       }
       // Contrato M9: campos do tempo real (opcionais aqui para aceitar o evento antigo). Só com relógio no `run:state`.
       const rt = ev as GameEvents['run:ended'] & Partial<RunEndedRealtime>;
@@ -344,6 +399,16 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       } else openEnd(payload, won);
     }),
   ];
+
+  // Decisão 129: começar a arrastar na arena (canvas do jogo) com o AUTO ligado desliga na hora, antes do tiro manual.
+  // Captura no documento: roda antes do `pointerdown` do Phaser no canvas.
+  const onArenaDown = (e: Event): void => {
+    if (screen !== 'run' || !autoOn || !(e.target instanceof HTMLCanvasElement)) return;
+    autoOn = false;
+    hud.setAuto(autoAllowed, false);
+    bus.emit('ui:toggleAuto', { on: false });
+  };
+  document.addEventListener('pointerdown', onArenaDown, true);
 
   setScreen('boot');
 
@@ -378,6 +443,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       for (const off of offs) off();
       offProfile?.();
       container.removeEventListener('click', onClickSfx, true);
+      document.removeEventListener('pointerdown', onArenaDown, true);
       motionQuery?.removeEventListener?.('change', onSystemMotion);
       detachUnlock();
       unwatch();

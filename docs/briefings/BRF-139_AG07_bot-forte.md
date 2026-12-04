@@ -1,0 +1,5 @@
+# BRF-139 — AG07 — T-150 Bot forte
+**Leia:** `docs/decisoes.md` 123–125, `scripts/sim/` (bot, perfis, `parallel.mjs`), `src/data/perks.json` (runas), `docs/balanceamento-m11.md`. **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** (1) Preset de habilidade `bom` (padrão do sim): reação ~1,0 ± 0,3 s, erro de mira menor, potência cheia. (2) Draft esperto: pontua cada runa por valor (prioriza dano em área e as que limpam a arena; evita repetir runas inúteis) em vez da ordem fixa; deixar a pontuação em dados (`scripts/sim/`) para o AG04 ajustar. (3) Regra de compra dos perfis com Orbes cedo. (4) Nova linha de base `docs/qa/sim/m11-bot-forte.txt` (todas as fases × perfis, 200 partidas) com os dados **atuais**; mantenha o preset antigo como `medio`. Testes.
+**Permitido:** `scripts/sim/`, `tests/sim/`, `docs/qa/sim/`. **Proibido:** o resto (o AG04 e o AG01 mexem em `src/` em paralelo).
+**Pronto quando:** typecheck e suíte verdes e linha de base gerada. **Entrega:** até 3 linhas, com a tabela-resumo.

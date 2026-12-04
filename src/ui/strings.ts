@@ -34,6 +34,10 @@ const ptBR = {
   'stage.full': '{chapter} — Fase {n}',
   'stage.extra': 'Fase extra · {name}',
   'stage.extraShort': 'FASE EXTRA',
+  // Nome curto na faixa do topo da partida (decisão 128): "Gosmas 5", "Treino 2".
+  'stage.hud': '{chapter} {n}',
+  'chapter.short.training': 'Treino',
+  'chapter.short.forest': 'Gosmas',
 
   // Dicas da 1ª vez (decisões 93 e 106): só na Fase 1 do Campo de treino, enquanto ela não foi vencida.
   'tips.aim': 'Mire arrastando o dedo na arena e solte para lançar o orbe.',
@@ -41,6 +45,7 @@ const ptBR = {
   'tips.xp': 'Abates dão XP. Ao subir de nível, escolha uma runa no Draft.',
   'tips.boss': 'Chefe! Derrote-o para vencer a fase.',
   'tips.label': 'Dica',
+  'tips.autoLabel': 'Auto',
 
   'settings.label': 'Configurações',
   'settings.title': 'CONFIGURAÇÕES',
@@ -52,6 +57,11 @@ const ptBR = {
   'reset.body': 'Apaga o ouro, os talentos e o recorde. O som fica como está. Não dá para desfazer.',
   'reset.confirm': 'APAGAR',
   'reset.cancel': 'CANCELAR',
+  // TEMP T-161 (decisão 133): remover antes do M15, junto com o botão "Save máximo".
+  'maxSave.label': 'Save máximo',
+  'maxSave.title': 'SAVE MÁXIMO',
+  'maxSave.body': 'Apaga o inventário, equipa lendários de fogo, maximiza os talentos e vence todas as fases. O ouro fica. Não dá para desfazer.',
+  'maxSave.confirm': 'APLICAR',
 
   'talents.title': 'TALENTOS',
   'talents.subtitle': 'Melhorias mantidas entre todas as partidas',
@@ -165,7 +175,8 @@ const ptBR = {
   'items.endLabel': '{name} ({rarity})',
 
   'reveal.src.miniboss': 'MINI-CHEFE DERROTADO',
-  'reveal.src.boss': 'FASE CONCLUÍDA',
+  'reveal.src.boss': 'CHEFE DERROTADO',
+  'reveal.src.stage': 'FASE CONCLUÍDA',
   'reveal.src.fuse': 'FUSÃO',
   'reveal.src.chest': 'BAÚ ABERTO',
   'reveal.title': 'Item ganho',
@@ -190,7 +201,13 @@ const ptBR = {
   'hud.critValue': '{pct}%',
   'hud.speed.1': '1×',
   'hud.speed.2': '2×',
+  'hud.speed.4': '4×',
+  'hud.auto': 'AUTO',
+  'hud.autoLabel': 'Jogo automático',
+  'hud.autoPick': 'Runa escolhida: {name}',
   'hud.speedLabel': 'Alternar velocidade (atual {speed})',
+  'hud.speedLockedLabel': 'Velocidade 1× (vença a fase para liberar 2×)',
+  'hud.speedLocked': 'Vença a fase para liberar 2×',
   'hud.recall': 'RECOLHER',
   'hud.pause': 'Pausar',
   'hud.runesEmpty': 'Arraste na arena para mirar e solte para lançar',
@@ -202,6 +219,9 @@ const ptBR = {
   'hud.clock': '{m}:{ss}',
   'hud.clockAria': 'Tempo {m}:{ss}',
   'hud.level': 'NV {level}',
+  'hud.stageAria': 'Fase: {name}',
+  'hud.introPhase': 'FASE {n}',
+  'hud.introBoss': 'CHEFE',
   'hud.xpAria': 'Nível {level}, experiência {xp}/{next}',
 
   'run.bannerWave': 'ONDA {wave}/{total}',
@@ -248,6 +268,8 @@ const ptBR = {
   'end.menu': 'MENU',
   'end.again': 'JOGAR DE NOVO',
   'end.next': 'PRÓXIMA FASE',
+  'end.speed2': 'Velocidade 2× desbloqueada!',
+  'end.speed4': 'Velocidade 4× desbloqueada!',
 
   'pause.title': 'PAUSA',
   'pause.resume': 'CONTINUAR',
@@ -353,6 +375,28 @@ export function stageFullName(id: string): string {
   const s = loadGameData().stages[id];
   if (n !== null && s?.chapterId) return t('stage.full', { chapter: chapterName(s.chapterId), n });
   return stageShortName(id);
+}
+
+/** Nome curto do capítulo para o HUD ("Gosmas"); sem texto curto, o nome inteiro. */
+export function chapterShortName(id: string): string {
+  const key = `chapter.short.${id}`;
+  return key in tables[current] ? t(key as StringKey) : chapterName(id);
+}
+
+/** Nome curto da fase na faixa do topo (decisão 128): "Gosmas 5", "Treino 2"; fora de capítulo, o nome da fase. */
+export function stageHudName(id: string): string {
+  const n = stageNumber(id);
+  const s = loadGameData().stages[id];
+  if (n !== null && s?.chapterId) return t('stage.hud', { chapter: chapterShortName(s.chapterId), n });
+  return stageShortName(id);
+}
+
+/** Textos da abertura da fase (decisão 128): "FASE N" + nome do capítulo; fase extra: "FASE EXTRA" + nome. */
+export function stageIntroText(id: string): { title: string; sub: string } {
+  const n = stageNumber(id);
+  const s = loadGameData().stages[id];
+  if (n !== null && s?.chapterId) return { title: t('hud.introPhase', { n }), sub: chapterName(s.chapterId) };
+  return { title: t('stage.extraShort'), sub: s?.name ?? '' };
 }
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];

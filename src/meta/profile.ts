@@ -7,6 +7,7 @@ import type { ItemRarity, ItemSlot } from '../data/types';
 import type { RandomSource } from '../match/rng';
 import { talentCost as talentCostFormula } from './formulas';
 import * as itemsLogic from './items';
+import { buildMaxSave } from './maxSave';
 import { emptyItems, sanitizeItems, type ItemRef, type ItemsState } from './items';
 import {
   applyStageWin,
@@ -32,6 +33,8 @@ export interface PlayerSettings {
   readonly reducedMotion: ReducedMotionPref;
   /** Última velocidade usada na partida (1 = 1×, 2 = 1,5×); a próxima run começa nela (T-090). */
   readonly runSpeed: RunSpeed;
+  /** Auto-play ligado na última partida (decisão 129); ausente = desligado (save antigo carrega sem o campo). */
+  readonly autoPlay?: boolean;
 }
 
 export const DEFAULT_SETTINGS: PlayerSettings = Object.freeze<PlayerSettings>({
@@ -41,7 +44,7 @@ export const DEFAULT_SETTINGS: PlayerSettings = Object.freeze<PlayerSettings>({
   runSpeed: 1,
 });
 
-const isRunSpeed = (v: unknown): v is RunSpeed => v === 1 || v === 2;
+const isRunSpeed = (v: unknown): v is RunSpeed => v === 1 || v === 2 || v === 4;
 
 /** Movimento reduzido efetivo: `on`, ou `system` com `prefers-reduced-motion` do sistema. */
 export function effectiveReducedMotion(pref: ReducedMotionPref, systemPrefers: boolean): boolean {
@@ -168,6 +171,7 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
         ? (settingsRaw.reducedMotion as ReducedMotionPref)
         : base.settings.reducedMotion,
       runSpeed: isRunSpeed(settingsRaw.runSpeed) ? settingsRaw.runSpeed : base.settings.runSpeed,
+      ...(settingsRaw.autoPlay === true ? { autoPlay: true } : {}),
     },
     items: sanitizeItems(r.items, data),
     stages,
@@ -339,6 +343,7 @@ export class PlayerProfile {
     }
     if (p.reducedMotion !== undefined && !REDUCED_MOTION_PREFS.includes(p.reducedMotion)) delete p.reducedMotion;
     if (p.runSpeed !== undefined && !isRunSpeed(p.runSpeed)) delete p.runSpeed;
+    if (p.autoPlay !== undefined && typeof p.autoPlay !== 'boolean') delete p.autoPlay;
     partial = p;
     await this.commit({ ...this.state, settings: { ...this.state.settings, ...partial } });
   }
@@ -349,6 +354,11 @@ export class PlayerProfile {
    */
   async reset(): Promise<void> {
     await this.commit({ ...defaults(this.game), settings: { ...this.state.settings } });
+  }
+
+  /** TEMP T-161 (decisão 133): remover antes do M15. Aplica o "Save máximo" e grava; ouro e configurações mantidos. */
+  async maxOut(): Promise<void> {
+    await this.commit(buildMaxSave(this.state, this.game).data);
   }
 
   /** Assina mudanças; devolve a função para cancelar. */

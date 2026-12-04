@@ -188,6 +188,8 @@ export interface EndStage {
   unlocked: readonly string[];
   /** Fase que esta vitória acabou de liberar (decisão 114): mostra "Próxima fase". */
   nextId?: string | undefined;
+  /** Decisão 131: velocidade que esta vitória liberou (2× na 1ª vitória; 4× ao concluir o capítulo). */
+  speedUnlocked?: 2 | 4 | undefined;
 }
 
 export interface EndView extends ModalView {
@@ -233,6 +235,9 @@ export function createEnd(
     el('small', { text: t('end.items') }),
     endItemsRow,
   ]);
+  // Decisão 131: aviso curto da velocidade liberada, logo acima dos botões.
+  const speedNote = el('p', { className: 'rs-end-speed', attrs: { 'data-ui': 'end-speed', role: 'status' } });
+  show(speedNote, false);
   const rivets = ['tl', 'tr', 'bl', 'br'].map((p) => el('i', { className: `rs-rv4 rs-rv4-${p}`, attrs: { 'aria-hidden': 'true' } }));
   // Decisão 114: "Próxima fase" (principal) só quando a vitória acabou de liberar a fase; aí "Jogar de novo" vira secundário.
   const nextBtn = plate('gold', t('end.next'), () => nextId && onNext?.(nextId), {
@@ -270,6 +275,7 @@ export function createEnd(
         ]),
       ]),
       endItems,
+      speedNote,
       el('div', { className: 'rs-modal-actions' }, [nextBtn, againBtn, menuBtn]),
     ],
     'rs-modal-bare rs-end-body',
@@ -290,6 +296,10 @@ export function createEnd(
     for (const c of ['rs-plate-gold', 'rs-btn-primary', 'rs-plate-lg', 'rs-btn-wide']) againBtn.classList.toggle(c, !second);
     for (const c of ['rs-plate-iron', 'rs-btn-secondary', 'rs-plate-md']) againBtn.classList.toggle(c, second);
     root.classList.toggle('has-next', !!nextId);
+    const sp = r.won ? st?.speedUnlocked : undefined;
+    speedNote.textContent = sp ? t(sp === 4 ? 'end.speed4' : 'end.speed2') : '';
+    show(speedNote, !!sp);
+    root.classList.toggle('has-speed', !!sp);
     // Cripta (ou fluxo sem fase) mantém "CRIPTA CONQUISTADA"; as outras fases, "FASE VENCIDA".
     const stageWin = r.won && st !== undefined && st.id !== LEGACY_STAGE_ID;
     title.textContent = r.won ? t(stageWin ? 'end.victoryStage' : 'end.victory') : t('end.defeat');

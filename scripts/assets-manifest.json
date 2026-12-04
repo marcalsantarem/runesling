@@ -55,6 +55,7 @@
       "circularMask": false,
       "removeBg": false,
       "bgColor": null,
+      "seamless": { "blend": 110 },
       "suffix": "top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI",
       "outputDir": "art-source/raw/tiles"
     },
@@ -204,6 +205,7 @@
     {
       "key": "enemy_training_dummy",
       "preset": "enemy_medallion",
+      "rim": {},
       "prompt": "funny straw training dummy head, stitched burlap sack face (#C9A66B to #5A4020), straw tufts poking out of the seams, a wooden post collar, two painted chalk rune eyes glowing soft gold (#FECA57), slightly grumpy expression",
       "bgColor": "white",
       "file": "art-source/raw/enemies/enemy_training_dummy.png",
@@ -213,6 +215,7 @@
     {
       "key": "enemy_training_dummy_shield",
       "preset": "enemy_medallion",
+      "rim": {},
       "prompt": "the same straw training dummy head with a round wooden barrel lid nailed on the front like a shield, dark oak planks with an iron band (#7A5A3A to #2A1C10), a cyan chalk rune painted on the lid (#00CEC9), gold rune eyes (#FECA57) peeking over the lid, confused look",
       "bgColor": "white",
       "file": "art-source/raw/enemies/enemy_training_dummy_shield.png",
@@ -222,6 +225,7 @@
     {
       "key": "boss_training_dummy",
       "preset": "boss_medallion",
+      "rim": { "frame": true },
       "prompt": "old master training dummy bust, patched and re-stitched burlap face (#D8B878 to #5A4020), a faded crimson Order sash across the chest (#8F1D2C), a small wooden teacher pointer stick held proudly, bright gold rune eyes (#FECA57), smug instructor expression, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle",
       "bgColor": "white",
       "file": "art-source/raw/bosses/boss_training_dummy.png",
@@ -237,6 +241,7 @@
     {
       "key": "enemy_slime",
       "preset": "enemy_medallion",
+      "rim": {},
       "prompt": "round moss-green jelly slime blob, glossy translucent gel body (#7BC74D to #1F4A1A), a few bits of moss and a lost coin floating inside, pale lime rim highlights (#C8F08F), two glowing amber eyes (#FECA57), simple cute but hungry face",
       "bgColor": "white",
       "file": "art-source/raw/enemies/enemy_slime.png",
@@ -246,6 +251,7 @@
     {
       "key": "enemy_mushroom",
       "preset": "enemy_medallion",
+      "rim": {},
       "prompt": "grumpy toadstool mushroom creature head, wide magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), puffs of spores leaking from under the cap, glowing hot orange eyes (#FFB86B) on the stem, about to burst",
       "bgColor": "white",
       "file": "art-source/raw/enemies/enemy_mushroom.png",
@@ -255,6 +261,7 @@
     {
       "key": "boss_gravedigger",
       "preset": "boss_medallion",
+      "rim": { "frame": true },
       "prompt": "hollow gravedigger bust, tattered earth-brown hooded cloak (#6B5B4B to #1E1812), a gaunt hollow face lost in shadow, an old iron shovel held across the chest, a small cracked tombstone behind his shoulder, glowing crimson eyes (#FF5E57), gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle",
       "bgColor": "white",
       "file": "art-source/raw/bosses/boss_gravedigger.png",
@@ -270,6 +277,7 @@
     {
       "key": "enemy_boar",
       "preset": "enemy_medallion",
+      "rim": {},
       "prompt": "angry wild boar head front view, dark brown bristles (#8A6A4A to #2B1C12), a thick grey stone crust armor plate on the forehead (#9AA3B5 to #3B4157), curved ivory tusks (#E8DCC0), glowing cyan eyes (#00CEC9), charging stare",
       "bgColor": "white",
       "file": "art-source/raw/enemies/enemy_boar.png",
@@ -279,6 +287,7 @@
     {
       "key": "enemy_slime_big",
       "preset": "enemy_medallion",
+      "rim": {},
       "prompt": "big fat moss-green jelly slime, darker deeper gel body (#5FA83A to #143312), two small slime silhouettes visible floating inside it, pale lime rim highlights (#C8F08F), small glowing violet cores (#9C6BFF), glowing amber eyes (#FECA57), regretful face",
       "bgColor": "white",
       "file": "art-source/raw/enemies/enemy_slime_big.png",
@@ -288,6 +297,7 @@
     {
       "key": "miniboss_slime",
       "preset": "boss_medallion",
+      "rim": { "frame": true },
       "prompt": "huge royal moss-green jelly slime king (#7BC74D to #1F4A1A), a crooked old gold crown sunk in the top of the gel (#FECA57 to #B87B14) with one crimson gem (#FF5E57), small slimes bubbling inside, glowing amber eyes (#FFF3B0), smug royal face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle",
       "bgColor": "white",
       "file": "art-source/raw/bosses/miniboss_slime.png",
@@ -303,6 +313,7 @@
     {
       "key": "enemy_mushroom_thorn",
       "preset": "enemy_medallion",
+      "rim": {},
       "prompt": "spiteful thorny mushroom creature head, narrow pointed dark violet cap bristling with sharp bramble thorns (#9C6BFF to #2D1459), lilac rim highlights (#D1B3FF), a pale stem wrapped in old fence bramble (#C9B89A to #4A3A2A), one long thorn spike ready to be spat, glowing red eyes (#FF5E57), squinting sniper glare",
       "bgColor": "white",
       "file": "art-source/raw/enemies/enemy_mushroom_thorn.png",
@@ -312,6 +323,7 @@
     {
       "key": "miniboss_mushroom",
       "preset": "boss_medallion",
+      "rim": { "frame": true },
       "prompt": "ancient grandfather mushroom bust, huge wide old magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), the cap cracked and mossy with age, a long drooping white root beard (#E8DCC0), a ring of small toadstools sprouting around its base, heavy-lidded glowing orange eyes (#FFB86B), grumpy patriarch face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle",
       "bgColor": "white",
       "file": "art-source/raw/bosses/miniboss_mushroom.png",
@@ -524,7 +536,7 @@
       "prompt": "trimmed dark green training yard grass at dusk with a few worn flat grey flagstones flush with the ground and faint pale chalk rune circles barely visible, muted moss green and slate palette (#22301F to #0D140C, chalk lines #8A9A86 at very low contrast)",
       "file": "art-source/raw/tiles/floor_training.png",
       "anchor": "art-source/raw/tiles/floor_crypt.png",
-      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Campo de treino (training_ground). Mais vivo que a Cripta, mas escuro e de baixo contraste para os medalhoes lerem. BRF-104/T-110: processado; emenda das bordas corrigida fora da esteira (meia peca + mescla 110 px), ver docs/arte.md.",
+      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Campo de treino (training_ground). Mais vivo que a Cripta, mas escuro e de baixo contraste para os medalhoes lerem. BRF-104/T-110: processado; emenda das bordas corrigida fora da esteira (meia peca + mescla 110 px), ver docs/arte.md. T-118: a emenda agora e do preset floor_tile (seamless) dentro da esteira.",
       "geminiPrompt": "Generate one square 1:1 image. trimmed dark green training yard grass at dusk with a few worn flat grey flagstones flush with the ground and faint pale chalk rune circles barely visible, muted moss green and slate palette (#22301F to #0D140C, chalk lines #8A9A86 at very low contrast). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes."
     },
     {
@@ -533,7 +545,7 @@
       "prompt": "dark cemetery forest ground, damp black earth with patches of moss, scattered dead leaves and small cracked old stone slabs sunken flush into the soil, cold dark green and charcoal palette (#141C16 to #070A08)",
       "file": "art-source/raw/tiles/floor_forest.png",
       "anchor": "art-source/raw/tiles/floor_crypt.png",
-      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Bosque das Lapides (forest_1..10). Mesmo padrao e escuridao do floor_crypt. BRF-104/T-110: processado; emenda das bordas corrigida fora da esteira (meia peca + mescla 110 px), ver docs/arte.md.",
+      "note": "BRF-099/T-109 (M10, decisoes 100 e 101; narrativa 5.0, 5.1 e 9). Chao do Bosque das Lapides (forest_1..10). Mesmo padrao e escuridao do floor_crypt. BRF-104/T-110: processado; emenda das bordas corrigida fora da esteira (meia peca + mescla 110 px), ver docs/arte.md. T-118: a emenda agora e do preset floor_tile (seamless) dentro da esteira.",
       "geminiPrompt": "Generate one square 1:1 image. dark cemetery forest ground, damp black earth with patches of moss, scattered dead leaves and small cracked old stone slabs sunken flush into the soil, cold dark green and charcoal palette (#141C16 to #070A08). top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes."
     },
     {

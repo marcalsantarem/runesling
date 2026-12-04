@@ -9,6 +9,8 @@ import { createTips, type TipsView } from './tips';
 export interface HudHandlers {
   onPause(): void;
   onToggleSpeed(): void;
+  /** Auto-play (decisão 129): tocar no AUTO liga/desliga. */
+  onToggleAuto?(): void;
   onRecall(): void;
 }
 
@@ -17,9 +19,18 @@ export interface HudView {
   update(state: RunState): void;
   /** Limpa para uma nova run; `speed` = velocidade salva no perfil (T-090), padrão 1×. */
   reset(speed?: RunSpeed): void;
+  /** Auto-play (decisão 129): `allowed` = fase já vencida (senão o AUTO some); `on` = aceso. */
+  setAuto(allowed: boolean, on: boolean): void;
+  /** Decisão 131: teto de velocidade da fase. Em 1× o botão fica com aparência desligada (o toque só mostra a dica). */
+  setSpeedMax(max: RunSpeed): void;
+  /** Aviso curto do auto-play (runa escolhida no Draft), no balão das dicas. */
+  notice(text: string, label?: string): void;
   banner(text: string): void;
   /** Nome da fase da run (T-108): aparece sob o aviso do chefe ("Campo das Gosmas — Fase 5"). */
-  setStage(name: string): void;
+  setStage(name: string, short?: string): void;
+  /** Abertura da fase (decisão 128): fita com zoom no centro; some em `hideIntro`, no reset e no destroy. */
+  intro(o: StageIntro): void;
+  hideIntro(): void;
   /** Dicas do Campo de treino (T-108). */
   readonly tips: TipsView;
   setPauseEnabled(enabled: boolean): void;
@@ -27,6 +38,13 @@ export interface HudView {
 }
 
 export const BANNER_MS = 1800;
+
+export interface StageIntro {
+  title: string;
+  sub: string;
+  boss: boolean;
+  durationSec: number;
+}
 
 /** Agrupa runas repetidas, mantendo a ordem da primeira escolha. */
 export function groupPerks(perks: readonly PerkId[]): { id: PerkId; count: number }[] {
@@ -69,6 +87,9 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     waveLabel,
     el('span', { className: 'rs-wave-num', attrs: { 'aria-hidden': 'true' } }, [waveNum, waveTotal]),
   ]);
+  // Nome curto da fase ao lado do relógio (decisão 128).
+  const stageTag = el('span', { className: 'rs-hud-stage', attrs: { 'data-ui': 'hud-stage' } });
+  show(stageTag, false);
   const goldText = el('span', { attrs: { 'data-ui': 'hud-gold' } });
   const pauseBtn = iconButton(ICONS.pause, t('hud.pause'), () => h.onPause(), {
     attrs: { 'data-ui': 'hud-pause' },
@@ -104,7 +125,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     xpRow.style.display = on ? 'flex' : 'none';
   };
   const topBand = el('div', { className: 'rs-band rs-band-top' }, [
-    el('div', { className: 'rs-band-in' }, [top, el('div', { className: 'rs-hud-row rs-hud-row2' }, [strip, waveText]), xpRow]),
+    el('div', { className: 'rs-band-in' }, [top, el('div', { className: 'rs-hud-row rs-hud-row2' }, [strip, stageTag, waveText]), xpRow]),
   ]);
 
   const atk = stat(t('hud.atk'), 'hud-atk');
@@ -121,10 +142,17 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     className: 'rs-btn-speed',
     attrs: { 'data-ui': 'hud-speed' },
   });
+  const autoBtn = plate('iron', t('hud.auto'), () => h.onToggleAuto?.(), {
+    size: 'mini',
+    className: 'rs-btn-auto',
+    attrs: { 'data-ui': 'hud-auto', 'aria-pressed': 'false', 'aria-label': t('hud.autoLabel') },
+  });
+  show(autoBtn, false);
   // Recolher só no modo por ondas, sempre visível e desativado fora do voo (BRF-049); some no tempo real (decisão 88).
   const recallSlot = el('div', { className: 'rs-recall-slot' }, [recallBtn]);
   const bottom = el('div', { className: 'rs-hud-row rs-hud-foot' }, [
     el('div', { className: 'rs-foot-stats' }, [atk.node, orbs.node, crit.node]),
+    autoBtn,
     speedBtn,
     recallSlot,
   ]);
@@ -143,12 +171,40 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
   const bannerStage = el('div', { className: 'rs-banner-stage', attrs: { 'data-ui': 'hud-banner-stage' } });
   show(bannerStage, false);
   let stageName = '';
+
+  // Abertura da fase: mesma fita do aviso de chefe; normal = fita escura, chefe = vermelha com "CHEFE".
+  const introText = el('span', { className: 'rs-ribbon-text' });
+  const introEl = el(
+    'div',
+    { className: 'rs-banner rs-ribbon rs-ribbon-big rs-intro', attrs: { 'data-ui': 'hud-intro', role: 'status' } },
+    [introText],
+  );
+  show(introEl, false);
+  const hideIntro = (): void => {
+    introEl.classList.remove('is-shown');
+    show(introEl, false);
+  };
+  const intro = (o: StageIntro): void => {
+    const lines = [el('span', { className: 'rs-intro-title', text: o.title })];
+    if (o.boss) lines.unshift(el('small', { className: 'rs-banner-kicker', text: t('hud.introBoss') }));
+    if (o.sub) lines.push(el('small', { className: 'rs-intro-sub', text: o.sub }));
+    introText.replaceChildren(...lines);
+    introEl.classList.toggle('is-defeat', !o.boss);
+    introEl.classList.toggle('is-boss', o.boss);
+    introEl.style.setProperty('--rs-intro-dur', `${Math.max(0.1, o.durationSec)}s`);
+    // Reinicia a animação se vier outra abertura com a fita ainda na tela.
+    introEl.classList.remove('is-shown');
+    show(introEl, true);
+    void introEl.offsetWidth;
+    introEl.classList.add('is-shown');
+  };
   const tips = createTips();
 
   const root = el('section', { className: 'rs-screen rs-hud', attrs: { 'data-ui': 'screen-hud' } }, [
     topBand,
     bannerEl,
     bannerStage,
+    introEl,
     tips.root,
     bottomBand,
   ]);
@@ -255,15 +311,35 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     if (!isStickyBanner(text)) bannerTimer = setTimeout(hideBanner, BANNER_MS);
   }
 
+  let speedMax: RunSpeed = 4;
+  let speedNow: RunSpeed = 1;
   function setSpeed(speed: RunSpeed): void {
+    speedNow = speed;
     const speedText = t(`hud.speed.${speed}`);
     setPlateLabel(speedBtn, speedText);
-    speedBtn.setAttribute('aria-label', t('hud.speedLabel', { speed: speedText }));
-    speedBtn.classList.toggle('is-on', speed === 2);
+    const locked = speedMax === 1;
+    speedBtn.setAttribute('aria-label', locked ? t('hud.speedLockedLabel') : t('hud.speedLabel', { speed: speedText }));
+    speedBtn.classList.toggle('is-on', speed !== 1);
+    // Sem `disabled`: o toque ainda chega para mostrar a dica; o visual é o de botão desligado.
+    speedBtn.classList.toggle('is-locked', locked);
+    speedBtn.setAttribute('aria-disabled', String(locked));
+  }
+
+  function setSpeedMax(max: RunSpeed): void {
+    speedMax = max;
+    setSpeed(speedNow > max ? max : speedNow);
+  }
+
+  function setAuto(allowed: boolean, on: boolean): void {
+    show(autoBtn, allowed);
+    const lit = allowed && on;
+    autoBtn.classList.toggle('is-on', lit);
+    autoBtn.setAttribute('aria-pressed', String(lit));
   }
 
   function reset(speed: RunSpeed = 1): void {
     hideBanner();
+    hideIntro();
     tips.stop();
     lastPerks = '';
     hpFill.style.width = '100%';
@@ -273,7 +349,9 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     showXp(false);
     setRealtime(false);
     xpFill.style.width = '0';
+    speedMax = 4;
     setSpeed(speed);
+    setAuto(false, false);
     recallBtn.disabled = true;
     // Limpa a faixa antes de redesenhar: sem isso o atalho de renderRunes manteria as runas da run anterior.
     strip.replaceChildren();
@@ -289,14 +367,23 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     root,
     update,
     reset,
+    setAuto,
+    setSpeedMax,
+    notice: (text: string, label?: string) => tips.notice(text, label),
     banner,
-    setStage: (name: string) => {
+    setStage: (name: string, short = '') => {
       stageName = name;
+      stageTag.textContent = short;
+      stageTag.setAttribute('aria-label', short ? t('hud.stageAria', { name: short }) : '');
+      show(stageTag, short !== '');
     },
+    intro,
+    hideIntro,
     tips,
     setPauseEnabled,
     destroy: () => {
       hideBanner();
+      hideIntro();
       tips.stop();
     },
   };

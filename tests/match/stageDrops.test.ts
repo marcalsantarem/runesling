@@ -31,10 +31,10 @@ function runToWin(stageId: string, seed: number): Match {
   return m;
 }
 
-/** Drop final da vitória (exatamente um lote `boss`). */
+/** Drop final da vitória (exatamente um lote `boss`, ou `stage` em fase sem chefe — T-142). */
 function winDrops(stageId: string, seed: number): { source: string; n: number; rarities: string[] } {
   const m = runToWin(stageId, seed);
-  const drops = m.takeDrops().filter((d) => d.source === 'boss');
+  const drops = m.takeDrops().filter((d) => d.source !== 'miniboss');
   expect(drops).toHaveLength(1);
   return { source: drops[0]!.source, n: drops[0]!.items.length, rarities: drops[0]!.items.map((it) => it.rarity) };
 }
@@ -44,6 +44,7 @@ describe('Drop de vitória por tipo de fase (decisão 105)', () => {
     expect(data.stages['forest_1']!.timing!.bossAtSec).toBeNull();
     for (let seed = 1; seed <= 20; seed++) {
       const d = winDrops('forest_1', seed);
+      expect(d.source).toBe('stage'); // T-142: revelação "FASE CONCLUÍDA"
       expect(d.n).toBe(1);
       for (const r of d.rarities) expect(RARITIES).toContain(r);
     }
@@ -54,6 +55,7 @@ describe('Drop de vitória por tipo de fase (decisão 105)', () => {
     const counts = new Set<number>();
     for (let seed = 1; seed <= 20; seed++) {
       const d = winDrops(id, seed);
+      expect(d.source).toBe('boss'); // T-142: revelação "CHEFE DERROTADO"
       expect(d.n).toBeGreaterThanOrEqual(1);
       expect(d.n).toBeLessThanOrEqual(2);
       counts.add(d.n);

@@ -44,6 +44,29 @@ describe('Ondas', () => {
     const fresh = rollDraft(createRunState(data), data, chapter, new Rng(4));
     expect(new Set(fresh).size).toBe(3);
   });
+
+  it('draft ponderado por draftWeight: peso 0,5 sai ~metade das vezes; determinístico', () => {
+    const fresh = createRunState(data);
+    expect(rollDraft(fresh, data, chapter, new Rng(9))).toEqual(rollDraft(fresh, data, chapter, new Rng(9)));
+    const rng = new Rng(123);
+    const hits: Record<string, number> = {};
+    const N = 20000;
+    for (let i = 0; i < N; i++) {
+      const [id] = rollDraft(fresh, data, chapter, rng, 1);
+      hits[id!] = (hits[id!] ?? 0) + 1;
+    }
+    const pool = chapter.perkPool.filter((id) => data.perks[id as keyof typeof data.perks]);
+    const half = pool.filter((id) => data.perks[id as keyof typeof data.perks]!.draftWeight === 0.5);
+    const full = pool.filter((id) => (data.perks[id as keyof typeof data.perks]!.draftWeight ?? 1) === 1);
+    expect(half.length).toBeGreaterThan(0);
+    expect(full.length).toBeGreaterThan(0);
+    const avg = (ids: string[]) => ids.reduce((a, id) => a + (hits[id] ?? 0), 0) / ids.length;
+    const ratio = avg(half) / avg(full);
+    expect(ratio).toBeGreaterThan(0.43);
+    expect(ratio).toBeLessThan(0.57);
+    // Oferta completa: sem repetição.
+    for (let i = 0; i < 200; i++) expect(new Set(rollDraft(fresh, data, chapter, rng)).size).toBe(3);
+  });
 });
 
 describe('Run simulada', () => {

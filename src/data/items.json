@@ -39,13 +39,13 @@
       },
       "boss": {
         "common": 0.75,
-        "uncommon": 0.2,
-        "rare": 0.05
+        "uncommon": 0.19,
+        "rare": 0.06
       },
       "chest": {
-        "common": 0.8,
-        "uncommon": 0.17,
-        "rare": 0.03
+        "common": 0.75,
+        "uncommon": 0.19,
+        "rare": 0.06
       }
     },
     "bossDrops": {
@@ -54,7 +54,7 @@
       "extraChance": 0.4
     },
     "chest": {
-      "priceGold": 80
+      "priceGold": 110
     }
   },
   "items": {

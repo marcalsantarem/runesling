@@ -22,6 +22,11 @@ export type CombatEventType =
 
 export type CombatSource = 'orb' | 'splash' | 'chain' | 'shock' | 'golem' | 'supernova' | 'ignite' | 'enemy' | 'none';
 
+/** Fontes de dano de área (T-152): sofrem a `aoeResist` do alvo. Orbe direto e queimadura (ignite) não. */
+export function isAreaSource(source: CombatSource): boolean {
+  return source === 'splash' || source === 'chain' || source === 'shock' || source === 'golem' || source === 'supernova';
+}
+
 /**
  * Evento de saída (objeto reutilizado: copie antes da próxima limpeza do buffer).
  * - damage: enemyId, amount, crit, source, x/y do alvo.
@@ -354,6 +359,8 @@ export class CombatResolver {
       }
     }
     if (en.shocked && hasPerk(s, 'static_crit')) d *= R.shockMult;
+    const ar = en.def.aoeResist;
+    if (ar && isAreaSource(source)) d *= 1 - Math.min(1, Math.max(0, ar));
     const sm = lg.shooter_mult;
     if (sm && hasBehavior(en, str(sm, 'targetBehavior'))) d *= num(sm, 'damageMult');
     const dealt = Math.max(R.minDamage, Math.round(d));

@@ -74,6 +74,11 @@ export function loadManifest(paths) {
       enclosedMinArea: it.enclosedMinArea ?? preset.enclosedMinArea ?? null,
       eraseHaze: it.eraseHaze ?? null,
       despill: it.despill ?? preset.despill ?? null,
+      // Chão tileável (T-118): { blend } = faixa de mescla da emenda, em px da imagem raw.
+      seamless: it.seamless !== undefined ? it.seamless : (preset.seamless ?? null),
+      // Medalhão limpo pelo aro (T-145): { frame?: true } apaga o solto fora do aro; frame = quadro
+      // centrado no círculo do aro (aro = 1 - 2·MARGIN do quadro), para chefes com saliência.
+      rim: it.rim ?? null,
       nineSlice: it.nineSlice !== undefined ? it.nineSlice : (preset.nineSlice ?? null),
       // Peça inteira de UI: margem transparente (fração do lado) e grupo de trim compartilhado
       // (mesmo recorte para peças que precisam alinhar, ex.: som liga/desliga).
@@ -361,6 +366,164 @@ export async function cutBackground(input, opts = {}) {
   return sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
 }
 
+/**
+ * Emenda de chão tileável (T-118; antes feita à mão na T-110). Desloca meia peça (as bordas
+ * passam a ser o miolo, contínuo ao repetir), mescla essa versão nas bordas numa faixa de
+ * `blend` px com smoothstep, preserva o contraste na faixa e repõe o tom médio original.
+ */
+export async function makeSeamless(input, opts = {}) {
+  const { data, info } = await sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width, H = info.height, C = info.channels;
+  const blend = Math.max(1, Math.min(opts.blend ?? 110, Math.floor(Math.min(W, H) / 2)));
+  const hx = Math.floor(W / 2), hy = Math.floor(H / 2);
+  const mean = new Float64Array(C);
+  for (let i = 0; i < data.length; i++) mean[i % C] += data[i];
+  for (let c = 0; c < C; c++) mean[c] /= W * H;
+  const ramp = (d) => {
+    const t = Math.min(1, Math.max(0, 1 - d / blend));
+    return t * t * (3 - 2 * t);
+  };
+  const tmp = new Float64Array(data.length);
+  const outMean = new Float64Array(C);
+  for (let y = 0; y < H; y++) {
+    const wy = ramp(Math.min(y, H - 1 - y));
+    const sy = (y + hy) % H;
+    for (let x = 0; x < W; x++) {
+      const w = Math.max(wy, ramp(Math.min(x, W - 1 - x)));
+      const norm = 1 / Math.sqrt((1 - w) * (1 - w) + w * w);
+      const i = (y * W + x) * C, j = (sy * W + ((x + hx) % W)) * C;
+      for (let c = 0; c < C; c++) {
+        const v = mean[c] + ((1 - w) * (data[i + c] - mean[c]) + w * (data[j + c] - mean[c])) * norm;
+        tmp[i + c] = v;
+        outMean[c] += v;
+      }
+    }
+  }
+  const out = Buffer.alloc(data.length);
+  for (let c = 0; c < C; c++) outMean[c] = mean[c] - outMean[c] / (W * H);
+  for (let i = 0; i < data.length; i++) out[i] = Math.max(0, Math.min(255, Math.round(tmp[i] + outMean[i % C])));
+  return sharp(out, { raw: { width: W, height: H, channels: C } }).png().toBuffer();
+}
+
+// ---------- (2b) limpeza do medalhão pelo aro (T-145; antes feita à mão na T-110) ----------
+
+/** Rótulos 8-conexos de alpha > thr; devolve { label (Int32Array, 0 = vazio), sizes (por rótulo) }. */
+function labelAlpha(data, W, H, thr) {
+  const N = W * H;
+  const label = new Int32Array(N);
+  const sizes = [0];
+  const stack = [];
+  for (let s = 0; s < N; s++) {
+    if (label[s] || data[s * 4 + 3] <= thr) continue;
+    const id = sizes.length;
+    let n = 0;
+    label[s] = id;
+    stack.push(s);
+    while (stack.length) {
+      const p = stack.pop();
+      n++;
+      const x = p % W, y = (p / W) | 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          const q = yy * W + xx;
+          if (!label[q] && data[q * 4 + 3] > thr) (label[q] = id), stack.push(q);
+        }
+    }
+    sizes.push(n);
+  }
+  return { label, sizes };
+}
+
+/** Círculo por mínimos quadrados (Kasa) em pontos [x, y]. */
+function fitCircle(pts) {
+  let sx = 0, sy = 0;
+  for (const [x, y] of pts) (sx += x), (sy += y);
+  const mx = sx / pts.length, my = sy / pts.length;
+  let suu = 0, svv = 0, suv = 0, suuu = 0, svvv = 0, suvv = 0, svuu = 0;
+  for (const [x, y] of pts) {
+    const u = x - mx, v = y - my;
+    suu += u * u; svv += v * v; suv += u * v;
+    suuu += u * u * u; svvv += v * v * v; suvv += u * v * v; svuu += v * u * u;
+  }
+  const a1 = (suuu + suvv) / 2, b1 = (svvv + svuu) / 2;
+  const det = suu * svv - suv * suv;
+  const uc = (a1 * svv - b1 * suv) / det, vc = (b1 * suu - a1 * suv) / det;
+  return { cx: mx + uc, cy: my + vc, r: Math.sqrt(uc * uc + vc * vc + (suu + svv) / pts.length) };
+}
+
+/**
+ * Acha o aro do medalhão: contorno externo da maior peça (alpha ≥ 128), um ponto por grau, e
+ * ajuste de círculo descartando saliências (coroa, manto) e reentrâncias. { cx, cy, r } em px.
+ */
+export async function findRim(input) {
+  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width, H = info.height;
+  const { label, sizes } = labelAlpha(data, W, H, 127);
+  let main = 0;
+  for (let i = 1; i < sizes.length; i++) if (sizes[i] > (sizes[main] ?? 0)) main = i;
+  if (!main) throw new Error('imagem sem pixels opacos');
+  let sx = 0, sy = 0;
+  for (let p = 0; p < W * H; p++) if (label[p] === main) (sx += p % W), (sy += (p / W) | 0);
+  const c0 = [sx / sizes[main], sy / sizes[main]];
+  const edge = [];
+  const rMax = Math.hypot(W, H);
+  for (let k = 0; k < 360; k++) {
+    const a = (k * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+    for (let r = rMax; r > 0; r -= 0.5) {
+      const x = Math.round(c0[0] + ca * r), y = Math.round(c0[1] + sa * r);
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      if (label[y * W + x] === main) {
+        edge.push([x, y]);
+        break;
+      }
+    }
+  }
+  const radii = edge.map(([x, y]) => Math.hypot(x - c0[0], y - c0[1])).sort((a, b) => a - b);
+  const med = radii[radii.length >> 1];
+  let pts = edge.filter(([x, y]) => Math.abs(Math.hypot(x - c0[0], y - c0[1]) - med) < med * 0.1);
+  let c = fitCircle(pts);
+  for (let it = 0; it < 4; it++) {
+    const keep = edge.filter(([x, y]) => {
+      const res = Math.hypot(x - c.cx, y - c.cy) - c.r;
+      return res < c.r * 0.012 + 1 && res > -c.r * 0.03 - 1;
+    });
+    if (keep.length < 60) break;
+    pts = keep;
+    c = fitCircle(pts);
+  }
+  return c;
+}
+
+/**
+ * Apaga o que está solto fora do aro (T-145): peças 8-conexas (alpha > 8) separadas da peça
+ * principal e sem nenhum pixel dentro do círculo do aro, e o pó fraco (alpha ≤ 8) fora dele.
+ */
+export async function cleanRim(input) {
+  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width, H = info.height, N = W * H;
+  const { cx, cy, r } = await findRim(input);
+  const { label, sizes } = labelAlpha(data, W, H, 8);
+  let main = 0;
+  for (let i = 1; i < sizes.length; i++) if (sizes[i] > (sizes[main] ?? 0)) main = i;
+  const inside = new Uint8Array(sizes.length);
+  inside[main] = 1;
+  for (let p = 0; p < N; p++)
+    if (label[p] && !inside[label[p]] && Math.hypot((p % W) - cx, ((p / W) | 0) - cy) < r) inside[label[p]] = 1;
+  const out = Buffer.from(data);
+  for (let p = 0; p < N; p++) {
+    if (label[p] ? inside[label[p]] : Math.hypot((p % W) - cx, ((p / W) | 0) - cy) <= r + 2) continue;
+    // pó fraco colado na peça principal (franja da saliência) fica
+    if (!label[p]) {
+      const x = p % W;
+      if ((x > 0 && label[p - 1] === main) || (x < W - 1 && label[p + 1] === main) || label[p - W] === main || label[p + W] === main) continue;
+    }
+    out[p * 4 + 3] = 0;
+  }
+  return sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
+}
+
 function readJson(f, fallback) {
   try {
     return JSON.parse(readFileSync(f, 'utf8'));
@@ -385,6 +548,8 @@ export async function cutAll(paths, opts = {}, log = console) {
     if (it.enclosedMinArea != null) fine.push(it.enclosedMinArea);
     if (it.eraseHaze) fine.push(it.eraseHaze);
     if (it.despill) fine.push({ despill: it.despill });
+    if (it.seamless) fine.push({ seamless: it.seamless });
+    if (it.rim) fine.push('rimClean1');
     const hash = sha(buf, JSON.stringify([CUT_VERSION, it.removeBg, it.bgColor, ...fine]));
     if (cache[it.key] === hash && existsSync(it.cut)) {
       report.skipped.push(it.key);
@@ -392,14 +557,18 @@ export async function cutAll(paths, opts = {}, log = console) {
     }
     ensureDir(it.cut);
     if (it.removeBg) {
-      writeFileSync(it.cut, await cutBackground(buf, {
-          bgColor: it.bgColor,
-          removeEnclosedBg: it.removeEnclosedBg,
-          enclosedMinArea: it.enclosedMinArea ?? undefined,
-          eraseHaze: it.eraseHaze ?? undefined,
-          despill: it.despill ?? undefined,
-        }));
+      const cut = await cutBackground(buf, {
+        bgColor: it.bgColor,
+        removeEnclosedBg: it.removeEnclosedBg,
+        enclosedMinArea: it.enclosedMinArea ?? undefined,
+        eraseHaze: it.eraseHaze ?? undefined,
+        despill: it.despill ?? undefined,
+      });
+      writeFileSync(it.cut, it.rim ? await cleanRim(cut) : cut);
       report.cut.push(it.key);
+    } else if (it.seamless) {
+      writeFileSync(it.cut, await makeSeamless(buf, { blend: it.seamless.blend }));
+      report.copied.push(it.key);
     } else {
       await sharp(buf).png().toFile(it.cut);
       report.copied.push(it.key);
@@ -433,9 +602,26 @@ async function alphaBBox(input, threshold = 24) {
 /** Trim + centro no quadro com margem de 4% + máscara circular opcional. PNG size×size. */
 export async function normalizeSprite(input, size, opts = {}) {
   const margin = opts.margin ?? MARGIN;
+  const inner = Math.round(size * (1 - 2 * margin));
+  if (opts.rim) {
+    // Quadro centrado no círculo do aro (T-145): o aro ocupa `inner`; saliências usam a margem
+    // e o que passar do quadro é cortado.
+    const { cx, cy, r } = opts.rim;
+    const side = Math.round((2 * r * size) / inner);
+    const left = Math.round(cx - side / 2), top = Math.round(cy - side / 2);
+    const meta = await sharp(input).metadata();
+    const pad = { top: Math.max(0, -top), left: Math.max(0, -left), bottom: Math.max(0, top + side - meta.height), right: Math.max(0, left + side - meta.width) };
+    const padded = await sharp(input).ensureAlpha().extend({ ...pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    let buf = await sharp(padded)
+      .extract({ left: left + pad.left, top: top + pad.top, width: side, height: side })
+      .resize(size, size, { kernel: 'lanczos3' })
+      .png()
+      .toBuffer();
+    if (opts.circularMask) buf = await maskCircle(buf, size, inner);
+    return buf;
+  }
   const box = await alphaBBox(input);
   if (!box) throw new Error('imagem sem pixels opacos');
-  const inner = Math.round(size * (1 - 2 * margin));
   const { data: piece, info } = await sharp(input)
     .ensureAlpha()
     .extract(box)
@@ -445,12 +631,14 @@ export async function normalizeSprite(input, size, opts = {}) {
   const img = sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite([{ input: piece, left: Math.round((size - info.width) / 2), top: Math.round((size - info.height) / 2) }]);
   let buf = await img.png().toBuffer();
-  if (opts.circularMask) {
-    const c = size / 2;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${c}" cy="${c}" r="${inner / 2}" fill="#fff"/></svg>`;
-    buf = await sharp(buf).composite([{ input: Buffer.from(svg), blend: 'dest-in' }]).png().toBuffer();
-  }
+  if (opts.circularMask) buf = await maskCircle(buf, size, inner);
   return buf;
+}
+
+function maskCircle(buf, size, inner) {
+  const c = size / 2;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${c}" cy="${c}" r="${inner / 2}" fill="#fff"/></svg>`;
+  return sharp(buf).composite([{ input: Buffer.from(svg), blend: 'dest-in' }]).png().toBuffer();
 }
 
 /**
@@ -583,7 +771,8 @@ export async function buildAll(paths, log = console) {
     }
     const { w, h } = sizeOf(it.size);
     if (it.kind === 'sprite') {
-      const buf = await normalizeSprite(it.cut, w, { circularMask: it.circularMask });
+      const rim = it.rim?.frame ? await findRim(it.cut) : undefined;
+      const buf = await normalizeSprite(it.cut, w, { circularMask: it.circularMask, rim });
       if (!atlases.has(it.atlas)) atlases.set(it.atlas, []);
       atlases.get(it.atlas).push({ key: it.key, buffer: buf });
       if (it.standaloneIcon) write(`icons/${it.key}.webp`, await sharp(buf).webp({ quality: WEBP_QUALITY, alphaQuality: 100 }).toBuffer());

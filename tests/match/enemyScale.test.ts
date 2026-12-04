@@ -34,14 +34,29 @@ describe('enemyScale', () => {
     }
   });
 
-  it('nascimento no topo usa o raio em jogo (entra logo acima da borda)', () => {
+  it('nascimento no topo usa o raio em jogo e nasce abaixo do HUD (T-113)', () => {
     const m = new Match(data, 'forest_1', new Rng(2), {}, undefined, { realtime: loadRealtimeDef() });
     m.state.hp = m.state.maxHp = 1e9;
     const M1 = data.rules.speed.multipliers[0]!;
     while (m.state.enemies.length < 2) m.step(M1); // o 1º nasce dentro da arena (decisão 116)
     const en = m.state.enemies[1]!;
     expect(en.r).toBeCloseTo(en.def.radius * 1.1, 9);
-    expect(en.y).toBeLessThan(0);
-    expect(en.y).toBeGreaterThan(-en.r - 1);
+    expect(en.y).toBeGreaterThanOrEqual(m.stage.spawnLayout.normalY[0]);
+  });
+
+  it('chefe nasce na posição fixa da fase, abaixo do HUD (T-113)', () => {
+    const m = new Match(data, 'training_3', new Rng(3), {}, undefined, { realtime: loadRealtimeDef() });
+    m.state.hp = m.state.maxHp = 1e9;
+    const M1 = data.rules.speed.multipliers[0]!;
+    const pos = m.stage.spawnLayout.fixedSpawnPos['boss_training_dummy']!;
+    let boss = m.state.enemies.find((e) => e.typeId === 'boss_training_dummy');
+    for (let i = 0; i < 20000 && !boss; i++) {
+      m.step(M1);
+      boss = m.state.enemies.find((e) => e.typeId === 'boss_training_dummy');
+    }
+    expect(boss).toBeDefined();
+    expect(boss!.x).toBe(pos.x);
+    expect(boss!.y).toBeGreaterThanOrEqual(pos.y);
+    expect(boss!.y).toBeLessThan(pos.y + 1);
   });
 });

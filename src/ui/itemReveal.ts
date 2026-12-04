@@ -11,7 +11,7 @@ import { el, show } from './dom';
 import { isBetter, itemBonus, itemCell, itemDef, rarityName, tint } from './items';
 import { itemLegendaryDesc, itemName, perkName, synergyName, t } from './strings';
 
-export type RevealSource = 'miniboss' | 'boss' | 'fuse' | 'chest';
+export type RevealSource = 'miniboss' | 'boss' | 'stage' | 'fuse' | 'chest';
 
 export interface RevealOptions {
   source: RevealSource;

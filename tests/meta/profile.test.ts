@@ -54,12 +54,21 @@ describe('PlayerProfile', () => {
     expect(await p.buyTalent('hp')).toBe(true);
     expect(p.talentLevel('hp')).toBe(1);
     expect(p.data().gold).toBe(20);
-    expect(p.talentCost('hp')).toBe(38);
+    expect(p.talentCost('hp')).toBe(42);
+  });
+
+  it('decisão 124: save antigo com Orbes nível 3 carrega limitado a 2, sem mexer no ouro', async () => {
+    const storage = new MemoryStorage();
+    storage.items.set(KEY, { version: PROFILE_SAVE_VERSION, savedAt: 0, data: { gold: 123, talents: { balls: 3 } } });
+    const p = await load(storage);
+    expect(p.talentLevel('balls')).toBe(2);
+    expect(p.talentCost('balls')).toBeNull();
+    expect(p.data().gold).toBe(123);
   });
 
   it('ouro insuficiente: não compra e não altera nada', async () => {
     const p = await load(new MemoryStorage());
-    expect(p.canBuy('balls')).toBe(false); // 75 > 40
+    expect(p.canBuy('balls')).toBe(false); // 300 > 40
     const before = p.data();
     expect(await p.buyTalent('balls')).toBe(false);
     expect(p.data()).toBe(before);
@@ -69,15 +78,15 @@ describe('PlayerProfile', () => {
     const storage = new MemoryStorage();
     const p = await load(storage);
     await p.recordRun({ wave: 1, won: false, goldEarned: 10_000 });
-    for (let i = 0; i < 3; i++) expect(await p.buyTalent('balls')).toBe(true);
-    expect(p.talentLevel('balls')).toBe(3);
+    for (let i = 0; i < 2; i++) expect(await p.buyTalent('balls')).toBe(true);
+    expect(p.talentLevel('balls')).toBe(2);
     expect(p.talentCost('balls')).toBeNull();
     expect(p.canBuy('balls')).toBe(false);
     const gold = p.data().gold;
     expect(await p.buyTalent('balls')).toBe(false);
     expect(p.data().gold).toBe(gold);
-    // 75 + 165 + 255
-    expect(gold).toBe(40 + 10_000 - 495);
+    // 300 + 600 (decisão 124)
+    expect(gold).toBe(40 + 10_000 - 900);
   });
 
   it('recordRun soma ao banco, guarda a melhor onda e marca conquista', async () => {
@@ -129,7 +138,7 @@ describe('PlayerProfile', () => {
     expect(p.data()).toMatchObject({ bestTimeSec: 0, bossDefeated: false });
   });
 
-  it('talento cdr: 5 níveis, custo 40 + 30·L (GDD §5.1; decisão 82)', async () => {
+  it('talento cdr: 5 níveis, custo 40 + 35·L (GDD §5.1; decisão 82; T-141)', async () => {
     const p = await load(new MemoryStorage());
     await p.recordRun({ wave: 1, won: false, goldEarned: 10_000 });
     const costs: number[] = [];
@@ -137,7 +146,7 @@ describe('PlayerProfile', () => {
       costs.push(p.talentCost('cdr')!);
       expect(await p.buyTalent('cdr')).toBe(true);
     }
-    expect(costs).toEqual([40, 70, 100, 130, 160]);
+    expect(costs).toEqual([40, 75, 110, 145, 180]);
     expect(p.talentLevel('cdr')).toBe(5);
   });
 
@@ -312,7 +321,7 @@ describe('PlayerProfile', () => {
     expect(p.runLoadout().startRunes).toHaveLength(1);
     const drops = await p.openChest({ next: () => 0 });
     expect(drops).toHaveLength(1);
-    expect(p.data().gold).toBe(140 - 80);
+    expect(p.data().gold).toBe(140 - 110);
     expect(await p.openChest({ next: () => 0 })).toBeNull();
     const again = await load(storage);
     expect(again.data().items).toEqual(p.data().items);

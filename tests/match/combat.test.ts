@@ -132,31 +132,31 @@ describe('Perks', () => {
     expect(b.hp).toBeLessThan(b.maxHp);
   });
 
-  it('bumper_shock: onda de 92 px (85% ATK) com Choque', () => {
+  it('bumper_shock: onda de 69 px (64% ATK) com Choque (decisão 125)', () => {
     const { s, c } = setup(seq([]), ['bumper_shock']);
     const near = addEnemy(s, data, 'goblin', 76, 200);
     const far = addEnemy(s, data, 'goblin', 300, 100);
     c.processPhysics(fakeEngine([{ ...hitEvent(-1), type: 'bumperHit', index: 0 }], [{ x: 76, y: 282, r: 17 }]));
-    expect(damageTo(c, near.id)).toBe(3); // round(2.55)
+    expect(damageTo(c, near.id)).toBe(2); // round(1.92); 82 < 69+17
     expect(near.shocked).toBe(true);
     expect(far.hp).toBe(far.maxHp);
   });
 
-  it('fire_splash: 45% ATK em 60 px; 76 px com molten_core', () => {
+  it('fire_splash: 34% ATK em 45 px; 57 px com molten_core (decisão 125)', () => {
     const { s, c } = setup(seq([]), ['fire_splash']);
     const a = addEnemy(s, data, 'goblin', 100, 100);
-    const b = addEnemy(s, data, 'goblin', 170, 100); // 70 < 60+17
-    const out = addEnemy(s, data, 'goblin', 190, 100); // 90 ≥ 77
+    const b = addEnemy(s, data, 'goblin', 155, 100); // 55 < 45+17
+    const out = addEnemy(s, data, 'goblin', 170, 100); // 70 ≥ 62
     c.processPhysics(fakeEngine([hitEvent(a.id)]));
-    expect(damageTo(c, b.id)).toBe(1); // round(1.35)
+    expect(damageTo(c, b.id)).toBe(1); // round(1.02)
     expect(out.hp).toBe(out.maxHp);
 
     const m = setup(seq([]), ['fire_splash', 'molten_core']);
     expect(m.s.atk).toBe(6);
     const a2 = addEnemy(m.s, data, 'goblin', 100, 100);
-    const b2 = addEnemy(m.s, data, 'goblin', 190, 100); // 90 < 76+17
+    const b2 = addEnemy(m.s, data, 'goblin', 170, 100); // 70 < 57+17
     m.c.processPhysics(fakeEngine([hitEvent(a2.id)]));
-    expect(damageTo(m.c, b2.id)).toBe(3); // round(2.7)
+    expect(damageTo(m.c, b2.id)).toBe(2); // round(2.04)
   });
 
   it('ignite: inimigo atingido por orbe queima no fim do turno (100% ATK)', () => {
@@ -173,22 +173,22 @@ describe('Perks', () => {
     expect(a.burning).toBe(false);
   });
 
-  it('supernova: abate explode em 74 px (1.5× ATK); molten_core amplia 25%', () => {
+  it('supernova: abate explode em 56 px (1.13× ATK); molten_core amplia 25% (decisão 125)', () => {
     const { s, c } = setup(seq([]), ['supernova']);
     const a = addEnemy(s, data, 'goblin', 100, 100);
-    const b = addEnemy(s, data, 'goblin', 180, 100); // 80 < 74+17
+    const b = addEnemy(s, data, 'goblin', 165, 100); // 65 < 56+17
     a.hp = 1;
     c.processPhysics(fakeEngine([hitEvent(a.id)]));
-    expect(damageTo(c, b.id)).toBe(5); // round(4.5)
+    expect(damageTo(c, b.id)).toBe(3); // round(3.39)
     const fx = outEvents(c).find((e) => e.type === 'explosion')!;
     expect(fx.source).toBe('supernova');
-    expect(fx.radius).toBe(74);
+    expect(fx.radius).toBe(56);
 
     const m = setup(seq([]), ['supernova', 'molten_core']);
     const a2 = addEnemy(m.s, data, 'goblin', 100, 100);
     a2.hp = 1;
     m.c.processPhysics(fakeEngine([hitEvent(a2.id)]));
-    expect(outEvents(m.c).find((e) => e.type === 'explosion')!.radius).toBeCloseTo(92.5);
+    expect(outEvents(m.c).find((e) => e.type === 'explosion')!.radius).toBeCloseTo(70);
   });
 
   it('ghost_ball e wall_clone: configurados no motor no lançamento', () => {
@@ -251,15 +251,15 @@ describe('Cadeia de mortes', () => {
     expect(s.enemies[0]!.hp).toBe(enemyHp('mini', 6, data));
   });
 
-  it('decisão 17: ouro final = round(ouro × Cobiça) + 60 fixo na vitória', () => {
+  it('decisão 17: ouro final = round(ouro × Cobiça) + bônus fixo na vitória (T-153: base 0,5, +30)', () => {
     const s = createRunState(data, talentBonuses({ gold: 2, atk: 3, hp: 1 }, data));
-    expect(s.goldMult).toBeCloseTo(1.3);
+    expect(s.goldMult).toBeCloseTo(0.65);
     expect(s.atk).toBe(6);
     expect(s.maxHp).toBe(14);
     s.gold = 10;
-    expect(finalGold(s, data)).toBe(13);
+    expect(finalGold(s, data)).toBe(7);
     s.phase = 'won';
-    expect(finalGold(s, data)).toBe(Math.round(10 * 1.3) + 60);
+    expect(finalGold(s, data)).toBe(Math.round(10 * 0.65) + 30);
   });
 });
 

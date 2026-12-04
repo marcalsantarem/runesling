@@ -1,0 +1,22 @@
+Campanha do bot (T-149): P0 → vitória no Rei Gosma, refazendo a fase atual até vencer; habilidade bom, Draft smart, compra orbsFirst (balls), baú ≤20% do gasto; campanhas 120 (seeds 1–120).
+campanhas 120 fechou 120
+fase        tent  1ªvit%  ouroChegada  nívelVit  ouroVit  ouroDer  talentosChegada
+training_1   1.00    100           0       5.0       54        0    | eq 0.0 0.0
+training_2   1.00    100          74       5.0       56        0    | eq 0.0 0.0
+training_3   1.02     98         150       6.0       69       32    | eq 0.0 0.0
+forest_1     5.78      5         243       5.9       65        7   balls0.0 | eq 1.0 0.2
+forest_2     1.09     91         373       6.0       66       26   balls1.0 hp1.3 atk1.0 crit1.0 | eq 1.8 0.5
+forest_3     1.01     99         477       7.0       85       48   balls1.0 hp2.0 atk2.0 crit1.0 gold0.6 cdr0.1 | eq 2.5 0.7
+forest_4     1.11     91         602       7.5       94       36   balls1.0 hp2.0 atk2.0 crit1.0 gold0.9 cdr0.4 | eq 3.6 1.1
+forest_5     4.29      8         745      11.0      167      108   balls1.0 hp2.6 atk2.0 crit2.0 gold1.0 cdr1.0 | eq 3.9 1.3
+forest_6     1.06     95        1339       8.0      103       50   balls1.2 hp4.0 atk3.9 crit2.0 gold1.1 cdr1.0 | eq 4.4 1.6
+forest_7     1.13     90        1500       8.0      110       53   balls1.3 hp4.0 atk4.0 crit2.0 gold1.2 cdr1.1 | eq 4.7 1.8
+forest_8     1.51     74        1676       9.3      134       63   balls1.6 hp4.1 atk4.0 crit2.1 gold1.4 cdr1.2 | eq 5.0 2.1
+forest_9     1.16     88        1907       9.5      142       85   balls1.9 hp4.2 atk4.0 crit2.3 gold1.6 cdr1.5 | eq 5.3 2.4
+forest_10    2.67     25        2132      14.1      281      213   balls2.0 hp4.4 atk4.1 crit2.6 gold1.9 cdr2.0 | eq 5.5 2.8
+runs totais (fechar Cap1): média 23.8 mediana 24 min 13 max 33
+horas 1.46
+ouro/min Cap1 33.7
+gasto talentos/baús % 82 baús 4.7
+itens obtidos 16.5 1º incomum {"forest_1":24,"forest_2":12,"forest_3":8,"forest_9":4,"forest_4":21,"forest_5":12,"training_3":28,"forest_10":2,"forest_7":4,"forest_6":4,"forest_8":1} 1º raro {"null":49,"forest_6":7,"forest_5":9,"forest_4":7,"forest_1":5,"training_3":6,"forest_3":4,"forest_9":9,"forest_8":4,"forest_2":8,"forest_7":5,"undefined":2,"forest_10":5}
+ouro ganho Cap0 243

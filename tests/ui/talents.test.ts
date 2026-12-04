@@ -20,14 +20,14 @@ describe('Talentos', () => {
     const buyAtk = h.q<HTMLButtonElement>('talent-buy-atk');
     expect(buyAtk.textContent).toBe('25');
     expect(buyAtk.disabled).toBe(false);
-    expect(h.q<HTMLButtonElement>('talent-buy-balls').disabled).toBe(true); // 75 G > 40 G
+    expect(h.q<HTMLButtonElement>('talent-buy-balls').disabled).toBe(true); // 300 G > 40 G
 
     buyAtk.click();
     await flush();
     expect(h.profile.talentLevel('atk')).toBe(1);
     expect(h.q('menu-gold').textContent).toBe('15');
     expect(h.q('talent-lv-atk').textContent).toBe('Nv. 1/10');
-    expect(h.q('talent-buy-atk').textContent).toBe('45');
+    expect(h.q('talent-buy-atk').textContent).toBe('49');
     expect(h.q<HTMLButtonElement>('talent-buy-atk').disabled).toBe(true);
     expect(h.q('menu-atk').textContent).toBe('4');
   });
@@ -36,14 +36,14 @@ describe('Talentos', () => {
     h = await setup();
     await h.profile.recordRun({ wave: 1, won: false, goldEarned: 10_000 });
     h.bus.emit('app:ready', {});
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       h.click('talent-buy-balls');
       await flush();
     }
     const btn = h.q<HTMLButtonElement>('talent-buy-balls');
     expect(btn.textContent).toBe('MÁX');
     expect(btn.disabled).toBe(true);
-    expect(h.q('menu-orbs').textContent).toBe('5');
+    expect(h.q('menu-orbs').textContent).toBe('4'); // 2 + 2 (decisão 124)
   });
 
   it('T-094: comprar mantém a rolagem e o foco da lista', async () => {

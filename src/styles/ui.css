@@ -618,7 +618,7 @@
 .rs-hud-gold { margin-left: auto; height: 44px; }
 .rs-hud-row2 { height: 38px; gap: 8px; }
 .rs-rune-strip {
-  flex: 1; min-width: 0; height: 38px; padding: 0 6px; border-radius: 12px;
+  flex: 1; min-width: 0; height: 38px; padding: 0 9px 0 6px; border-radius: 12px; /* direita: selo ×N da última */
   background: var(--rs-recess);
   box-shadow: inset 0 0 0 2px var(--rs-ink), inset 0 3px 6px rgba(0, 0, 0, .8), 0 0 0 1.5px #4a5168;
   display: flex; gap: 6px; align-items: center;
@@ -629,16 +629,18 @@
 .rs-rune-hint { font: 600 10px var(--rs-font-ui); color: var(--rs-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
 .rs-rune {
   position: relative;
-  flex: none;
-  width: 30px;
-  height: 30px;
+  /* T-113: encolhe para caber (7ª runa em 360 px); quadrada pelo aspect-ratio. */
+  flex: 0 1 30px;
+  min-width: 20px;
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 40%, #2b3040, var(--rs-recess));
   box-shadow: inset 0 0 0 2px var(--rs-ink), inset 0 0 0 4px var(--rs-syn, #4a5168), inset 0 0 0 5px var(--rs-ink);
   animation: rs-pop-in .3s ease-out backwards;
 }
 .rs-rune-empty { background: none; box-shadow: inset 0 0 0 2px var(--rs-ink); border: 1.5px dashed #3b4157; animation: none; }
-.rs-rune .rs-rune-icon { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--rs-syn) 0 5px, transparent 6px); }
+.rs-rune .rs-rune-icon { position: absolute; left: 13.3%; top: 13.3%; width: 73.4%; height: 73.4%; border-radius: 50%; background: radial-gradient(circle, var(--rs-syn) 0 5px, transparent 6px); }
 .rs-rune-count {
   position: absolute;
   right: -7px;
@@ -690,6 +692,14 @@
 .rs-foot-stat small { font: 800 9px var(--rs-font-ui); letter-spacing: .14em; color: var(--rs-label); }
 .rs-foot-stat b { font: 900 19px var(--rs-font-title); color: var(--rs-cream); text-shadow: 0 2px 0 #000; white-space: nowrap; }
 .rs-btn-speed { width: 56px; font-size: 20px; flex: none; }
+/* Decisão 131: 1× travado (fase nunca vencida) com cara de desligado; o toque só mostra a dica. */
+.rs-btn-speed.is-locked { filter: grayscale(.8) brightness(.6); }
+.rs-btn-speed.is-locked .rs-plate-lbl { color: #2a2a2a; }
+.rs-btn-speed.is-locked .rs-plate-shine { display: none; }
+.rs-btn-speed.is-locked:active, .rs-btn-speed.is-locked.is-down { transform: none; filter: grayscale(.8) brightness(.6); }
+/* Auto-play (decisão 129): junto do 1×, mesmo estilo; aceso (`is-on`) quando ligado. */
+.rs-btn-auto { width: 64px; font-size: 14px; letter-spacing: .06em; flex: none; }
+.rs-btn-auto.is-on .rs-plate-lbl { text-shadow: 0 2px 0 #000, 0 0 8px rgba(254, 202, 87, .8); }
 .rs-recall-slot { flex: none; width: 120px; height: 58px; }
 .rs-btn-recall { width: 120px; }
 .rs-banner {
@@ -748,6 +758,31 @@
 .rs-tip-text { display: block; margin-top: 2px; font: 700 13px/1.3 var(--rs-font-ui); color: var(--rs-cream); }
 @keyframes rs-tip-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .rs-banner.is-shown { animation: rs-banner-in .45s cubic-bezier(.2, 1.4, .4, 1); }
+/* Abertura da fase (decisão 128): "FASE N" + capítulo; chefe = fita vermelha com "CHEFE". Zoom: entra, segura, some. */
+.rs-intro { height: 76px; z-index: 7; }
+.rs-intro.is-boss { height: 88px; }
+.rs-intro .rs-ribbon-text { white-space: normal; text-align: center; line-height: 1.05; overflow: visible; }
+.rs-intro-title { display: block; font: 900 26px var(--rs-font-title); letter-spacing: .1em; }
+.rs-intro-sub { display: block; margin-top: 3px; font: 800 11px var(--rs-font-ui); letter-spacing: .14em; color: #ffd98a; overflow-wrap: anywhere; }
+.rs-intro.is-shown { animation: rs-intro-zoom var(--rs-intro-dur, 1.5s) ease-out forwards; }
+@keyframes rs-intro-zoom {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  28%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+}
+/* Nome curto da fase ao lado do relógio (decisão 128): a faixa de runas (flex: 1) cede o espaço. */
+.rs-hud-stage {
+  flex: none;
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 11px var(--rs-font-ui);
+  letter-spacing: .06em;
+  color: var(--rs-cream);
+  text-shadow: 0 1px 0 #000, 0 0 3px #000;
+}
 
 /* ---------- Modais (Runas, Fim de run, Pausa, Configurações) ---------- */
 .rs-modal {
@@ -868,6 +903,18 @@
 .rs-modal-end { background: radial-gradient(ellipse 80% 55% at 50% 32%, rgba(254, 202, 87, .16), transparent 70%), rgba(6, 7, 15, .9); }
 .rs-modal-end.is-defeat { background: radial-gradient(ellipse 80% 55% at 50% 32%, rgba(214, 48, 69, .24), transparent 70%), rgba(8, 5, 10, .92); }
 .rs-end-body { justify-content: center; gap: 12px; position: static; }
+/* Decisão 131: "Velocidade 2×/4× desbloqueada!" — uma linha curta, ciano, acima dos botões. */
+.rs-end-speed {
+  flex: none; margin: 0; max-width: 100%;
+  font: 800 15px var(--rs-font-ui); letter-spacing: .04em; color: var(--rs-cyan);
+  text-align: center; text-shadow: 0 2px 0 #000, 0 0 10px rgba(136, 255, 255, .45);
+}
+/* Com o aviso, medalhão menor e aviso colado nos vizinhos: cabe com itens + "Próxima fase" e área segura. */
+.rs-modal-end.has-speed .rs-end-emblem {
+  width: clamp(84px, 12vh, 104px);
+  width: clamp(84px, 12cqh, 104px); /* mede pelo palco (#app), não pela janela */
+}
+.rs-modal-end.has-speed .rs-end-speed { margin: -4px 0; }
 .rs-end-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .rs-end-rays {
   position: absolute;
@@ -1135,5 +1182,6 @@
 }
 @media (max-width: 370px) {
   .rs-hud.is-realtime .rs-btn-speed { width: 64px; }
+  .rs-btn-auto { width: 58px; font-size: 13px; }
   .rs-record { padding: 0 10px; gap: 4px; }
 }

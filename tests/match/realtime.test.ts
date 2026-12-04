@@ -107,7 +107,8 @@ describe('Tempo real — Match', () => {
     expect(en.y - y0).toBeCloseTo(enemySpeed(en.def, cfg), 1);
     run(m, 2.4);
     const second = m.state.enemies[1]!;
-    expect(second.y).toBeLessThan(0); // os demais entram pelo topo
+    // T-113: os demais também nascem dentro da arena (nenhum sob a faixa do topo).
+    expect(second.y).toBeGreaterThanOrEqual(chapter.spawnLayout.normalY[0]);
     run(m, 20);
     expect(m.state.enemies.length).toBeGreaterThan(5);
     expect(m.state.realtime!.clock).toBeCloseTo(cfg.spawn.firstSpawnSec + 23.5, 1);
@@ -247,7 +248,9 @@ describe('Tempo real — RunController', () => {
     const banners: string[] = [];
     bus.on('run:state', (s) => states.push(s));
     bus.on('run:banner', (b) => banners.push(b.text));
-    const rc = new RunController({ data, stageId: 'crypt_obsidian', rng: new Rng(2), bus, recordRun: async () => {}, profile: null, realtime: cfg });
+    // Sem a abertura (T-155, testada à parte): o disparo sai no 1º frame.
+    const noIntro = { ...cfg, introSec: 0 } as typeof cfg;
+    const rc = new RunController({ data, stageId: 'crypt_obsidian', rng: new Rng(2), bus, recordRun: async () => {}, profile: null, realtime: noIntro });
     expect(banners).toEqual([]);
     expect(states.at(-1)).toMatchObject({ clock: 0, level: 1, xp: 0, xpNext: cfg.xp.firstLevel, orbs: 1, phase: 'aim' });
     expect(rc.launch(-Math.PI / 2, 10)).toBe(true);

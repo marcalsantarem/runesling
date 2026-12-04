@@ -16,7 +16,7 @@
 
 ### 1.2 Pilares de Design
 1. **Ergonomia Absoluta com 1 Mão:** Toda a partida — mirar, disparar, acelerar o voo, recolher orbes e escolher cartas — ocorre na zona natural do polegar, sem dependência de latência zero.
-2. **Decisão Tática em Cada Tacada:** Diferente de *brick-breakers* passivos, o posicionamento de obstáculos (bumpers, pilares, anéis) e inimigos com mecânicas (escudo frontal, atiradores, curandeiros) exige leitura de ângulo e tabelas inteligentes.
+2. **Decisão Tática em Cada Disparo:** Diferente de *brick-breakers* passivos, o posicionamento de obstáculos (bumpers, pilares, anéis) e inimigos com mecânicas (escudo frontal, atiradores, curandeiros) exige leitura de ângulo e tabelas inteligentes.
 3. **Suco (*Game Feel*) de Alto Impacto:** Combos crescentes com aumento dinâmico de tom (*pitch*), *hit-flash*, *squash & stretch*, faíscas aditivas em WebGL e tremidas de câmera proporcionais ao dano.
 4. **Produção Enxuta e 100% *Data-Driven*:** Inimigos em formato de medalhões circulares dispensam animações quadro a quadro caras, e todo novo conteúdo (fases, monstros, perks, biomas) é adicionado via arquivos JSON e pipeline automatizado de assets.
 
@@ -29,21 +29,21 @@
 ## 2. Core Gameplay Loop & Controles
 
 ### 2.1 Fluxo da Partida (Tempo Real)
-> A campanha é **por tempo e experiência** (decisões 77, 80 e 81). O modo por ondas e turnos está **guardado** para um modo futuro: código e testes mantidos, UI escondida, acessível só com `?modo=ondas` (decisões 77 e 85). Os valores abaixo ficam em `src/data/realtime.json`.
+> A campanha é **por tempo e experiência** (decisões 77, 80 e 81). O antigo modo por ondas está **guardado** para a futura **Dungeon infinita**: código e testes mantidos, UI escondida, acessível só com `?modo=ondas` (decisões 77 e 85). Os textos do jogo usam "disparo", "leva de orbes" e tempos em segundos (decisão 89). Os valores abaixo ficam em `src/data/realtime.json`.
 
 1. **Avanço contínuo:** Os inimigos nascem no topo em intervalos cada vez menores e descem sem parar em direção à Linha da Barreira, cada um com velocidade própria.
 2. **Mira:** O jogador toca e arrasta em **qualquer ponto da arena** (não precisa tocar no lançador, evitando que o dedo tampe a visão). Uma linha pontilhada projeta a trajetória com $1$ quique de parede (ou $2$ com a runa *Visão Espectral*).
 3. **Disparo com recarga:** Ao soltar o dedo, a leva de orbes é lançada em leque a partir da base $(x_0, y_0)$. Um novo disparo só é possível quando o **tempo de recarga** termina (base de $2\text{ s}$). A recarga é reduzida pelo atributo de **redução de recarga (CDR)**, que vem do talento de recarga, das Botas e da runa Arcana repetível (decisões 82 e 86).
 4. **Voo e Ricochete:** Os orbes colidem com paredes, bumpers, pilares, anéis multiplicadores e inimigos, disparando efeitos elementais, críticos e combos. O combo acaba após $1{,}5\text{ s}$ sem acerto.
-5. **Efeitos por tempo** (antes "fim de turno"): queimadura causa dano a cada $1\text{ s}$; clérigos curam, atiradores disparam contra a base e chefes invocam reforços conforme a própria recarga, em segundos. Inimigos que cruzam a Barreira causam dano direto e desaparecem (chefes causam dano e recuam para continuar na luta).
+5. **Efeitos por tempo:** queimadura causa dano a cada $1\text{ s}$; clérigos curam, atiradores disparam contra a base e chefes invocam reforços conforme a própria recarga, em segundos. Inimigos que cruzam a Barreira causam dano direto e desaparecem (chefes causam dano e recuam para continuar na luta).
 6. **Experiência e Draft:** Cada abate dá XP. Com a barra cheia, a partida pausa e abre a escolha de $1$ entre $3$ Runas; a barra seguinte é maior (decisão 81).
-7. **Velocidade:** Botão $1\times$ / $1{,}5\times$ acelera a partida; a escolha fica gravada no save (T-090).
+7. **Velocidade:** Botão $1\times$ / $2\times$ acelera a partida; a escolha fica gravada no save (T-090, decisão 104).
 8. **Sem Recolher:** O botão Recolher não existe no tempo real (decisão 88). Habilidades com recarga própria ficam para o futuro.
 
 ### 2.2 Ergonomia e Travas de Segurança no Toque
 * **Ângulo Mínimo de Disparo:** O ângulo de lançamento $\theta$ é limitado para apontar sempre para cima, respeitando o intervalo:
   $$-\pi + 0.14 \le \theta \le -0.14 \text{ rad}$$
-  Isso impede que o jogador desperdice um turno atirando acidentalmente contra o chão.
+  Isso impede que o jogador desperdice um disparo (e a recarga) atirando acidentalmente contra o chão.
 * **Cancelamento de Mira:** Se a distância puxada for menor que $14\text{ px}$ lógicos, o disparo é cancelado silenciosamente.
 * **Potência Controlada:** A velocidade inicial $v_0$ escala suavemente com o puxão $d$:
   $$v_0 = 9.5 + \min\left(1,\; \frac{d}{120}\right) \cdot 3.8$$
@@ -53,7 +53,7 @@ Para evitar a imprecisão de motores pesados (Box2D/Matter.js) em múltiplos ric
 * **Sub-stepping ($N = 4$ sub-passos por frame):** Em velocidade $1\times$, cada frame divide o movimento em $4$ iterações (em $2\times$, são $2$ ciclos de $4$ sub-passos). Isso impede o efeito de *tunneling* (orbes rápidos atravessando inimigos ou escudos).
 * **Reflexão Vetorial Elástica:** Dada a velocidade $\vec{v}$ e a normal unitária de colisão $\vec{n}$, a nova velocidade é calculada apenas quando $\vec{v} \cdot \vec{n} < 0$:
   $$\vec{v}' = \vec{v} - 2(\vec{v} \cdot \vec{n})\vec{n}$$
-* **Amortecimento Progressivo (Anti-Voo Infinito):** Durante os primeiros $340$ ticks de voo, o fator de amortecimento por frame é $\gamma = 0.9935$. Após $340$ ticks, passa para $\gamma = 0.962$ para encerrar o turno de forma suave. Por sub-passo, aplica-se $\gamma_{\text{sub}} = \gamma^{1/N}$.
+* **Amortecimento Progressivo (Anti-Voo Infinito):** Durante os primeiros $340$ ticks de voo, o fator de amortecimento por frame é $\gamma = 0.9935$. Após $340$ ticks, passa para $\gamma = 0.962$ para encerrar o voo de forma suave. Por sub-passo, aplica-se $\gamma_{\text{sub}} = \gamma^{1/N}$.
 * **Prevenção de Loop Horizontal:** Se $|v_y| < 0.25$ e $|v_x| > 1.5$, injeta-se um micro-desvio vertical de $\pm 0.04$ por sub-passo para quebrar quiques presos entre paredes laterais.
 * **Limite de Entidades Simultâneas:** Teto rígido de $28$ orbes ativos simultâneos (incluindo clones temporários) para garantir $60\text{ FPS}$ estáveis em dispositivos móveis de entrada.
 
@@ -62,35 +62,43 @@ Para evitar a imprecisão de motores pesados (Box2D/Matter.js) em múltiplos ric
 ## 3. Estrutura de Capítulos, Inimigos e Elementos de Arena
 
 ### 3.1 Estrutura de Capítulo
-* **Duração:** run de cerca de $5$ minutos, medida por tempo (decisão 80).
-* **Cadência:**
-  * **~2:30:** Mini-Chefe (na Cripta, o *Guardião de Ferro*) + recompensa de Relíquia.
-  * **5:00:** Chefe Final (na Cripta, o *Senhor Obsidiana*). **Vence quem derrota o chefe**, que solta $1$ a $2$ Relíquias (como no M8).
-  * A pressão cresce com o tempo: nascimentos mais frequentes e inimigos mais fortes.
-* **Draft por experiência:** sem ondas fixas de Draft; cada nível de XP abre uma escolha (decisão 81).
-* **Fim de run:** mostra tempo sobrevivido, nível alcançado e abates. O recorde é o melhor tempo, com marca de chefe vencido (decisão 87).
-* **Campanha:** Cap. 0 Campo de treino → Cap. 1 Bosque das Lápides → Cap. 2 Entrada da Cripta → Cap. 3 Cripta Obsidiana → Cap. 4 Covil; cada capítulo libera ao vencer o chefe do anterior (decisão 79). Forja Abissal e Santuário Espectral (§5.3) são conteúdo futuro (decisão 78).
-* **Modo por ondas (guardado, decisão 77):** $15$ ondas, mini-chefe na onda $7$, chefe na $15$, Draft nas ondas $2, 4, 6, 7, 9, 11, 13$. Fica disponível só com `?modo=ondas` (decisão 85).
+* **Capítulos e fases (decisões 92 e 108):** um **capítulo** é um grupo de **fases**; cada fase é uma run. Cada capítulo tem $10$ fases, com **mini-chefe na fase 5** e **chefe na fase 10**; o Cap. 0 é a exceção, com $3$ fases (decisão 106). As fases liberam em sequência: vencer uma libera a próxima, com bônus de ouro na primeira vitória e sem estrelas (decisão 97). Nome na tela: "<Capítulo> — Fase N".
+* **Duração (decisão 103):** fixa por tipo de fase; a dificuldade cresce por HP, ritmo de nascimento e mistura de inimigos. Fases normais $3{:}00$; fase 5 (mini-chefe) $4{:}00$ + chefe; fase 10 (chefe) $5{:}00$ + chefe. Cap. 0: fases 1 e 2 com $2{:}30$, fase 3 com $3{:}00$ + chefe (decisão 106). Números por fase em `src/data/stages.json` e `docs/fases-m10.md`.
+* **Ritmo:** já há monstro na arena a partir do segundo $1$ (decisão 116); a pressão cresce com o tempo (nascimentos mais frequentes e inimigos mais fortes).
+* **Fim da fase:** nas fases com chefe, ele entra no fim do tempo e **vence quem o derrota**. Nas fases sem chefe, ao fim do tempo param de nascer monstros, aparece "Derrote os inimigos restantes" e a vitória vem quando não restar inimigo (decisão 112).
+* **Drops (decisões 105 e 106):** vitória em fase sem chefe dá $1$ item; fase com chefe dá $1$ a $2$ Relíquias. No Cap. 0, fases 1 e 2 não dão drop e a fase 3 dá $1$ item.
+* **Draft por experiência:** cada nível de XP abre uma escolha (decisão 81).
+* **Fim de run:** mostra tempo sobrevivido, nível alcançado e abates. O recorde é o melhor tempo, com marca de chefe vencido (decisão 87). Se a vitória liberou a próxima fase, aparece "Próxima fase" (decisões 111 e 114).
+* **Campanha (decisões 106, 108, 109 e 110):** um marco por capítulo; cada capítulo libera ao terminar o anterior.
+  * **Cap. 0 — Campo de treino** ($3$ fases): Boneco de Treino (`training_dummy`), Boneco de Escudo (`training_dummy_shield`) e o chefe Boneco-Mestre (`boss_training_dummy`) na fase 3. Fases 1 e 2 sem obstáculos; fase 3 com dois anéis $2\times$ (decisão 107).
+  * **Cap. 1 — Campo das Gosmas** ($10$ fases; ids `forest` e `forest_1..10`): Gosma, Cogumelo Esporento, Cogumelo Espinhoso (`mushroom_thorn`, estreia na fase 6) e Gosma Grande; mini-chefe **Cogumelo-Avô** (`miniboss_mushroom`) na fase 5 e chefe **Rei Gosma** na fase 10.
+  * **Cap. 2 — Floresta** (nome em aberto): animais (Javali, Lobo e novos); chefe final = líder da matilha.
+  * **Cap. 3 — Bosque das Lápides:** goblins; $2$ Goblins Soldados na fase 5 e o General Goblin na fase 10.
+  * **Cap. 4 — Mausoléu Antigo:** prelúdio da Entrada da Cripta; chefe Coveiro Oco.
+  * **Depois:** Entrada da Cripta, Cripta Obsidiana e Covil (ordem em aberto). Até o capítulo dela existir, a **Cripta Obsidiana** (`chapter_1`) é uma fase extra de $5{:}00$, liberada ao terminar o Cap. 1, com o Guardião de Ferro por volta de $2{:}30$ e o Senhor Obsidiana aos $5{:}00$ (decisões 80, 96 e 98). Forja Abissal e Santuário Espectral (§5.3) são conteúdo futuro (decisão 78).
+* **Dificuldade (decisão 118):** Cap. 0 é tutorial (vitória quase certa); no Cap. 1 há farm obrigatório a partir da fase 5 e o Rei Gosma é bem difícil.
+* **Modo por ondas (histórico; guardado para a Dungeon infinita, decisão 77):** $15$ ondas, mini-chefe na onda $7$, chefe na $15$, Draft nas ondas $2, 4, 6, 7, 9, 11, 13$. Fica disponível só com `?modo=ondas` (decisão 85).
 
 ### 3.2 Curva de Escalonamento de HP
-Para o inimigo do tipo $k$ na onda $w$, o HP base é calculado pela fórmula:
+Para o inimigo do tipo $k$ no passo de tempo $w = 1 + \lfloor t / 20\text{ s} \rfloor$ (`secondsPerWave` em `src/data/realtime.json`), o HP base é calculado pela fórmula:
 $$\text{HP}_{\text{base}}(w) = 4 + 2.8w + 0.55w^{1.32}$$
 $$\text{HP}(k, w) = \max\left(2,\; \operatorname{round}\left(\text{HP}_{\text{base}}(w) \cdot M_k\right)\right)$$
-onde $M_k$ é o multiplicador específico do tipo de inimigo.
+onde $M_k$ é o multiplicador específico do tipo de inimigo. Cada fase multiplica esse HP pelo seu próprio fator (`src/data/stages.json`; Cripta $= 1$).
 
-### 3.3 Catálogo de Inimigos — Capítulo 1 (Cripta Obsidiana)
+### 3.3 Catálogo de Inimigos — Cripta Obsidiana (fase extra)
+> Os inimigos dos Caps. 0 e 1 estão em `src/data/enemies.json` e na bíblia (`docs/narrativa.md` §5). No tempo real, a velocidade é o avanço da tabela dividido por $4\text{ s}$ (`secondsPerTurn`), vezes $1{,}3$ para inimigos e $1{,}15$ para chefes e mini-chefes (decisão 115). Todos ficam $10\%$ maiores em jogo (decisão 113). Os ciclos de tiro, cura e invocação estão em `timers` de `src/data/realtime.json`.
 
 | ID | Nome | Raio (px) | Mult. HP ($M_k$) | Ouro | Mecânica & Comportamento Tático |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| `goblin` | Goblin | $17$ | $1.00$ | $2$ | Inimigo padrão de pressão numérica. Avança $36\text{ px}$/turno. |
+| `goblin` | Goblin | $17$ | $1.00$ | $2$ | Inimigo padrão de pressão numérica. Avanço $36\text{ px}$ ($\approx 11{,}7\text{ px/s}$ no tempo real). |
 | `shield` | Cavaleiro | $19$ | $1.25$ | $3$ | **Escudo Frontal:** Bloqueia qualquer impacto cuja normal tenha $n_y > 0.30$ (vindo de baixo). Obriga o jogador a usar tabela nas paredes/teto para acertar pelas costas ou laterais. |
-| `shooter` | Cultista | $18$ | $0.95$ | $3$ | **Atirador:** Possui contador de $2$ turnos. Ao zerar, dispara raio causando $1$ de dano direto na base. |
+| `shooter` | Cultista | $18$ | $0.95$ | $3$ | **Atirador:** A cada $8\text{ s}$ (`timers.shooterSec`) dispara raio causando $1$ de dano direto na base. |
 | `bomb` | Golem de Magma | $18$ | $0.85$ | $3$ | **Explosivo:** Ao morrer, detona em raio de $92\text{ px}$ causando $2.5 \times \text{ATK}$ a todos os inimigos ao redor (gera reação em cadeia). |
 | `splitter` | Espectro | $19$ | $1.05$ | $3$ | **Divisor:** Ao ser abatido, gera $2$ `mini` (*Fagulhas*) deslocadas horizontalmente em $\pm 20\text{ px}$. |
 | `mini` | Fagulha | $12$ | $0.45$ | $1$ | Versão menor gerada pelo Espectro. Baixa vida, alta prioridade para evitar invasão. |
-| `healer` | Clérigo Sombrio | $18$ | $1.00$ | $4$ | **Curandeiro:** No fim do turno, cura $22\%$ do HP máximo de $1$ aliado ferido num raio de $130\text{ px}$. |
-| `miniboss` | Guardião de Ferro | $31$ | $5.20$ | $18$ | **Mini-Chefe (Onda 7):** Possui Escudo Frontal, avança $22\text{ px}$/turno e invoca $1$ Goblin a cada $2$ turnos. Causa $4$ de dano se tocar a barreira e recua $72\text{ px}$. |
-| `boss` | Senhor Obsidiana | $36$ | $9.50$ | $40$ | **Chefe Final (Onda 15):** Dispara ataques de $2$ de dano a cada $2$ turnos e invoca reforços continuamente. Exige priorização entre limpar minions e focar DPS. |
+| `healer` | Clérigo Sombrio | $18$ | $1.00$ | $4$ | **Curandeiro:** A cada $4\text{ s}$ (`timers.healerSec`), cura $22\%$ do HP máximo de $1$ aliado ferido num raio de $130\text{ px}$. |
+| `miniboss` | Guardião de Ferro | $31$ | $5.20$ | $18$ | **Mini-Chefe (~2:30):** Possui Escudo Frontal, avanço $22\text{ px}$ ($\approx 6{,}3\text{ px/s}$) e invoca $1$ Goblin a cada $8\text{ s}$ (`timers.summonSec`). Causa $4$ de dano se tocar a barreira e recua $72\text{ px}$. |
+| `boss` | Senhor Obsidiana | $36$ | $9.50$ | $40$ | **Chefe Final (5:00):** Dispara ataques de $2$ de dano a cada $8\text{ s}$ e invoca reforços continuamente. Exige priorização entre limpar minions e focar DPS. |
 
 ### 3.4 Elementos Interativos da Arena
 * **Bumpers Rúnicos (Pinball):** Círculos fixos que aceleram o orbe em $15\%$ no impacto (teto de velocidade $15.5$), alteram a trajetória e ativam sinergias elétricas.
@@ -107,20 +115,22 @@ onde $M_k$ é o multiplicador específico do tipo de inimigo.
 
 As runas obtidas durante o Draft pertencem a $3$ sinergias elementais principais mais uma categoria de utilidade base (*Arcana*).
 
+**Runas de área (decisão 125):** Raio em Cadeia, Sobrecarga Rúnica, Impacto Flamejante e Detonação Ígnea têm menos dano e raio e saem com metade do peso no Draft (`draftWeight` $0{,}5$). Inimigos com escudo ou casca (ex.: Cavaleiro, Boneco de Escudo, Javali de Casca), mini-chefes e chefes ignoram $50\%$ do dano de área (`aoeResist` em `src/data/enemies.json`; não vale para o acerto direto nem para a queimadura).
+
 ### 4.1 Sinergia Elétrica (Ciano — Controle de Grupo e Reação em Cadeia)
 | ID | Nome | Gatilho | Efeito |
 | :--- | :--- | :--- | :--- |
-| `chain_lightning` | Raio em Cadeia | `onEnemyHit` | $45\%$ de chance de disparar raio em outro inimigo (raio $155\text{ px}$) causando $75\%\text{ ATK}$. |
-| `bumper_shock` | Sobrecarga Rúnica | `onBumperHit` | Quicar num Bumper emite onda elétrica de $92\text{ px}$ causando $85\%\text{ ATK}$ e aplicando *Choque*. |
-| `static_crit` | Voltagem Crítica | `onDamageCalc` | Inimigos sob efeito de *Choque* sofrem $+35\%$ de dano pelo restante do turno. |
+| `chain_lightning` | Raio em Cadeia | `onEnemyHit` | $45\%$ de chance de disparar raio em outro inimigo (alcance $116\text{ px}$) causando $56\%\text{ ATK}$. |
+| `bumper_shock` | Sobrecarga Rúnica | `onBumperHit` | Quicar num Bumper emite descarga elétrica de $69\text{ px}$ causando $64\%\text{ ATK}$ e aplicando *Choque*. |
+| `static_crit` | Voltagem Crítica | `onDamageCalc` | Inimigos sob efeito de *Choque* sofrem $+35\%$ de dano até o próximo disparo. |
 | `storm_orb` | Orbe Tempestuoso | `onAcquire` | Concede $+1$ orbe permanente na run e aumenta em $+15\%$ a chance do Raio em Cadeia. |
 
 ### 4.2 Sinergia Ígnea (Laranja/Magma — Dano em Área e Queimadura)
 | ID | Nome | Gatilho | Efeito |
 | :--- | :--- | :--- | :--- |
-| `fire_splash` | Impacto Flamejante | `onEnemyHit` | Todo impacto causa $45\%\text{ ATK}$ em área ($60\text{ px}$, ou $76\text{ px}$ com *Núcleo de Magma*). |
-| `ignite` | Chama Persistente | `onTurnEnd` | Inimigos atingidos por orbes queimam ao final do turno, sofrendo $100\%\text{ ATK}$. |
-| `supernova` | Detonação Ígnea | `onKill` | Qualquer inimigo abatido explode ($74\text{ px}$) causando $1.5 \times \text{ATK}$ em área. |
+| `fire_splash` | Impacto Flamejante | `onEnemyHit` | Todo impacto causa $34\%\text{ ATK}$ em área ($45\text{ px}$, ou $57\text{ px}$ com *Núcleo de Magma*). |
+| `ignite` | Chama Persistente | `onTurnEnd` | Inimigos atingidos por orbes queimam a cada $1\text{ s}$, sofrendo $100\%\text{ ATK}$ (gatilho `onTurnEnd` mantido no código). |
+| `supernova` | Detonação Ígnea | `onKill` | Qualquer inimigo abatido explode ($56\text{ px}$) causando $1.13 \times \text{ATK}$ em área. |
 | `molten_core` | Núcleo de Magma | `onAcquire` | Concede $+3\text{ ATK}$ base e aumenta em $+25\%$ o raio de todas as explosões ígneas. |
 
 ### 4.3 Sinergia Espectral (Violeta — Física Avançada e Multiplicação)
@@ -150,18 +160,24 @@ onde:
 ## 5. Meta-Progressão, Economia e Retenção
 
 ### 5.1 Talentos Permanentes (MVP v0.1 / v1.0)
-Todo ouro coletado durante a expedição é multiplicado pelo bônus de Cobiça e somado ao banco permanente do jogador. Vitória no capítulo concede bônus de $+60$ ouro.
+Economia da T-141, reajustada na T-153 (números em `src/data/rules.json`, `talents.json`, `items.json` e `stages.json`; detalhes em `docs/balanceamento-m11.md`):
+* **Ouro da run:** $\text{round}(\text{ouro de abate} \times \text{goldMult}) + 30$ na vitória. O `goldMult` base é $0{,}5$; cada nível de Cobiça soma $0{,}075$ ($+15\%$ do base). O bônus de vitória ($+30$) é fixo e não passa pela Cobiça (decisões 17 e 122). O ouro é guardado na vitória e na derrota.
+* **1ª vitória da fase:** soma `firstWinGold` da fase (`src/data/stages.json`).
+* **Baú:** custa $110$ de ouro e dá $1$ item. Raridade no baú e no drop de vitória: $75/19/6\%$ (Comum/Incomum/Raro).
 
 O custo de cada nível $L$ (começando em $L=0$) segue progressão linear controlada:
 $$\text{Custo}(L) = C_{\text{base}} + L \cdot \Delta C$$
 
 | Talento | Efeito por Nível | Nível Máx. | $C_{\text{base}}$ | Passo ($\Delta C$) |
 | :--- | :--- | :---: | :---: | :---: |
-| **Forja Rúnica** | $+1\text{ ATK}$ inicial | $10$ | $25$ | $20$ |
-| **Barreira Rúnica** | $+2\text{ HP}$ Máximo da base | $10$ | $20$ | $18$ |
-| **Maestria de Orbes** | $+1$ Orbe inicial | $3$ | $75$ | $90$ |
-| **Olho do Ricochete** | $+5\%$ Chance Crítica | $8$ | $30$ | $24$ |
-| **Cobiça da Cripta** | $+15\%$ Ouro por run | $6$ | $35$ | $28$ |
+| **Forja Rúnica** | $+1\text{ ATK}$ inicial | $10$ | $25$ | $24$ |
+| **Barreira Rúnica** | $+2\text{ HP}$ Máximo da base | $10$ | $20$ | $22$ |
+| **Maestria de Orbes** | $+1$ Orbe inicial | $2$ | $300$ | $300$ |
+| **Olho do Ricochete** | $+5\%$ Chance Crítica | $8$ | $30$ | $28$ |
+| **Cobiça da Cripta** | $+15\%$ de ouro ($+0{,}075$ no `goldMult`) | $6$ | $35$ | $28$ |
+| **Mão Ligeira** | $-4\%$ de recarga do disparo | $5$ | $40$ | $35$ |
+
+* **Maestria de Orbes (decisões 124 e 126):** máximo de $2$ orbes extras, a $300$ e $600$ de ouro. Quem tinha o 3º nível fica com $2$, sem reembolso.
 
 ### 5.2 Sistema de Equipamentos e Fusão (Fase 2 — Retenção Dia 7+)
 * **6 Slots de Equipamento:** Cajado (ATK), Orbe (Efeito Elemental inicial), Anel (Crítico/Tabela), Amuleto (HP/Escudo da Base), Capa (Redução de Dano de Atiradores), Botas (Bônus de Ouro/Draft).
@@ -169,12 +185,13 @@ $$\text{Custo}(L) = C_{\text{base}} + L \cdot \Delta C$$
 * **Fusão 3-para-1:** Combinar $3$ itens idênticos da mesma raridade promove o item para a raridade seguinte, destravando um traço passivo exclusivo (ex.: Cajado Épico começa a run com *Tabela Letal* ativa).
 
 ### 5.3 Expansão de Biomas (Capítulos Futuros)
-1. **Capítulo I — Cripta Obsidiana:** Paleta azul-marinho e ouro; introduz Escudos, Magma, Bumpers e Anel $2\times$.
-2. **Capítulo II — Forja Abissal:** Paleta carvão e magma; introduz Zonas de Fogo, Golems Blindados e Chefe Titã de Lava.
-3. **Capítulo III — Santuário Espectral:** Paleta índigo e violeta; introduz Portais Gêmeos de Teleporte, Inimigos Invisíveis por 1 turno e Chefe Lich.
+> Lista original; a campanha atual está no §3.1. Cripta Obsidiana segue como fase extra; Forja Abissal e Santuário Espectral são conteúdo futuro sem número de capítulo (decisão 78).
+1. **Cripta Obsidiana:** Paleta azul-marinho e ouro; introduz Escudos, Magma, Bumpers e Anel $2\times$.
+2. **Forja Abissal:** Paleta carvão e magma; introduz Zonas de Fogo, Golems Blindados e Chefe Titã de Lava.
+3. **Santuário Espectral:** Paleta índigo e violeta; introduz Portais Gêmeos de Teleporte, Inimigos Invisíveis por alguns segundos e Chefe Lich.
 
 ### 5.4 Retenção e Monetização Não-Intrusiva
-* **Desafio Diário:** Arena fixa com semente determinística (*seeded RNG*) igual para todos os jogadores por $24\text{h}$, com placar de maior pontuação / menor número de turnos.
+* **Desafio Diário:** Arena fixa com semente determinística (*seeded RNG*) igual para todos os jogadores por $24\text{h}$, com placar de maior pontuação / menor tempo.
 * **Anúncios Recompensados (100% opcionais, nunca intersticiais forçados no meio da partida):**
   * *Segunda Chance:* Reviver $1\times$ por expedição com $50\%$ do HP da base.
   * *Roletar Runas:* Sortear $3$ novos perks no Draft ($1\times$ por Draft).
@@ -200,16 +217,16 @@ Estética de fantasia sombria estilizada com pintura 2D rica em texturas de pedr
   * **Carmesim (`#FF5E57` / `#8F1D2C`):** HP da barreira, linha de perigo, dano recebido.
   * **Esmeralda (`#1DD1A1`):** Cura e Clérigos.
 * **Tipografia:**
-  * **Cinzel (700/900):** Títulos, números de ondas, banners de chefe e nomes de capítulos.
+  * **Cinzel (700/900):** Títulos, cronômetro da fase, banners de chefe e nomes de capítulos.
   * **Plus Jakarta Sans (600/700/800):** Valores de HP/ATK, descrições de cartas e botões (alta legibilidade em telas de $5.5"$ a $6.7"$).
 
 ### 6.2 Separação de Camadas de Renderização
 * **Camada WebGL (Phaser 3):** Chão *tileable*, tochas dinâmicas, medalhões de inimigos, obstáculos, linha de mira, orbes, rastros, partículas e efeitos de luz (*bloom*/aditivo).
-* **Camada HTML/CSS Overlay:** HUD superior (HP, Onda, Ouro), barra inferior (ATK, Orbes, Velocidade, Recolher), modais de Draft, Menu Principal e Tela de Talentos/Inventário. Garante nitidez perfeita em telas Retina/HiDPI e iteração de UI extremamente rápida.
+* **Camada HTML/CSS Overlay:** HUD superior (HP, tempo, Ouro, barra de XP), barra inferior (ATK, Orbes, Velocidade, recarga do disparo; sem Recolher, decisão 88), modais de Draft, Menu Principal e Tela de Talentos/Inventário. Garante nitidez perfeita em telas Retina/HiDPI e iteração de UI extremamente rápida.
 
 ### 6.3 Design de Áudio e *Game Feel*
 * **Formato de Áudio:** Exportação dupla em `.m4a` (AAC para compatibilidade nativa com iOS Safari) e `.ogg` (desktop/Android), peso alvo de $10$ a $25\text{ KB}$ por efeito sonoro.
-* **Variação Dinâmica de Pitch:** Cada impacto de orbe aplica jitter aleatório de $\pm 8\%$ e escala o pitch conforme o combo do turno $c$:
+* **Variação Dinâmica de Pitch:** Cada impacto de orbe aplica jitter aleatório de $\pm 8\%$ e escala o pitch conforme o combo atual $c$ (acaba após $1{,}5\text{ s}$ sem acerto):
   $$p(c) = \min\left(1.45,\; 1.0 + 0.03c\right)$$
   Isso cria uma escalada musical recompensadora durante combos longos.
 * **Feedback Visual Procedural (Zero Animação Quadro a Quadro):**
@@ -534,7 +551,7 @@ Script Node.js utilizando **`sharp`** e **`free-tex-packer-core`**:
 | :--- | :--- | :--- |
 | **Fase 0 — Prototipação** *(Concluída)* | Validação da mecânica de estilingue, escolha do tema *Obsidian Arcane* e Vertical Slice HTML v0.1 jogável. | Loop central divertido e validado com uma mão no celular. |
 | **Fase 1 — Fundação & Pipeline IA** *(Semanas 1–2)* | Setup Vite + TypeScript + Phaser 3; portar `PhysicsEngine` puro com testes unitários; implementar scripts `generate-assets.mjs`, `remove-bg.py` e `build-assets.mjs`. | Capítulo 1 rodando a $60\text{ FPS}$ em WebGL com sprites gerados pela esteira em atlas WebP. |
-| **Fase 2 — MVP Web (Soft Launch)** *(Semanas 3–4)* | Polimento de *game feel* (partículas aditivas, áudio `.m4a`/`.ogg` com pitch dinâmico, haptics), `localForage`, balanceamento fino das 15 ondas e publicação web (Itch.io / Netlify / portais web). | Build final $< 4\text{ MB}$, carregamento $< 2\text{ s}$ em 4G e testes com jogadores reais. |
+| **Fase 2 — MVP Web (Soft Launch)** *(Semanas 3–4)* | Polimento de *game feel* (partículas aditivas, áudio `.m4a`/`.ogg` com pitch dinâmico, haptics), `localForage`, balanceamento fino das fases e publicação web (Itch.io / Netlify / portais web). | Build final $< 4\text{ MB}$, carregamento $< 2\text{ s}$ em 4G e testes com jogadores reais. |
 | **Fase 3 — Retenção & Conteúdo** *(Semanas 5–7)* | Sistema de Equipamentos (6 slots + raridades + fusão 3-para-1), Capítulos 2 e 3 (Forja Abissal e Santuário Espectral), Portais Gêmeos e Desafio Diário. | Meta-progressão sustentando múltiplas sessões diárias. |
 | **Fase 4 — Mobile Nativo & Escala** *(Semanas 8–10)* | Empacotamento Capacitor.js (iOS/Android), integração AdMob (anúncios recompensados opcionais), IAPs cosméticos e Supabase (Cloud Save + Ranking Diário). | Submissão aprovada na Google Play e App Store. |
 
@@ -544,4 +561,4 @@ Script Node.js utilizando **`sharp`** e **`free-tex-packer-core`**:
   * Taxa de conclusão da 1ª partida (até morte ou vitória): $> 70\%$.
   * Duração média da sessão: $5$ a $9$ minutos.
   * Retenção Dia 1 (D1): $\ge 35\%$ | Retenção Dia 7 (D7): $\ge 12\%$.
-* **Balanceamento do Capítulo 1:** Jogador novo sem talentos deve alcançar em média as ondas $6$–$8$ na primeira tentativa e conquistar a onda $15$ após $3$ a $5$ runs investindo em Talentos Permanentes.
+* **Balanceamento dos Caps. 0 e 1 (decisões 117 e 118):** Cap. 0 vencido quase sempre de primeira; no Cap. 1, farm obrigatório a partir da fase 5 e Rei Gosma (fase 10) bem difícil. Metas numéricas por fase em `docs/balanceamento-m11.md`; medidas por bot sem tela e confirmadas pelo dono no celular.
