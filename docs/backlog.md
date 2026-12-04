@@ -225,3 +225,17 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-159 | (BRF-150) Velocidade 4× no botão de velocidade (1× → 2× → 4×) (decisão 130) (tam. P) | M11 | AG01 | feita |
 | T-160 | (BRF-151) Velocidades por desbloqueio: 2× em fase vencida, 4× em capítulo concluído, mensagens no Fim de run (decisão 131) (tam. P) | M11 | AG02 | feita (Cripta segue o Cap. 1) |
 | T-161 | (BRF-152) Botão temporário "Save máximo" no menu: lendários de fogo, talentos no máximo, todas as fases vencidas (decisão 133; remover antes do M15) (tam. P) | M11 | AG04 | feita (remover antes do M15) |
+
+## M12 (v0.13.0): Cap. 2 — Mata Sombria
+
+| ID | Tarefa | Marco | Agente | Status |
+|---|---|---|---|---|
+| T-162 | (BRF-153) Narrativa do Cap. 2 (Mata Sombria): textos dos 4 inimigos e 2 chefes, entrada fase a fase (1 papel novo por fase), GDD; raridade na derrota e 2º item do chefe no GDD (decisões 134, 135, 138) (tam. P) | M12 | AG06 | a fazer |
+| T-163 | (BRF-154) Prompts de arte: `floor_darkwood`, `enemy_wolf`, `enemy_raven`, `enemy_badger`, `miniboss_bear`, `boss_pack_leader` (decisão 136) (tam. P) | M12 | AG08 | a fazer |
+| T-165 | (BRF-155) Comportamentos novos: `zigzag` (corvo), `burrow` (texugo), `charge` (urso), `pack_howl` (Presa Velha: chama lobos e acelera a matilha), com testes (decisão 135) (tam. M) | M12 | AG01 | a fazer |
+| T-168 | (BRF-156) Texto "ORBES" do menu igual ao "POR TIRO" do HUD; mapa com o Cap. 2 (seleção de capítulo, nome, desbloqueio após o Rei Gosma) (decisão 138) (tam. P) | M12 | AG02 | a fazer |
+| T-166 | (BRF-157) Dados do Cap. 2: 4 inimigos + 2 chefes em `enemies.json`, capítulo `darkwood` e 10 fases em `stages.json`/`chapters.json` (placeholders de arte), desbloqueio após `forest_10` (depois das T-162 e T-165) (tam. M) | M12 | AG04 | a fazer |
+| T-167 | (BRF-158) Balanceamento do Cap. 2 com o bot: campanha estendida até o Presa Velha, ~30–40 runs a partir do fim do Cap. 1 (decisão 137; depois da T-166) (tam. M) | M12 | AG04 | a fazer |
+| T-164 | Processar a arte do Cap. 2 quando o dono enviar as imagens (ingest, cut, pack, paleta) (tam. P) | M12 | AG08 | a fazer (espera as imagens) |
+| T-169 | Versão 0.13.0 (tam. P) | M12 | AG07 | a fazer |
+| T-170 | Validação do M12 e tag v0.13.0 (tam. P) | M12 | AG03 + AG00 | a fazer |
