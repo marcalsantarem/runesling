@@ -46,6 +46,19 @@
       { "kind": "bumper", "side": "left", "from": 140, "to": 230 },
       { "kind": "multiply", "side": "right", "from": 140, "to": 230, "count": 2, "maxPerShot": 6 },
       { "kind": "boost", "side": "left", "from": 290, "to": 380, "factor": 1.35, "maxSpeed": 18 }
+    ],
+    "crates": [
+      { "x": 60, "y": 318, "w": 34, "h": 24, "hits": 3, "respawn": "wave" },
+      { "x": 266, "y": 318, "w": 34, "h": 24, "hits": 2 }
+    ],
+    "obstacles": [
+      { "kind": "log", "shape": "capsule", "x1": 96, "y1": 118, "x2": 156, "y2": 138, "r": 7 },
+      { "kind": "rock", "shape": "circle", "x": 286, "y": 116, "r": 22 },
+      { "kind": "bush", "shape": "circle", "x": 180, "y": 362, "r": 26, "brake": 0.9 },
+      { "kind": "log", "shape": "box", "x": 120, "y": 395, "w": 50, "h": 12, "angleDeg": 30 }
+    ],
+    "portals": [
+      { "a": { "x": 40, "y": 420, "r": 14 }, "b": { "x": 330, "y": 60, "r": 14 }, "cooldownSec": 0.3 }
     ]
   }
 }

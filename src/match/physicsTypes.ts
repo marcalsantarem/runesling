@@ -51,6 +51,28 @@ export type WallSegment =
   | { kind: 'multiply'; side: 'left' | 'right'; from: number; to: number; count: number; maxPerShot: number }
   | { kind: 'boost'; side: 'left' | 'right'; from: number; to: number; factor: number; maxSpeed: number };
 
+/** Caixote quebrável (T-172): AABB como o pilar; `hp` golpes restantes (0 = quebrado, não colide). */
+export interface CrateShape extends Rect {
+  hits: number;
+  hp: number;
+}
+
+/**
+ * Obstáculo do cenário (T-172). Sólidos refletem como o pilar (emitem `obstacleHit`);
+ * círculo com `brake` só freia o orbe dentro dele (sem quique e sem evento).
+ */
+export type ObstacleShape =
+  | { kind: string; shape: 'circle'; x: number; y: number; r: number; brake?: number }
+  | { kind: string; shape: 'capsule'; x1: number; y1: number; x2: number; y2: number; r: number }
+  | { kind: string; shape: 'box'; x: number; y: number; w: number; h: number; angleDeg: number };
+
+/** Par de portais (T-172). */
+export interface PortalShape {
+  a: Circle;
+  b: Circle;
+  cooldownSec: number;
+}
+
 /** Arena: paredes laterais e teto são implícitos (largura/altura da config). */
 export interface Arena {
   bumpers: BumperShape[];
@@ -58,6 +80,12 @@ export interface Arena {
   rings: Circle[];
   /** Trechos especiais das paredes laterais (T-171); omitido = paredes comuns. */
   walls?: WallSegment[];
+  /** Caixotes quebráveis (T-172); omitido = nenhum. */
+  crates?: CrateShape[];
+  /** Obstáculos do cenário (T-172); omitido = nenhum. */
+  obstacles?: ObstacleShape[];
+  /** Pares de portais (T-172); omitido = nenhum. */
+  portals?: PortalShape[];
   /** Apenas inimigos vivos; o combate remove os mortos (ou usa PhysicsEngine.removeEnemy). */
   enemies: EnemyShape[];
 }
@@ -79,6 +107,8 @@ export interface Ball {
   ceilingHit: boolean;
   /** Já gerou clones numa parede multiplicadora (um toque por orbe, T-171). */
   multiplied: boolean;
+  /** Ciclos de recarga de portal restantes (T-172). */
+  portalCd: number;
   /** Orbe Fantasma: atravessa inimigos não bloqueados pelo escudo. */
   pierce: boolean;
   /** Cooldown de acerto por inimigo do orbe perfurante (slots fixos, sem alocação). */
@@ -103,7 +133,11 @@ export type PhysicsEventType =
   | 'pillarHit'
   | 'ringPass'
   | 'enemyHit'
-  | 'floorHit';
+  | 'floorHit'
+  | 'crateHit'
+  | 'crateBreak'
+  | 'obstacleHit'
+  | 'portalPass';
 
 /**
  * Evento emitido por sub-passo. Objetos vêm de um pool reutilizado a cada step():
@@ -116,6 +150,8 @@ export type PhysicsEventType =
  * - floorHit: ballId (quique no chão).
  * - segment: índice em `arena.walls` do trecho tocado (wallHit/bumperHit), ou -1. bumperHit de parede-bumper tem index -1.
  * - wallHit em parede multiplicadora: cloneId = 1º clone criado, ou -1.
+ * - crateHit/crateBreak/obstacleHit: index em `arena.crates`/`arena.obstacles` (crateBreak = golpe que quebrou).
+ * - portalPass: index do par em `arena.portals`; x, y = ponto de saída.
  * x, y, bounced, temp: estado do orbe no momento do evento.
  */
 export interface PhysicsEvent {

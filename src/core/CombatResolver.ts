@@ -304,6 +304,9 @@ export class CombatResolver {
         }
         case 'wallHit':
         case 'pillarHit':
+        case 'crateHit':
+        case 'crateBreak':
+        case 'obstacleHit':
           this.countBounce(ev.ballId);
           break;
         default:

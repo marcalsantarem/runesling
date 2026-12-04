@@ -141,6 +141,11 @@ export class Match {
       pillars: arenaDef.pillars.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })),
       rings: arenaDef.rings.map((c) => ({ x: c.x, y: c.y, r: c.r })),
       ...(arenaDef.walls?.length ? { walls: arenaDef.walls.map((w) => ({ ...w })) } : {}),
+      ...(arenaDef.crates?.length ? { crates: arenaDef.crates.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h, hits: c.hits, hp: c.hits })) } : {}),
+      ...(arenaDef.obstacles?.length ? { obstacles: arenaDef.obstacles.map((o) => ({ ...o })) } : {}),
+      ...(arenaDef.portals?.length
+        ? { portals: arenaDef.portals.map((pt) => ({ a: { ...pt.a }, b: { ...pt.b }, cooldownSec: pt.cooldownSec })) }
+        : {}),
       enemies: this.state.enemies,
     };
     this.realtime = opts.realtime ?? null;
@@ -442,6 +447,14 @@ export class Match {
     this.state.turn++;
   }
 
+  /** Caixotes com respawn 'wave' voltam inteiros na nova onda (T-172). */
+  private respawnCrates(): void {
+    const crates = this.engine.getArena().crates;
+    const defs = this.arenaDef.crates;
+    if (!crates || !defs) return;
+    for (let k = 0; k < crates.length; k++) if (defs[k]?.respawn === 'wave') crates[k]!.hp = crates[k]!.hits;
+  }
+
   private finishTurn(): TurnOutcome {
     const s = this.state;
     this.engine.recall();
@@ -452,6 +465,7 @@ export class Match {
       const draft = isDraftWave(this.chapter, s.wave);
       s.wave++;
       spawnWave(s, this.data, this.chapter, s.wave, this.rng);
+      this.respawnCrates();
       if (draft) {
         s.draftOptions = rollDraft(s, this.data, this.chapter, this.rng);
         s.phase = s.draftOptions.length > 0 ? 'draft' : 'aim';

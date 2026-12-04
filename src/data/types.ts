@@ -316,6 +316,31 @@ export type WallSegmentDef =
       readonly maxSpeed: number;
     };
 export const WALL_SEGMENT_KINDS: readonly WallSegmentDef['kind'][] = ['bumper', 'multiply', 'boost'];
+/** Caixote quebrável (T-172): bloqueia como pilar (AABB, canto superior esquerdo) até levar `hits` golpes de orbe. */
+export interface CrateDef extends Rect {
+  /** Golpes de orbe para quebrar (inteiro ≥ 1). */
+  readonly hits: number;
+  /** 'wave' = volta inteiro a cada nova onda; 'never' (padrão) = fica quebrado até o fim da fase. */
+  readonly respawn?: 'wave' | 'never';
+}
+/**
+ * Obstáculo do cenário (T-172); `kind` escolhe a arte do capítulo (ex.: 'log', 'rock', 'bush').
+ * - circle: círculo sólido; com `brake` (0–1) não quica, só freia (velocidade × brake por ciclo dentro dele).
+ * - capsule: segmento (x1,y1)–(x2,y2) com raio r (tronco).
+ * - box: retângulo de centro (x, y), w × h, girado `angleDeg` graus (sentido horário na tela).
+ */
+export type ObstacleDef =
+  | { readonly kind: string; readonly shape: 'circle'; readonly x: number; readonly y: number; readonly r: number; readonly brake?: number }
+  | { readonly kind: string; readonly shape: 'capsule'; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly r: number }
+  | { readonly kind: string; readonly shape: 'box'; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly angleDeg: number };
+export const OBSTACLE_SHAPES: readonly ObstacleDef['shape'][] = ['circle', 'capsule', 'box'];
+/** Par de portais (T-172): o orbe que entra em um sai pelo outro com a mesma direção; recarga por orbe. */
+export interface PortalDef {
+  readonly a: Circle;
+  readonly b: Circle;
+  /** Recarga do orbe após teleportar (s), para não ficar em laço. */
+  readonly cooldownSec: number;
+}
 export interface ArenaDef {
   readonly id: string;
   readonly launch: Point;
@@ -325,6 +350,12 @@ export interface ArenaDef {
   readonly rings: readonly Circle[];
   /** Trechos especiais das paredes laterais (T-171); omitido = paredes comuns. */
   readonly walls?: readonly WallSegmentDef[];
+  /** Caixotes quebráveis (T-172); omitido = nenhum. */
+  readonly crates?: readonly CrateDef[];
+  /** Obstáculos do cenário (T-172); omitido = nenhum. */
+  readonly obstacles?: readonly ObstacleDef[];
+  /** Pares de portais (T-172); omitido = nenhum. */
+  readonly portals?: readonly PortalDef[];
 }
 
 // ---------- Fases e capítulos (GDD §3.1, §7.3; decisões 92, 93, 96, 97) ----------
@@ -640,6 +671,27 @@ export function validateGameData(data: GameData): string[] {
       if (w.kind === 'boost' && !(isNum(w.factor) && w.factor > 1 && isPosNum(w.maxSpeed) && w.maxSpeed <= boostMax)) {
         errs.push(`${p}.walls: factor/maxSpeed inválidos (maxSpeed ≤ ${boostMax})`);
       }
+    }
+    for (const c of a.crates ?? []) {
+      const okRect = isPosNum(c.w) && isPosNum(c.h) && inWorld(c.x, c.y) && inWorld(c.x + c.w, c.y + c.h);
+      const okRespawn = c.respawn === undefined || c.respawn === 'wave' || c.respawn === 'never';
+      if (!okRect || !Number.isInteger(c.hits) || c.hits < 1 || !okRespawn) errs.push(`${p}.crates: caixote inválido`);
+    }
+    for (const o of a.obstacles ?? []) {
+      if (!OBSTACLE_SHAPES.includes(o.shape) || typeof o.kind !== 'string' || o.kind.length === 0) {
+        errs.push(`${p}.obstacles: kind/shape inválidos`);
+        continue;
+      }
+      let ok: boolean;
+      if (o.shape === 'circle') ok = inWorld(o.x, o.y) && isPosNum(o.r) && (o.brake === undefined || (isNum(o.brake) && o.brake > 0 && o.brake < 1));
+      else if (o.shape === 'capsule') ok = inWorld(o.x1, o.y1) && inWorld(o.x2, o.y2) && isPosNum(o.r);
+      else ok = inWorld(o.x, o.y) && isPosNum(o.w) && isPosNum(o.h) && isNum(o.angleDeg);
+      if (!ok) errs.push(`${p}.obstacles: forma inválida (${o.kind})`);
+    }
+    for (const pt of a.portals ?? []) {
+      const okEnds = [pt.a, pt.b].every((c) => c && inWorld(c.x, c.y) && isPosNum(c.r));
+      if (!okEnds || !isPosNum(pt.cooldownSec)) errs.push(`${p}.portals: portal inválido`);
+      else if (Math.hypot(pt.a.x - pt.b.x, pt.a.y - pt.b.y) < pt.a.r + pt.b.r) errs.push(`${p}.portals: pontas sobrepostas`);
     }
   }
 
