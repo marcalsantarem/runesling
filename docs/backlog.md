@@ -29,6 +29,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-121 | `index.html:47` usa `/assets/ui/ui_map_bg.webp` sem `?v=`: fica fora do precache e sem versão (achado da T-120) (tam. P) | — | AG02 | feita (na T-135) |
 | T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | M11 | AG06 | feita (M11, T-114) |
 | T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
+| T-176 | Para o M14: ouro sobrando a partir do meio do Cap. 2 (talentos no máximo; 64 de ouro/min no Cap. 2 contra 36 no Cap. 1): novos usos ou teto de talentos, e ouro por capítulo (decisão 141) (tam. M) | M14 | AG04 | a fazer |
+| T-177 | Para o M14: `hpMult` do Cap. 2 oscila por causa do bot que ignora a arena; rever com jogador real e/ou bot que mira usando a geometria (decisão 141) (tam. M) | M14 | AG04 | a fazer |
 
 ## M2 (v0.3.0): Núcleo puro
 
