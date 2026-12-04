@@ -5,6 +5,7 @@
  */
 import { fanAngle } from '../match/aim';
 import {
+  boostSpeedCap,
   DEFAULT_PHYSICS_CONFIG,
   type Arena,
   type Ball,
@@ -12,6 +13,7 @@ import {
   type PhysicsEvent,
   type PhysicsEventType,
   type WallCloneConfig,
+  type WallSegment,
 } from '../match/physicsTypes';
 import type { RandomSource } from '../match/rng';
 
@@ -23,13 +25,13 @@ export const PIERCE_SLOTS = 16;
 
 function makeBall(): Ball {
   return {
-    id: -1, x: 0, y: 0, vx: 0, vy: 0, r: 0, bounced: false, temp: false, ringUsed: false, ceilingHit: false,
+    id: -1, x: 0, y: 0, vx: 0, vy: 0, r: 0, bounced: false, temp: false, ringUsed: false, ceilingHit: false, multiplied: false,
     pierce: false, hitCdIds: new Int32Array(PIERCE_SLOTS).fill(-1), hitCdFrames: new Int32Array(PIERCE_SLOTS), age: 0,
   };
 }
 
 function makeEvent(): PhysicsEvent {
-  return { type: 'wallHit', ballId: -1, index: -1, enemyId: -1, cloneId: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false };
+  return { type: 'wallHit', ballId: -1, index: -1, enemyId: -1, cloneId: -1, segment: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false };
 }
 
 export class PhysicsEngine {
@@ -51,17 +53,38 @@ export class PhysicsEngine {
   /** Eco do Teto ativo (null = desligado). */
   private wallClone: WallCloneConfig | null = null;
 
+  /** Ciclos desde a criação do motor (relógio da partida para o bumper que se move; não zera no lançamento). */
+  clockTicks = 0;
+  /** Posição-base (x, y) de cada bumper, capturada em setArena. */
+  private bumperBase = new Float64Array(0);
+  private hasMovingBumpers = false;
+  /** Clones gerados por trecho multiplicador no tiro atual (zera em launch/launchAppend). */
+  private segSpawned = new Int32Array(0);
+  private readonly boostCap: number;
+
   constructor(arena: Arena, rng: RandomSource, config: Partial<PhysicsConfig> = {}) {
     this.config = Object.freeze({ ...DEFAULT_PHYSICS_CONFIG, ...config });
+    this.boostCap = boostSpeedCap(this.config);
     this.arena = arena;
     this.rng = rng;
     this.pool = [];
     for (let i = 0; i < this.config.maxBalls; i++) this.pool.push(makeBall());
     for (let i = 0; i < INITIAL_EVENT_CAPACITY; i++) this.eventPool.push(makeEvent());
+    this.setArena(arena);
   }
 
   setArena(arena: Arena): void {
     this.arena = arena;
+    const bs = arena.bumpers;
+    this.bumperBase = new Float64Array(bs.length * 2);
+    this.hasMovingBumpers = false;
+    for (let k = 0; k < bs.length; k++) {
+      this.bumperBase[2 * k] = bs[k]!.x;
+      this.bumperBase[2 * k + 1] = bs[k]!.y;
+      if (bs[k]!.move) this.hasMovingBumpers = true;
+    }
+    this.segSpawned = new Int32Array(arena.walls?.length ?? 0);
+    this.updateMovingBumpers();
   }
 
   getArena(): Arena {
@@ -118,6 +141,7 @@ export class PhysicsEngine {
     b.temp = temp;
     b.ringUsed = temp;
     b.ceilingHit = false;
+    b.multiplied = false;
     b.pierce = false;
     b.hitCdIds.fill(-1);
     b.hitCdFrames.fill(0);
@@ -131,6 +155,7 @@ export class PhysicsEngine {
    */
   launchAppend(x: number, y: number, angle: number, power: number, count: number, spread?: number): number {
     const first = this.ballCount;
+    this.segSpawned.fill(0);
     for (let i = 0; i < count; i++) {
       const a = spread === undefined ? fanAngle(angle, i, count) : fanAngle(angle, i, count, spread);
       this.spawnBall(x, y, Math.cos(a) * power, Math.sin(a) * power);
@@ -160,6 +185,7 @@ export class PhysicsEngine {
   launch(x: number, y: number, angle: number, power: number, count: number, spread?: number): number {
     this.clear();
     this.flightTicks = 0;
+    this.segSpawned.fill(0);
     let n = 0;
     for (let i = 0; i < count; i++) {
       const a = spread === undefined ? fanAngle(angle, i, count) : fanAngle(angle, i, count, spread);
@@ -203,6 +229,8 @@ export class PhysicsEngine {
   private cycle(): void {
     const cfg = this.config;
     this.flightTicks++;
+    this.clockTicks++;
+    if (this.hasMovingBumpers) this.updateMovingBumpers();
     const damp = this.flightTicks > cfg.dampSwitchTick ? cfg.dampLate : cfg.dampEarly;
     const N = cfg.subSteps;
     const subDamp = Math.pow(damp, 1 / N);
@@ -218,6 +246,20 @@ export class PhysicsEngine {
       const sd = perBall ? (b.age > cfg.dampSwitchTick ? subLate : subEarly) : subDamp;
       if (b.pierce) this.tickPierce(b);
       for (let s = 0; s < N; s++) this.subStep(b, sd, N);
+    }
+  }
+
+  /** Posição dos bumpers que se movem pelo relógio da física (determinístico, sem RNG). */
+  private updateMovingBumpers(): void {
+    const bs = this.arena.bumpers;
+    const t = this.clockTicks * this.config.cycleSec;
+    for (let k = 0; k < bs.length; k++) {
+      const bp = bs[k]!;
+      const mv = bp.move;
+      if (!mv) continue;
+      const off = mv.amplitude * Math.sin(2 * Math.PI * (t / mv.periodSec + mv.phase));
+      bp.x = this.bumperBase[2 * k]! + (mv.axis === 'x' ? off : 0);
+      bp.y = this.bumperBase[2 * k + 1]! + (mv.axis === 'y' ? off : 0);
     }
   }
 
@@ -250,14 +292,10 @@ export class PhysicsEngine {
     // Paredes laterais (normal ±x; reflete só se v·n < 0)
     if (b.x < b.r) {
       b.x = b.r;
-      if (b.vx < 0) b.vx = -b.vx * cfg.wallRestitution;
-      b.bounced = true;
-      this.emit('wallHit', b);
+      this.sideWall(b, 'left', b.vx < 0);
     } else if (b.x > W - b.r) {
       b.x = W - b.r;
-      if (b.vx > 0) b.vx = -b.vx * cfg.wallRestitution;
-      b.bounced = true;
-      this.emit('wallHit', b);
+      this.sideWall(b, 'right', b.vx > 0);
     }
 
     // Teto
@@ -290,6 +328,74 @@ export class PhysicsEngine {
     this.collideBumpers(b);
     this.collidePillars(b);
     this.collideEnemies(b);
+  }
+
+  /** Índice do trecho especial que contém o orbe nesta parede, ou -1. */
+  private segmentAt(side: 'left' | 'right', y: number): number {
+    const walls = this.arena.walls;
+    if (!walls) return -1;
+    for (let k = 0; k < walls.length; k++) {
+      const w = walls[k]!;
+      if (w.side === side && y >= w.from && y <= w.to) return k;
+    }
+    return -1;
+  }
+
+  /** Quique na parede lateral (já reposicionado); `approaching` = v·n < 0. Trechos especiais: T-171. */
+  private sideWall(b: Ball, side: 'left' | 'right', approaching: boolean): void {
+    const cfg = this.config;
+    b.bounced = true;
+    const k = this.segmentAt(side, b.y);
+    const w: WallSegment | undefined = k >= 0 ? this.arena.walls![k] : undefined;
+    if (!w || !approaching) {
+      if (approaching) b.vx = -b.vx * cfg.wallRestitution;
+      this.emit('wallHit', b).segment = k;
+      return;
+    }
+    if (w.kind === 'bumper') {
+      b.vx = -b.vx;
+      const sp = Math.hypot(b.vx, b.vy);
+      const spd = Math.min(cfg.bumperMaxSpeed, Math.max(cfg.bumperMinSpeed, sp * cfg.bumperBoost));
+      if (sp > EPS_CIRCLE) {
+        b.vx = (b.vx / sp) * spd;
+        b.vy = (b.vy / sp) * spd;
+      }
+      b.x += side === 'left' ? cfg.bumperGap : -cfg.bumperGap;
+      const e = this.emit('bumperHit', b);
+      e.segment = k;
+      return;
+    }
+    b.vx = -b.vx * cfg.wallRestitution;
+    if (w.kind === 'boost') {
+      const sp = Math.hypot(b.vx, b.vy);
+      const target = Math.max(sp, Math.min(sp * w.factor, w.maxSpeed, this.boostCap));
+      if (sp > EPS_CIRCLE && target > sp) {
+        b.vx = (b.vx / sp) * target;
+        b.vy = (b.vy / sp) * target;
+      }
+      this.emit('wallHit', b).segment = k;
+      return;
+    }
+    // multiply: só orbes principais, um toque por orbe, até maxPerShot clones do trecho por tiro.
+    let cloneId = -1;
+    if (!b.temp && !b.multiplied) {
+      b.multiplied = true;
+      const n = Math.min(w.count, w.maxPerShot - this.segSpawned[k]!);
+      const base = Math.atan2(b.vy, b.vx);
+      const spd = Math.hypot(b.vx, b.vy);
+      for (let j = 0; j < n; j++) {
+        const off = cfg.cloneAngle * ((j >> 1) + 1) * (j % 2 === 0 ? 1 : -1);
+        const c = this.spawnBall(b.x, b.y, Math.cos(base + off) * spd, Math.sin(base + off) * spd, cfg.cloneRadius, true);
+        if (!c) break;
+        c.bounced = true;
+        c.age = b.age;
+        this.segSpawned[k] = this.segSpawned[k]! + 1;
+        if (cloneId < 0) cloneId = c.id;
+      }
+    }
+    const e = this.emit('wallHit', b);
+    e.segment = k;
+    e.cloneId = cloneId;
   }
 
   private collideRings(b: Ball): void {
@@ -466,6 +572,7 @@ export class PhysicsEngine {
     e.index = -1;
     e.enemyId = -1;
     e.cloneId = -1;
+    e.segment = -1;
     e.blocked = false;
     e.x = b.x;
     e.y = b.y;

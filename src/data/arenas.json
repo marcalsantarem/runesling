@@ -32,5 +32,20 @@
       { "x": 76, "y": 282, "r": 21 },
       { "x": 284, "y": 282, "r": 21 }
     ]
+  },
+  "arena_test_elements": {
+    "id": "arena_test_elements",
+    "launch": { "x": 180, "y": 468 },
+    "barrierY": 436,
+    "bumpers": [
+      { "x": 180, "y": 250, "r": 17, "move": { "axis": "x", "amplitude": 70, "periodSec": 4, "phase": 0 } }
+    ],
+    "pillars": [],
+    "rings": [],
+    "walls": [
+      { "kind": "bumper", "side": "left", "from": 140, "to": 230 },
+      { "kind": "multiply", "side": "right", "from": 140, "to": 230, "count": 2, "maxPerShot": 6 },
+      { "kind": "boost", "side": "left", "from": 290, "to": 380, "factor": 1.35, "maxSpeed": 18 }
+    ]
   }
 }

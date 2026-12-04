@@ -26,11 +26,38 @@ export interface EnemyShape extends Circle {
   frontShield?: FrontShield;
 }
 
+/** Trajeto do bumper que se move (T-171): base + amplitude·sen(2π(t/periodSec + phase)), t = relógio da física. */
+export interface BumperMove {
+  axis: 'x' | 'y';
+  amplitude: number;
+  periodSec: number;
+  /** Fase inicial em fração do período (0–1). */
+  phase: number;
+}
+
+/** Bumper; com `move`, (x, y) é a posição atual, atualizada pelo motor a cada ciclo. */
+export interface BumperShape extends Circle {
+  move?: BumperMove;
+}
+
+/**
+ * Trecho especial de parede lateral (T-171): faixa [from, to] em y na parede `side`.
+ * - bumper: quica como bumper e emite `bumperHit` (index -1) — ativa a Sobrecarga Rúnica.
+ * - multiply: o 1º toque de cada orbe principal gera `count` clones temporários (até `maxPerShot` por tiro).
+ * - boost: velocidade × `factor` no quique, até `maxSpeed` (e nunca acima do teto anti-túnel do motor).
+ */
+export type WallSegment =
+  | { kind: 'bumper'; side: 'left' | 'right'; from: number; to: number }
+  | { kind: 'multiply'; side: 'left' | 'right'; from: number; to: number; count: number; maxPerShot: number }
+  | { kind: 'boost'; side: 'left' | 'right'; from: number; to: number; factor: number; maxSpeed: number };
+
 /** Arena: paredes laterais e teto são implícitos (largura/altura da config). */
 export interface Arena {
-  bumpers: Circle[];
+  bumpers: BumperShape[];
   pillars: Rect[];
   rings: Circle[];
+  /** Trechos especiais das paredes laterais (T-171); omitido = paredes comuns. */
+  walls?: WallSegment[];
   /** Apenas inimigos vivos; o combate remove os mortos (ou usa PhysicsEngine.removeEnemy). */
   enemies: EnemyShape[];
 }
@@ -50,6 +77,8 @@ export interface Ball {
   ringUsed: boolean;
   /** Já tocou o teto. */
   ceilingHit: boolean;
+  /** Já gerou clones numa parede multiplicadora (um toque por orbe, T-171). */
+  multiplied: boolean;
   /** Orbe Fantasma: atravessa inimigos não bloqueados pelo escudo. */
   pierce: boolean;
   /** Cooldown de acerto por inimigo do orbe perfurante (slots fixos, sem alocação). */
@@ -85,6 +114,8 @@ export type PhysicsEventType =
  * - ceilingHit: cloneId = clone do Eco do Teto, ou -1.
  * - enemyHit: ballId, enemyId, blocked (escudo frontal).
  * - floorHit: ballId (quique no chão).
+ * - segment: índice em `arena.walls` do trecho tocado (wallHit/bumperHit), ou -1. bumperHit de parede-bumper tem index -1.
+ * - wallHit em parede multiplicadora: cloneId = 1º clone criado, ou -1.
  * x, y, bounced, temp: estado do orbe no momento do evento.
  */
 export interface PhysicsEvent {
@@ -93,6 +124,8 @@ export interface PhysicsEvent {
   index: number;
   enemyId: number;
   cloneId: number;
+  /** Trecho de parede (T-171), ou -1. */
+  segment: number;
   blocked: boolean;
   x: number;
   y: number;
@@ -134,6 +167,13 @@ export interface PhysicsConfig {
   cloneAngle: number;
   /** Tempo real (T-091): amortecimento pela idade de cada orbe, não pelos ticks desde o lançamento. */
   perBallDamping: boolean;
+  /** Segundos por ciclo de física (relógio do bumper que se move): 1/60 ÷ rules.speed.multipliers[0]. */
+  cycleSec: number;
+}
+
+/** Teto anti-túnel da parede aceleradora: no máximo um raio de orbe por sub-passo. */
+export function boostSpeedCap(cfg: Pick<PhysicsConfig, 'ballRadius' | 'subSteps'>): number {
+  return cfg.ballRadius * cfg.subSteps;
 }
 
 export const DEFAULT_PHYSICS_CONFIG: Readonly<PhysicsConfig> = Object.freeze({
@@ -162,4 +202,5 @@ export const DEFAULT_PHYSICS_CONFIG: Readonly<PhysicsConfig> = Object.freeze({
   cloneRadius: 6.8,
   cloneAngle: 0.22,
   perBallDamping: false,
+  cycleSec: 1 / 120,
 });

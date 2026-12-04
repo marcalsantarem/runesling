@@ -54,6 +54,7 @@ export function physicsConfigFromRules(data: GameData): Partial<PhysicsConfig> {
     ballRadius: p.orbRadius,
     cloneRadius: p.ring.cloneRadius,
     cloneAngle: p.ring.cloneAngleRad,
+    cycleSec: FRAME_SEC / r.speed.multipliers[0],
   };
 }
 
@@ -132,9 +133,14 @@ export class Match {
     this.state.hpMult = chapter.hpMult ?? 1;
     if (opts.cooldownMult !== undefined) this.state.cooldownMult = opts.cooldownMult;
     const arena: Arena = {
-      bumpers: arenaDef.bumpers.map((c) => ({ x: c.x, y: c.y, r: c.r })),
+      bumpers: arenaDef.bumpers.map((c) =>
+        c.move
+          ? { x: c.x, y: c.y, r: c.r, move: { axis: c.move.axis, amplitude: c.move.amplitude, periodSec: c.move.periodSec, phase: c.move.phase ?? 0 } }
+          : { x: c.x, y: c.y, r: c.r },
+      ),
       pillars: arenaDef.pillars.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })),
       rings: arenaDef.rings.map((c) => ({ x: c.x, y: c.y, r: c.r })),
+      ...(arenaDef.walls?.length ? { walls: arenaDef.walls.map((w) => ({ ...w })) } : {}),
       enemies: this.state.enemies,
     };
     this.realtime = opts.realtime ?? null;

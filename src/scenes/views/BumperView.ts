@@ -55,6 +55,11 @@ export class BumperView {
     this.img = scene.add.image(c.x, c.y, this.key).setDisplaySize(s, s);
   }
 
+  /** Bumper que se move (T-171): segue a posição do motor. */
+  setPosition(x: number, y: number): void {
+    if (this.img.x !== x || this.img.y !== y) this.img.setPosition(x, y);
+  }
+
   flash(): void {
     if (this.hit === 0) this.show(true);
     this.hit = HIT_FRAMES;

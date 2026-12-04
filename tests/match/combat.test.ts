@@ -26,7 +26,7 @@ function setup(rng: RandomSource = seq([]), perks: PerkId[] = []): { s: RunState
 }
 
 function hitEvent(enemyId: number, opts: Partial<PhysicsEvent> = {}): PhysicsEvent {
-  return { type: 'enemyHit', ballId: 0, index: -1, enemyId, cloneId: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false, ...opts };
+  return { type: 'enemyHit', ballId: 0, index: -1, enemyId, cloneId: -1, segment: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false, ...opts };
 }
 
 /** Motor falso: só entrega a lista de eventos e a arena. */

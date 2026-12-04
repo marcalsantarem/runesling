@@ -283,13 +283,48 @@ export interface Point { readonly x: number; readonly y: number }
 export interface Circle { readonly x: number; readonly y: number; readonly r: number }
 /** AABB com (x, y) no canto superior esquerdo. */
 export interface Rect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+/** Trajeto do bumper que se move (T-171): base + amplitude·sen(2π(t/periodSec + phase)), t = relógio da física. */
+export interface BumperMoveDef {
+  readonly axis: 'x' | 'y';
+  readonly amplitude: number;
+  readonly periodSec: number;
+  /** Fração do período (0–1); omitido = 0. */
+  readonly phase?: number;
+}
+export interface BumperDef extends Circle { readonly move?: BumperMoveDef }
+/** Trecho especial de parede lateral (T-171): faixa [from, to] em y. Ver `WallSegment` em src/match/physicsTypes.ts. */
+export type WallSegmentDef =
+  | { readonly kind: 'bumper'; readonly side: 'left' | 'right'; readonly from: number; readonly to: number }
+  | {
+      readonly kind: 'multiply';
+      readonly side: 'left' | 'right';
+      readonly from: number;
+      readonly to: number;
+      /** Clones por toque (1 toque por orbe principal). */
+      readonly count: number;
+      /** Teto de clones gerados pelo trecho por tiro. */
+      readonly maxPerShot: number;
+    }
+  | {
+      readonly kind: 'boost';
+      readonly side: 'left' | 'right';
+      readonly from: number;
+      readonly to: number;
+      /** Velocidade × factor no quique (> 1). */
+      readonly factor: number;
+      /** Teto de velocidade; ≤ orbRadius × subSteps (anti-túnel). */
+      readonly maxSpeed: number;
+    };
+export const WALL_SEGMENT_KINDS: readonly WallSegmentDef['kind'][] = ['bumper', 'multiply', 'boost'];
 export interface ArenaDef {
   readonly id: string;
   readonly launch: Point;
   readonly barrierY: number;
-  readonly bumpers: readonly Circle[];
+  readonly bumpers: readonly BumperDef[];
   readonly pillars: readonly Rect[];
   readonly rings: readonly Circle[];
+  /** Trechos especiais das paredes laterais (T-171); omitido = paredes comuns. */
+  readonly walls?: readonly WallSegmentDef[];
 }
 
 // ---------- Fases e capítulos (GDD §3.1, §7.3; decisões 92, 93, 96, 97) ----------
@@ -578,6 +613,33 @@ export function validateGameData(data: GameData): string[] {
     for (const c of [...a.bumpers, ...a.rings]) if (!inWorld(c.x, c.y) || !isPosNum(c.r)) errs.push(`${p}: círculo inválido`);
     for (const r of a.pillars) {
       if (!isPosNum(r.w) || !isPosNum(r.h) || !inWorld(r.x, r.y) || !inWorld(r.x + r.w, r.y + r.h)) errs.push(`${p}: pilar inválido`);
+    }
+    for (const b of a.bumpers) {
+      const m = b.move;
+      if (!m) continue;
+      const ph = m.phase ?? 0;
+      const okAxis = m.axis === 'x' || m.axis === 'y';
+      if (!okAxis || !isPosNum(m.amplitude) || !isPosNum(m.periodSec) || !(isNum(ph) && ph >= 0 && ph < 1)) {
+        errs.push(`${p}: bumper.move inválido`);
+        continue;
+      }
+      const lo = m.axis === 'x' ? inWorld(b.x - m.amplitude, b.y) : inWorld(b.x, b.y - m.amplitude);
+      const hi = m.axis === 'x' ? inWorld(b.x + m.amplitude, b.y) : inWorld(b.x, b.y + m.amplitude);
+      if (!lo || !hi) errs.push(`${p}: bumper.move sai do mundo`);
+    }
+    const boostMax = data.rules.physics.orbRadius * data.rules.physics.subSteps;
+    for (const w of a.walls ?? []) {
+      if (!WALL_SEGMENT_KINDS.includes(w.kind) || (w.side !== 'left' && w.side !== 'right')) {
+        errs.push(`${p}.walls: tipo/lado inválido`);
+        continue;
+      }
+      if (!(isNum(w.from) && isNum(w.to) && w.from >= 0 && w.from < w.to && w.to <= H)) errs.push(`${p}.walls: trecho inválido`);
+      if (w.kind === 'multiply' && ![w.count, w.maxPerShot].every((n) => Number.isInteger(n) && n > 0)) {
+        errs.push(`${p}.walls: count/maxPerShot inválidos`);
+      }
+      if (w.kind === 'boost' && !(isNum(w.factor) && w.factor > 1 && isPosNum(w.maxSpeed) && w.maxSpeed <= boostMax)) {
+        errs.push(`${p}.walls: factor/maxSpeed inválidos (maxSpeed ≤ ${boostMax})`);
+      }
     }
   }
 

@@ -285,8 +285,10 @@ export class CombatResolver {
             this.healBarrier(num(bh, 'healHp'));
           }
           if (hasPerk(this.state, 'bumper_shock')) {
-            const bp = engine.getArena().bumpers[ev.index];
+            // Parede-bumper (T-171): index -1, o choque sai do ponto de contato.
+            const bp = ev.index >= 0 ? engine.getArena().bumpers[ev.index] : undefined;
             if (bp) this.bumperShock(bp.x, bp.y);
+            else if (ev.segment >= 0) this.bumperShock(ev.x, ev.y);
           }
           break;
         }
