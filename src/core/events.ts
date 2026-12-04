@@ -47,6 +47,10 @@ export type GameEvents = {
   'app:ready': Empty;
   'run:state': RunState;
   'run:banner': { text: string };
+  // Tempo real (T-155, decisão 128): abertura da fase. `boss` = a fase tem mini-chefe ou chefe. Relógio, nascimentos,
+  // tiro, recarga e XP ficam parados por `durationSec` (s reais; a pausa também segura); `run:introEnd` no fim.
+  'run:intro': { stageId: string; boss: boolean; durationSec: number };
+  'run:introEnd': Empty;
   'draft:open': { choices: PerkId[] };
   // Mini-chefe, vitória sobre o chefe (`boss`) ou vitória em fase sem chefe (`stage`, T-142); emitido pela T-078.
   'run:itemDrop': { items: ItemDrop[]; source: ItemDropSource };

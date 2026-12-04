@@ -25,7 +25,7 @@ import { watchLayout } from './layout';
 import { createMenu, readRecord, stageBoss } from './menu';
 import { splitBanner } from './hud';
 import { isWon } from '../meta/stages';
-import { stageFullName } from './strings';
+import { stageFullName, stageHudName, stageIntroText } from './strings';
 import { requestRunStage } from './runStage';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
 import type { SettingsHandlers } from './settings';
@@ -253,7 +253,8 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     hud.reset(data.settings.runSpeed);
     runStageId = stageId && game.stages[stageId] ? stageId : data.selectedStageId;
     requestRunStage(runStageId);
-    hud.setStage(game.stages[runStageId] ? stageFullName(runStageId) : '');
+    const known = game.stages[runStageId] !== undefined;
+    hud.setStage(known ? stageFullName(runStageId) : '', known ? stageHudName(runStageId) : '');
     setScreen('run');
     // Dicas só na Fase 1 do Campo de treino, enquanto não vencida (decisão 106). Depois do setScreen (que esconde modais).
     hud.tips.start(runStageId === TIPS_STAGE_ID && !isWon(runStageId, data.stages));
@@ -279,6 +280,11 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
         hud.tips.update(s);
       }
     }),
+    bus.on('run:intro', ({ stageId, boss, durationSec }) => {
+      if (screen !== 'run' || !game.stages[stageId]) return;
+      hud.intro({ ...stageIntroText(stageId), boss, durationSec });
+    }),
+    bus.on('run:introEnd', () => hud.hideIntro()),
     bus.on('run:banner', ({ text }) => {
       if (screen !== 'run') return;
       hud.banner(text);

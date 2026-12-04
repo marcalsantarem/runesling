@@ -86,6 +86,15 @@ export function comboIdleSec(cfg: RealtimeDef): number {
   return typeof v === 'number' && v > 0 ? v : 0;
 }
 
+/**
+ * Duração da abertura da fase (s reais; T-155, decisão 128). Lido do JSON sem tipo em `types.ts` (fora do escopo
+ * do BRF-146); ausente ou ≤ 0 = sem abertura.
+ */
+export function introSec(cfg: RealtimeDef): number {
+  const v = (cfg as RealtimeDef & { introSec?: number }).introSec;
+  return typeof v === 'number' && v > 0 ? v : 0;
+}
+
 /** Campos do T-097 lidos do JSON sem tipo em `types.ts` (fora do escopo do BRF-089). */
 interface RealtimeExtras {
   burnTicks?: number;

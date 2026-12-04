@@ -1,6 +1,6 @@
 /**
  * RunController: liga a Match ao `gameBus` (TS puro, sem Phaser). A BattleScene só desenha e repassa a mira.
- * Emite `run:state` (só quando algo do HUD muda), `run:banner`, `draft:open`, `run:itemDrop` e `run:ended`;
+ * Emite `run:state` (só quando algo do HUD muda), `run:intro`/`run:introEnd` (tempo real), `run:banner`, `draft:open`, `run:itemDrop` e `run:ended`;
  * ouve `ui:toggleSpeed`, `ui:recall`, `ui:pickPerk` e `ui:pause`.
  */
 import type { EventBus } from '../core/EventBus';
@@ -10,7 +10,7 @@ import { loadedProfile, type PlayerProfile, type RunResult } from '../meta/profi
 import { t } from '../ui/strings';
 import type { RunItems } from './loadout';
 import { Match } from './Match';
-import { orbsPerShot, realtimeTiming } from './realtime';
+import { introSec, orbsPerShot, realtimeTiming } from './realtime';
 import type { RandomSource } from './rng';
 import { finalGold, type RunPhase, type RunState, type TalentBonus } from './RunState';
 
@@ -185,6 +185,11 @@ export class RunController {
   /** Tempo real: frames (60 Hz) que a revelação de drop ainda segura a simulação (T-097). */
   private dropHoldFrames = 0;
   private readonly dropHoldMax: number;
+  /**
+   * Tempo real: frames (60 Hz, s reais) que a abertura da fase ainda segura a partida (T-155, decisão 128).
+   * A Match não anda: relógio, nascimentos, tiro, recarga e XP parados. A pausa também segura.
+   */
+  private introFrames = 0;
   /** Resolve quando `run:ended` foi emitido (ou a run foi descartada). */
   ended: Promise<void> = Promise.resolve();
 
@@ -220,6 +225,14 @@ export class RunController {
       }),
     );
     this.sync();
+    if (this.realtime) {
+      const sec = introSec(this.realtime);
+      this.introFrames = Math.round(sec * 60);
+      if (this.introFrames > 0) {
+        const boss = this.match.arrivalEnemy('boss') !== null || this.match.arrivalEnemy('miniboss') !== null;
+        this.bus.emit('run:intro', { stageId: this.stageId, boss, durationSec: sec });
+      }
+    }
   }
 
   get state(): RunState {
@@ -232,7 +245,18 @@ export class RunController {
 
   /** Pode começar/continuar a mirar. */
   canAim(): boolean {
-    return !this.paused && !this.disposed && this.dropHoldFrames === 0 && this.match.state.phase === 'aim';
+    return (
+      !this.paused &&
+      !this.disposed &&
+      this.introFrames === 0 &&
+      this.dropHoldFrames === 0 &&
+      this.match.state.phase === 'aim'
+    );
+  }
+
+  /** Tempo real: a abertura da fase está segurando a partida (T-155). */
+  get inIntro(): boolean {
+    return this.introFrames > 0;
   }
 
   /** Tempo real: a revelação de drop está segurando a simulação. */
@@ -251,6 +275,7 @@ export class RunController {
     return (
       !this.paused &&
       !this.disposed &&
+      this.introFrames === 0 &&
       this.dropHoldFrames === 0 &&
       this.match.state.phase === (this.realtime ? 'aim' : 'flight')
     );
@@ -263,6 +288,12 @@ export class RunController {
 
   /** Um frame lógico (60 Hz). No-op fora do voo (tempo real: fora da fase de jogo) ou em pausa. */
   frame(): void {
+    if (this.introFrames > 0) {
+      if (this.paused || this.disposed) return;
+      this.introFrames--;
+      if (this.introFrames === 0) this.bus.emit('run:introEnd', {});
+      return;
+    }
     if (this.dropHoldFrames > 0 && !this.paused && !this.disposed) {
       this.dropHoldFrames--;
       return;

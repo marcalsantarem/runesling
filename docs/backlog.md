@@ -218,5 +218,5 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-149 | (BRF-138) Campanha do bot (P0 até vencer o Rei Gosma, refazendo fases) dentro do repo, em `scripts/sim/` (hoje no scratchpad do AG04) (tam. P) | M11 | AG07 | feita |
 | T-143 | (BRF-144) Versão 0.12.0 (tam. P) | M11 | AG07 | feita |
 | T-144 | (BRF-145) Validação do M11 e tag v0.12.0 (bot + roteiro no celular) (tam. P) | M11 | AG03 + AG00 | feita (tag v0.12.0 com o dono) |
-| T-155 | (BRF-146) Abertura da fase: relógio, nascimentos e tiro parados por ~1,5 s, eventos `run:intro`/`run:introEnd` (decisão 128) (tam. P) | M11 | AG01 | em andamento |
-| T-156 | (BRF-147) Nome da fase no topo do HUD e abertura animada "Fase N" / "CHEFE" (decisão 128) (tam. P) | M11 | AG02 | em andamento |
+| T-155 | (BRF-146) Abertura da fase: relógio, nascimentos e tiro parados por ~1,5 s, eventos `run:intro`/`run:introEnd` (decisão 128) (tam. P) | M11 | AG01 | feita |
+| T-156 | (BRF-147) Nome da fase no topo do HUD e abertura animada "Fase N" / "CHEFE" (decisão 128) (tam. P) | M11 | AG02 | feita |

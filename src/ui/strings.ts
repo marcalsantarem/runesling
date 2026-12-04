@@ -34,6 +34,10 @@ const ptBR = {
   'stage.full': '{chapter} — Fase {n}',
   'stage.extra': 'Fase extra · {name}',
   'stage.extraShort': 'FASE EXTRA',
+  // Nome curto na faixa do topo da partida (decisão 128): "Gosmas 5", "Treino 2".
+  'stage.hud': '{chapter} {n}',
+  'chapter.short.training': 'Treino',
+  'chapter.short.forest': 'Gosmas',
 
   // Dicas da 1ª vez (decisões 93 e 106): só na Fase 1 do Campo de treino, enquanto ela não foi vencida.
   'tips.aim': 'Mire arrastando o dedo na arena e solte para lançar o orbe.',
@@ -203,6 +207,9 @@ const ptBR = {
   'hud.clock': '{m}:{ss}',
   'hud.clockAria': 'Tempo {m}:{ss}',
   'hud.level': 'NV {level}',
+  'hud.stageAria': 'Fase: {name}',
+  'hud.introPhase': 'FASE {n}',
+  'hud.introBoss': 'CHEFE',
   'hud.xpAria': 'Nível {level}, experiência {xp}/{next}',
 
   'run.bannerWave': 'ONDA {wave}/{total}',
@@ -354,6 +361,28 @@ export function stageFullName(id: string): string {
   const s = loadGameData().stages[id];
   if (n !== null && s?.chapterId) return t('stage.full', { chapter: chapterName(s.chapterId), n });
   return stageShortName(id);
+}
+
+/** Nome curto do capítulo para o HUD ("Gosmas"); sem texto curto, o nome inteiro. */
+export function chapterShortName(id: string): string {
+  const key = `chapter.short.${id}`;
+  return key in tables[current] ? t(key as StringKey) : chapterName(id);
+}
+
+/** Nome curto da fase na faixa do topo (decisão 128): "Gosmas 5", "Treino 2"; fora de capítulo, o nome da fase. */
+export function stageHudName(id: string): string {
+  const n = stageNumber(id);
+  const s = loadGameData().stages[id];
+  if (n !== null && s?.chapterId) return t('stage.hud', { chapter: chapterShortName(s.chapterId), n });
+  return stageShortName(id);
+}
+
+/** Textos da abertura da fase (decisão 128): "FASE N" + nome do capítulo; fase extra: "FASE EXTRA" + nome. */
+export function stageIntroText(id: string): { title: string; sub: string } {
+  const n = stageNumber(id);
+  const s = loadGameData().stages[id];
+  if (n !== null && s?.chapterId) return { title: t('hud.introPhase', { n }), sub: chapterName(s.chapterId) };
+  return { title: t('stage.extraShort'), sub: s?.name ?? '' };
 }
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];

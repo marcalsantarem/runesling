@@ -111,7 +111,7 @@ describe('Tempo real — RunController (T-097)', () => {
         records.push(r);
       },
       profile: null,
-      realtime: cfg,
+      realtime: { ...cfg, introSec: 0 } as typeof cfg, // sem a abertura (T-155, testada à parte)
     });
   }
 
