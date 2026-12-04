@@ -82,7 +82,7 @@ Cada sinergia de runas é uma escola (decisão 50). Cada escola tem um **eixo me
 
 ## 5. Campanha e andares
 
-### Sequência da campanha (decisões 92, 106, 108 e 109)
+### Sequência da campanha (decisões 92, 106, 108, 109 e 134)
 Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92). As fases liberam em sequência: vencer uma libera a próxima (decisão 97). Cada capítulo tem 10 fases, mini-chefe na 5 e chefe na 10 (decisão 108); o Cap. 0 é a exceção, com 3 fases (decisão 106). Desenvolvido capítulo a capítulo, um marco por capítulo (decisão 109).
 
 | Ordem | Nome | Papel no mundo |
@@ -90,7 +90,7 @@ Um **capítulo** é um grupo de **fases**; cada **fase** é uma run (decisão 92
 | Cap. 0 | Campo de treino | Onde o mago aprende a funda antes de descer; 3 fases (decisão 106; §5.0). |
 | Cap. 1 | Campo das Gosmas (decisão 110, §5.1) | O antigo conteúdo do Bosque: Gosmas e Cogumelos, Rei Gosma no fim (decisão 108; §5.1). |
 | Fase extra | Cripta Obsidiana | A cripta atual (`chapter_1`), fase extra liberada ao terminar o Cap. 1 (o antigo Bosque), até o capítulo dela existir (decisões 96, 98 e 108). |
-| Cap. 2 | Floresta (nome em aberto, §5.1b) | A entrada na floresta de verdade: animais e o líder da matilha (decisão 108). |
+| Cap. 2 | Mata Sombria (decisão 134, §5.1b) | A entrada na floresta de verdade: animais, Urso Musgoso na 5 e Presa Velha, líder da matilha, na 10 (decisões 108, 134 e 135). |
 | Cap. 3 | Bosque das Lápides | Cemitério-floresta dos goblins, General Goblin no fim (decisão 108; §5.1c). |
 | Cap. 4 | Mausoléu Antigo | Prelúdio da Entrada da Cripta; chefe Coveiro Oco (decisão 108; §5.1d). |
 | Depois | Entrada da Cripta, Cripta Obsidiana, Covil | Ordem e número de capítulo em aberto. |
@@ -132,14 +132,45 @@ As fases aparecem como **"<Nome do capítulo> — Fase N"** (decisões 100 e 101
 - **Pista do próximo:** a coroa que o Rei Gosma comeu é de um morto da Ordem do Selo; quem a trouxe até o campo foram os lobos, que roubam tudo o que brilha na floresta.
 - **Saíram do Cap. 1 (decisão 108):** `boar` e `wolf` vão para o Cap. 2; `goblin_slinger` para o Cap. 3; o Coveiro Oco (`boss_gravedigger`) para o Cap. 4. `moss_sprite` (Duende do Musgo) vai para o Cap. 3 (decisão 110).
 
-### 5.1b Capítulo 2 — Floresta [esqueleto, proposta]
-- **Nome sugerido:** **Mata Funda** — onde o campo acaba e as árvores fecham o céu; a primeira vez que o mundo fica escuro de verdade.
-- `boar` — **Javali de Casca**: javali com crosta de pedra na testa; só ataca de frente (escudo frontal).
-- `wolf` — **Lobo Cinzento**: lobo faminto que segue o cheiro da magia (corredor).
-- `raven` — **Corvo Agourento** [novo]: corvo que voa em zigue-zague e rouba o brilho dos orbes; difícil de mirar.
-- `badger` — **Texugo Cavador** [novo]: some debaixo da terra e reaparece mais perto da Barreira.
-- **Fase 5:** `miniboss_bear` — **Urso Musgoso** [novo]: urso que dormiu cem anos e acordou com musgo nas costas e muito mau humor.
-- **Fase 10:** `boss_pack_leader` — **Presa Velha, líder da matilha**: lobo de focinho branco que guia a matilha até a Barreira e uiva para chamar reforços.
+### 5.1b Capítulo 2 — Mata Sombria (decisões 108, 134 e 135)
+Onde o pasto acaba e as árvores fecham o céu: a primeira vez que o mundo fica escuro de verdade. Troncos negros, musgo nas pedras e olhos no escuro. Os bichos daqui viviam do que a Ordem do Selo deixava cair; com a Ordem morta, passaram fome, e a Barreira brilha como comida. A matilha da Presa Velha manda na mata. O humor ainda existe, mas o medo já pesa igual.
+
+**Nome (decisão 134):** **Mata Sombria**. Nos dados: capítulo `darkwood`, fases `darkwood_1`…`darkwood_10`. Na tela: "Mata Sombria — Fase N".
+
+- **Inimigos (decisão 134):**
+  - `boar` — **Javali de Casca**: javali com uma crosta de pedra na testa; só sabe atacar de frente, e é melhor nisso. **Papel:** escudo frontal (pré-`shield`, ensina tabela). Médio.
+  - `wolf` — **Lobo Cinzento**: lobo faminto que segue o cheiro da magia até a Barreira. **Papel:** corredor (HP baixo, ensina priorizar alvo). Rápido.
+  - `raven` — **Corvo Agourento** [novo]: corvo das lápides que rouba tudo o que brilha e acha que os orbes são moedas. **Papel:** voa em zigue-zague; difícil de mirar, ensina a ler a trajetória. HP baixo. Médio.
+  - `badger` — **Texugo Cavador** [novo]: texugo que cava túneis sob a mata há tanto tempo que esqueceu como é andar por cima. **Papel:** some sob a terra e reaparece mais perto da Barreira; ensina a não esperar o alvo chegar. Médio.
+- **Chefe da fase 5 (decisão 135):** `miniboss_bear` — **Urso Musgoso**: urso que dormiu cem anos e acordou com musgo nas costas e muito mau humor. **Papel:** lento e muito resistente; de tempos em tempos dá uma investida curta para a frente (ensina a gastar dano num alvo grande e a não deixá-lo chegar perto).
+- **Chefe da fase 10 (decisão 135):** `boss_pack_leader` — **Presa Velha, líder da matilha**: lobo de focinho branco que já enterrou três gerações de caçadores e guia a matilha até a Barreira. **Papel:** uiva e chama `wolf`; o uivo acelera a matilha por alguns segundos (ensina limpar os reforços antes do uivo seguinte).
+- **Pista do próximo:** no covil da Presa Velha há uma funda de goblin roída e ossos marcados com runas da Ordem: os lobos não descem mais para o cemitério desde que os goblins começaram a saquear os túmulos (Cap. 3, Bosque das Lápides). Os corvos vêm de lá.
+- **Como orienta conteúdo:** a Mata Sombria é o capítulo dos animais com fome; inimigo novo aqui é bicho da mata com **um** truque de movimento (correr, voar, cavar, investir). Nada daqui serve ao Inimigo Selado; só sentem a Barreira.
+
+**Entrada fase a fase (base da T-166).** No máximo um papel novo por fase (decisão 134). Só as fases 5 e 10 têm chefe; as outras terminam ao sobreviver até o fim do tempo. [proposta: `slime` e `mushroom` do Cap. 1 entram como base conhecida nas fases 1–4, sem papel novo, para a fase 1 não ser só escudo.]
+
+| Fase | Estreia | Quem entra |
+| :--- | :--- | :--- |
+| 1 | `boar` (Javali de Casca) | `boar` + base conhecida (`slime`, `mushroom`) |
+| 2 | — (mistura) | `boar`, `slime`, `mushroom` |
+| 3 | `wolf` (Lobo Cinzento) | `boar`, `wolf`, `slime` |
+| 4 | — (mistura) | `boar`, `wolf`, `mushroom` |
+| 5 | mini-chefe **Urso Musgoso** (`miniboss_bear`) | `boar`, `wolf` + Urso no fim |
+| 6 | `raven` (Corvo Agourento) | `boar`, `wolf`, `raven` |
+| 7 | — (mistura) | `boar`, `wolf`, `raven` |
+| 8 | `badger` (Texugo Cavador) | `boar`, `wolf`, `raven`, `badger` |
+| 9 | — (mistura) | os 4 animais |
+| 10 | chefe **Presa Velha** (`boss_pack_leader`) | os 4 animais + Presa Velha no fim (chama `wolf`) |
+
+**Textos de jogo para `enemies.json` (AG04 copia):**
+```
+boar             | Javali de Casca | Só sabe atacar de frente, e é melhor nisso. Acerte pelos lados.
+wolf             | Lobo Cinzento   | Segue o cheiro da magia até a Barreira. Rápido e frágil.
+raven            | Corvo Agourento | Voa em zigue-zague e acha que seus orbes são moedas.
+badger           | Texugo Cavador  | Some sob a terra e reaparece mais perto da Barreira.
+miniboss_bear    | Urso Musgoso    | Dormiu cem anos e acordou de mau humor. Lento, duro, investe de repente.
+boss_pack_leader | Presa Velha     | Líder da matilha. Seu uivo chama lobos e os deixa mais rápidos.
+```
 
 ### 5.1c Capítulo 3 — Bosque das Lápides [esqueleto, proposta]
 - **Lugar:** o cemitério-floresta sobre a cripta, tomado por goblins que saqueiam os túmulos da Ordem do Selo.

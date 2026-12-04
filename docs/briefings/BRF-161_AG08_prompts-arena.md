@@ -1,0 +1,4 @@
+# BRF-161 — AG08 — T-173 Prompts dos elementos de arena
+**Leia:** `docs/agentes/AG08_Arte.md`, decisão 139, `docs/arte-prompts.md` (formato e estilo; seções 5.15–5.20 da T-163), `docs/arte.md`, as peças atuais de bumper/pilar/anel em `art-source/raw/`. **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** seções novas em `docs/arte-prompts.md` para: parede-bumper, parede multiplicadora, parede aceleradora (as três como trechos de parede encaixáveis, com leitura clara de cor/ícone), bumper que se move (pode ser o bumper atual com trilho), caixote (inteiro e quebrado), tronco caído, pedra, arbusto (versões Campo das Gosmas e Mata Sombria quando fizer sentido) e portal (par, cores diferentes). Mesmo formato: prompt, tamanho, fundo, arquivo esperado, status "a gerar".
+**Permitido:** `docs/arte-prompts.md`, `docs/arte.md`. **Entrega:** até 3 linhas.

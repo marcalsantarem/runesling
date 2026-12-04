@@ -230,12 +230,16 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 
 | ID | Tarefa | Marco | Agente | Status |
 |---|---|---|---|---|
-| T-162 | (BRF-153) Narrativa do Cap. 2 (Mata Sombria): textos dos 4 inimigos e 2 chefes, entrada fase a fase (1 papel novo por fase), GDD; raridade na derrota e 2º item do chefe no GDD (decisões 134, 135, 138) (tam. P) | M12 | AG06 | a fazer |
-| T-163 | (BRF-154) Prompts de arte: `floor_darkwood`, `enemy_wolf`, `enemy_raven`, `enemy_badger`, `miniboss_bear`, `boss_pack_leader` (decisão 136) (tam. P) | M12 | AG08 | a fazer |
-| T-165 | (BRF-155) Comportamentos novos: `zigzag` (corvo), `burrow` (texugo), `charge` (urso), `pack_howl` (Presa Velha: chama lobos e acelera a matilha), com testes (decisão 135) (tam. M) | M12 | AG01 | a fazer |
-| T-168 | (BRF-156) Texto "ORBES" do menu igual ao "POR TIRO" do HUD; mapa com o Cap. 2 (seleção de capítulo, nome, desbloqueio após o Rei Gosma) (decisão 138) (tam. P) | M12 | AG02 | a fazer |
+| T-162 | (BRF-153) Narrativa do Cap. 2 (Mata Sombria): textos dos 4 inimigos e 2 chefes, entrada fase a fase (1 papel novo por fase), GDD; raridade na derrota e 2º item do chefe no GDD (decisões 134, 135, 138) (tam. P) | M12 | AG06 | feita |
+| T-163 | (BRF-154) Prompts de arte: `floor_darkwood`, `enemy_wolf`, `enemy_raven`, `enemy_badger`, `miniboss_bear`, `boss_pack_leader` (decisão 136) (tam. P) | M12 | AG08 | feita |
+| T-165 | (BRF-155) Comportamentos novos: `zigzag` (corvo), `burrow` (texugo), `charge` (urso), `pack_howl` (Presa Velha: chama lobos e acelera a matilha), com testes (decisão 135) (tam. M) | M12 | AG01 | em andamento |
+| T-168 | (BRF-156) Texto "ORBES" do menu igual ao "POR TIRO" do HUD; mapa com o Cap. 2 (seleção de capítulo, nome, desbloqueio após o Rei Gosma) (decisão 138) (tam. P) | M12 | AG02 | em andamento |
 | T-166 | (BRF-157) Dados do Cap. 2: 4 inimigos + 2 chefes em `enemies.json`, capítulo `darkwood` e 10 fases em `stages.json`/`chapters.json` (placeholders de arte), desbloqueio após `forest_10` (depois das T-162 e T-165) (tam. M) | M12 | AG04 | a fazer |
-| T-167 | (BRF-158) Balanceamento do Cap. 2 com o bot: campanha estendida até o Presa Velha, ~30–40 runs a partir do fim do Cap. 1 (decisão 137; depois da T-166) (tam. M) | M12 | AG04 | a fazer |
+| T-167 | (BRF-158) Balanceamento com o bot: Cap. 1 reconferido com as arenas novas e Cap. 2 até o Presa Velha, ~30–40 runs a partir do fim do Cap. 1 (decisões 137 e 139; depois da T-174) (tam. M) | M12 | AG04 | a fazer |
 | T-164 | Processar a arte do Cap. 2 quando o dono enviar as imagens (ingest, cut, pack, paleta) (tam. P) | M12 | AG08 | a fazer (espera as imagens) |
+| T-171 | (BRF-159) Elementos de arena 1: parede-bumper (conta como bumper para a Sobrecarga Rúnica), parede multiplicadora, parede aceleradora, bumper que se move (decisão 139) (tam. M) | M12 | AG01 | a fazer |
+| T-172 | (BRF-160) Elementos de arena 2: caixote quebrável, obstáculos do cenário (tronco, pedra, arbusto: formas novas de colisão) e portal de teleporte (decisão 139; depois da T-171) (tam. M) | M12 | AG01 | a fazer |
+| T-173 | (BRF-161) Prompts de arte dos elementos de arena (paredes especiais, caixote, tronco, pedra, arbusto, portal) (decisão 139) (tam. P) | M12 | AG08 | a fazer |
+| T-174 | (BRF-162) 20 arenas (10 do Cap. 1, 10 do Cap. 2) de simples para complexa, ligadas às fases (decisão 139; depois das T-166, T-171 e T-172) (tam. M) | M12 | AG04 | a fazer |
 | T-169 | Versão 0.13.0 (tam. P) | M12 | AG07 | a fazer |
 | T-170 | Validação do M12 e tag v0.13.0 (tam. P) | M12 | AG03 + AG00 | a fazer |
