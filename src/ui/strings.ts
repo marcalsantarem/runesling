@@ -45,6 +45,7 @@ const ptBR = {
   'tips.xp': 'Abates dão XP. Ao subir de nível, escolha uma runa no Draft.',
   'tips.boss': 'Chefe! Derrote-o para vencer a fase.',
   'tips.label': 'Dica',
+  'tips.autoLabel': 'Auto',
 
   'settings.label': 'Configurações',
   'settings.title': 'CONFIGURAÇÕES',
@@ -195,6 +196,9 @@ const ptBR = {
   'hud.critValue': '{pct}%',
   'hud.speed.1': '1×',
   'hud.speed.2': '2×',
+  'hud.auto': 'AUTO',
+  'hud.autoLabel': 'Jogo automático',
+  'hud.autoPick': 'Runa escolhida: {name}',
   'hud.speedLabel': 'Alternar velocidade (atual {speed})',
   'hud.recall': 'RECOLHER',
   'hud.pause': 'Pausar',

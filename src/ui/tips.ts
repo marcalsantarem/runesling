@@ -14,6 +14,9 @@ export const TIP_SHOW_SEC = 5;
 /** Pausa entre uma dica e a próxima. */
 export const TIP_GAP_SEC = 2;
 
+/** Tempo do aviso avulso na tela (ms reais). */
+export const NOTICE_MS = 2200;
+
 const KEYS: Record<TipStep, StringKey> = { aim: 'tips.aim', reload: 'tips.reload', xp: 'tips.xp', boss: 'tips.boss' };
 
 export interface TipsView {
@@ -26,13 +29,16 @@ export interface TipsView {
   boss(): void;
   /** O Draft abriu: conta como a dica de XP vista. */
   draft(): void;
+  /** Aviso avulso (auto-play, decisão 129) no mesmo balão, por `NOTICE_MS`; não mexe na fila de dicas. */
+  notice(text: string): void;
   readonly step: TipStep | null;
 }
 
 export function createTips(now: () => number = () => performance.now() / 1000): TipsView {
   const text = el('span', { className: 'rs-tip-text' });
+  const kicker = el('small', { className: 'rs-tip-kicker', text: t('tips.label') });
   const root = el('div', { className: 'rs-tip', attrs: { 'data-ui': 'hud-tip', role: 'status', 'aria-live': 'polite' } }, [
-    el('small', { className: 'rs-tip-kicker', text: t('tips.label') }),
+    kicker,
     text,
   ]);
   show(root, false);
@@ -46,10 +52,20 @@ export function createTips(now: () => number = () => performance.now() / 1000): 
   let startedAt = 0;
   let clock = 0;
   let bossDue = false;
+  let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function clearNotice(): void {
+    if (noticeTimer === undefined) return;
+    clearTimeout(noticeTimer);
+    noticeTimer = undefined;
+    root.removeAttribute('data-notice');
+    kicker.textContent = t('tips.label');
+  }
 
   const time = (s?: RunState): number => (s?.clock !== undefined ? s.clock : now() - startedAt);
 
   function display(next: TipStep | null): void {
+    clearNotice();
     step = next;
     show(root, next !== null);
     if (next) {
@@ -117,6 +133,21 @@ export function createTips(now: () => number = () => performance.now() / 1000): 
       if (step !== null) finish();
       // Deixa o banner do chefe aparecer antes da dica.
       nextAt = clock + TIP_GAP_SEC;
+    },
+    notice(msg: string): void {
+      // Dica do tutorial na tela tem prioridade (só no Campo de treino, onde o AUTO nem aparece).
+      if (step !== null) return;
+      clearNotice();
+      text.textContent = msg;
+      kicker.textContent = t('tips.autoLabel');
+      root.setAttribute('data-notice', '');
+      show(root, true);
+      noticeTimer = setTimeout(() => {
+        noticeTimer = undefined;
+        root.removeAttribute('data-notice');
+        kicker.textContent = t('tips.label');
+        if (step === null) show(root, false);
+      }, NOTICE_MS);
     },
     draft(): void {
       if (!active) return;

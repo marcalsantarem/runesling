@@ -3,6 +3,7 @@ import { audio } from '../audio';
 import { gameBus } from '../core/events';
 import { loadGameData, type GameData } from '../data/types';
 import { getProfile, loadedProfile, type PlayerProfile } from '../meta/profile';
+import { isWon } from '../meta/stages';
 import { aimAngle, aimConfigFromRules, type Aim, type AimConfig } from '../match/aim';
 import { Rng } from '../match/rng';
 import { RunController } from '../match/RunController';
@@ -157,6 +158,9 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
       addItems: (items) => (profile ? profile.addItems(items) : Promise.resolve()),
       realtime: this.mode === 'realtime' ? loadRealtimeDef() : undefined,
       cooldownMult: runCooldownMult(talents, loadout),
+      // Auto-play (T-157, decisão 129): só em fase já vencida; o estado ligado fica lembrado no perfil.
+      autoAllowed: profile ? isWon(this.stageId, profile.data().stages) : false,
+      autoOn: profile?.data().settings.autoPlay === true,
     });
     this.run = run;
     this.lastTurn = run.state.turn;

@@ -25,7 +25,7 @@ import { watchLayout } from './layout';
 import { createMenu, readRecord, stageBoss } from './menu';
 import { splitBanner } from './hud';
 import { isWon } from '../meta/stages';
-import { stageFullName, stageHudName, stageIntroText } from './strings';
+import { perkName, stageFullName, stageHudName, stageIntroText, t } from './strings';
 import { requestRunStage } from './runStage';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
 import type { SettingsHandlers } from './settings';
@@ -76,6 +76,9 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   let appReady = false;
   /** Melhor tempo salvo antes da run (T-098): o perfil grava o novo recorde no mesmo `run:ended`. */
   let bestBefore = 0;
+  /** Auto-play da run atual (decisão 129): permitido só em fase já vencida; `autoOn` segue o `run:auto`. */
+  let autoAllowed = false;
+  let autoOn = false;
   /** Revelação do drop aberta na partida, aguardando fechar para emitir `ui:dropClosed`. */
   let dropClosePending = false;
 
@@ -145,6 +148,9 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       bus.emit('ui:pause', { paused: true });
     },
     onToggleSpeed: () => bus.emit('ui:toggleSpeed', {}),
+    onToggleAuto: () => {
+      if (autoAllowed) bus.emit('ui:toggleAuto', { on: !autoOn });
+    },
     onRecall: () => bus.emit('ui:recall', {}),
   });
   const draft = createDraft(
@@ -258,6 +264,10 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     setScreen('run');
     // Dicas só na Fase 1 do Campo de treino, enquanto não vencida (decisão 106). Depois do setScreen (que esconde modais).
     hud.tips.start(runStageId === TIPS_STAGE_ID && !isWon(runStageId, data.stages));
+    // Decisão 129: o AUTO só aparece em fase já vencida; o estado ligado vem do perfil (lembrado entre partidas).
+    autoAllowed = known && isWon(runStageId, data.stages);
+    autoOn = autoAllowed && data.settings.autoPlay === true;
+    hud.setAuto(autoAllowed, autoOn);
     bus.emit('ui:startRun', {});
   }
 
@@ -285,6 +295,22 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       hud.intro({ ...stageIntroText(stageId), boss, durationSec });
     }),
     bus.on('run:introEnd', () => hud.hideIntro()),
+    bus.on('run:auto', ({ on }) => {
+      if (screen !== 'run') return;
+      autoOn = autoAllowed && on;
+      hud.setAuto(autoAllowed, autoOn);
+      // Lembrado entre partidas (decisão 129).
+      if (autoAllowed && profile && data?.settings.autoPlay !== on) void profile.updateSettings({ autoPlay: on });
+    }),
+    bus.on('run:autoPick', ({ perkId }) => {
+      if (screen !== 'run' || !game.perks[perkId]) return;
+      // T-157: o AUTO ligado com o Draft já aberto escolhe pelo jogador; o modal fecha.
+      if (draft.visible) {
+        draft.hide();
+        refreshPause();
+      }
+      hud.notice(t('hud.autoPick', { name: perkName(perkId) }));
+    }),
     bus.on('run:banner', ({ text }) => {
       if (screen !== 'run') return;
       hud.banner(text);
@@ -362,6 +388,16 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     }),
   ];
 
+  // Decisão 129: começar a arrastar na arena (canvas do jogo) com o AUTO ligado desliga na hora, antes do tiro manual.
+  // Captura no documento: roda antes do `pointerdown` do Phaser no canvas.
+  const onArenaDown = (e: Event): void => {
+    if (screen !== 'run' || !autoOn || !(e.target instanceof HTMLCanvasElement)) return;
+    autoOn = false;
+    hud.setAuto(autoAllowed, false);
+    bus.emit('ui:toggleAuto', { on: false });
+  };
+  document.addEventListener('pointerdown', onArenaDown, true);
+
   setScreen('boot');
 
   let offProfile: (() => void) | undefined;
@@ -395,6 +431,7 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       for (const off of offs) off();
       offProfile?.();
       container.removeEventListener('click', onClickSfx, true);
+      document.removeEventListener('pointerdown', onArenaDown, true);
       motionQuery?.removeEventListener?.('change', onSystemMotion);
       detachUnlock();
       unwatch();

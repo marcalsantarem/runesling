@@ -122,3 +122,13 @@ describe('Bot de balanceamento (T-139)', () => {
     expect(t).toContain('training_1');
   });
 });
+
+describe('T-157 — lógica única com o auto-play', () => {
+  it('autoplay.json: skill = preset medio; jogo sorteia o Draft (decisão 132), simulador segue esperto', async () => {
+    const { loadAutoplayDef } = await import('../../src/data/types');
+    const def = loadAutoplayDef();
+    expect(def.skill).toEqual(profiles.skillPresets['medio']);
+    expect(def.draft).toBe('random');
+    expect(profiles.draftMode).toBe('smart');
+  });
+});

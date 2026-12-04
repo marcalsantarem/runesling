@@ -1,0 +1,10 @@
+{
+  "_comment": "Auto-play (T-157, decisões 129 e 132): skill = preset 'medio' de scripts/sim/profiles.json (aimErrorDeg = desvio-padrão do ângulo em graus; reactionSec ± reactionJitterSec = demora entre recarga pronta e disparo, s de jogo; powerVar = fração máxima perdida do bônus de puxada). draft: 'random' = sorteio uniforme entre as runas oferecidas (decisão 132); um objeto no formato de profiles.json 'draft' usaria o Draft esperto do simulador.",
+  "skill": {
+    "aimErrorDeg": 10,
+    "reactionSec": 3.0,
+    "reactionJitterSec": 1.0,
+    "powerVar": 0.3
+  },
+  "draft": "random"
+}

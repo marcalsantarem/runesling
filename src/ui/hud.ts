@@ -9,6 +9,8 @@ import { createTips, type TipsView } from './tips';
 export interface HudHandlers {
   onPause(): void;
   onToggleSpeed(): void;
+  /** Auto-play (decisão 129): tocar no AUTO liga/desliga. */
+  onToggleAuto?(): void;
   onRecall(): void;
 }
 
@@ -17,6 +19,10 @@ export interface HudView {
   update(state: RunState): void;
   /** Limpa para uma nova run; `speed` = velocidade salva no perfil (T-090), padrão 1×. */
   reset(speed?: RunSpeed): void;
+  /** Auto-play (decisão 129): `allowed` = fase já vencida (senão o AUTO some); `on` = aceso. */
+  setAuto(allowed: boolean, on: boolean): void;
+  /** Aviso curto do auto-play (runa escolhida no Draft), no balão das dicas. */
+  notice(text: string): void;
   banner(text: string): void;
   /** Nome da fase da run (T-108): aparece sob o aviso do chefe ("Campo das Gosmas — Fase 5"). */
   setStage(name: string, short?: string): void;
@@ -134,10 +140,17 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     className: 'rs-btn-speed',
     attrs: { 'data-ui': 'hud-speed' },
   });
+  const autoBtn = plate('iron', t('hud.auto'), () => h.onToggleAuto?.(), {
+    size: 'mini',
+    className: 'rs-btn-auto',
+    attrs: { 'data-ui': 'hud-auto', 'aria-pressed': 'false', 'aria-label': t('hud.autoLabel') },
+  });
+  show(autoBtn, false);
   // Recolher só no modo por ondas, sempre visível e desativado fora do voo (BRF-049); some no tempo real (decisão 88).
   const recallSlot = el('div', { className: 'rs-recall-slot' }, [recallBtn]);
   const bottom = el('div', { className: 'rs-hud-row rs-hud-foot' }, [
     el('div', { className: 'rs-foot-stats' }, [atk.node, orbs.node, crit.node]),
+    autoBtn,
     speedBtn,
     recallSlot,
   ]);
@@ -303,6 +316,13 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     speedBtn.classList.toggle('is-on', speed === 2);
   }
 
+  function setAuto(allowed: boolean, on: boolean): void {
+    show(autoBtn, allowed);
+    const lit = allowed && on;
+    autoBtn.classList.toggle('is-on', lit);
+    autoBtn.setAttribute('aria-pressed', String(lit));
+  }
+
   function reset(speed: RunSpeed = 1): void {
     hideBanner();
     hideIntro();
@@ -316,6 +336,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     setRealtime(false);
     xpFill.style.width = '0';
     setSpeed(speed);
+    setAuto(false, false);
     recallBtn.disabled = true;
     // Limpa a faixa antes de redesenhar: sem isso o atalho de renderRunes manteria as runas da run anterior.
     strip.replaceChildren();
@@ -331,6 +352,8 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     root,
     update,
     reset,
+    setAuto,
+    notice: (text: string) => tips.notice(text),
     banner,
     setStage: (name: string, short = '') => {
       stageName = name;

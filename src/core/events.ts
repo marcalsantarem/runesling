@@ -51,6 +51,10 @@ export type GameEvents = {
   // tiro, recarga e XP ficam parados por `durationSec` (s reais; a pausa também segura); `run:introEnd` no fim.
   'run:intro': { stageId: string; boss: boolean; durationSec: number };
   'run:introEnd': Empty;
+  // Auto-play (T-157/T-158, decisão 129): estado efetivo do AUTO (no início da run, se permitido, e ao mudar) e runa que o bot escolheu
+  // no Draft (sem `draft:open`, o modal não abre).
+  'run:auto': { on: boolean };
+  'run:autoPick': { perkId: PerkId };
   'draft:open': { choices: PerkId[] };
   // Mini-chefe, vitória sobre o chefe (`boss`) ou vitória em fase sem chefe (`stage`, T-142); emitido pela T-078.
   'run:itemDrop': { items: ItemDrop[]; source: ItemDropSource };
@@ -72,6 +76,8 @@ export type GameEvents = {
   // UI → Jogo
   'ui:startRun': Empty;
   'ui:toggleSpeed': Empty;
+  // Auto-play (decisão 129): liga/desliga o AUTO (botão ou arrasto para mirar → `on: false`); ignorado sem `autoAllowed`.
+  'ui:toggleAuto': { on: boolean };
   // Só no modo por ondas (decisão 88); ignorado no tempo real.
   'ui:recall': Empty;
   // Tempo real (T-097): a revelação do drop fechou; a simulação volta (sem ele, volta após dropRevealHoldSec).

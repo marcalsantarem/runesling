@@ -2,13 +2,14 @@
  * Bot de balanceamento (T-139, decisão 117): joga partidas de tempo real sem tela, com política fixa e
  * determinística por seed. Não muda regra nenhuma: monta a Match como a BattleScene (talentos + itens do perfil).
  */
-import { ITEM_SLOTS, type GameData, type ItemRarity, type ItemSlot, type PerkId, type RealtimeDef } from '../../src/data/types';
+import { ITEM_SLOTS, type GameData, type ItemRarity, type ItemSlot, type RealtimeDef } from '../../src/data/types';
 import { runLoadout, type Equipped, type ItemRef } from '../../src/meta/items';
-import { aimConfigFromRules, clampAimAngle } from '../../src/match/aim';
+import { aimConfigFromRules } from '../../src/match/aim';
+import { AutoPilot, chooseDraft, PERFECT_SKILL, type AutoSkill, type DraftPolicy, type DraftScoring } from '../../src/match/autoplay';
 import { itemStatBonus, mergeBonus, runCooldownMult, runItemsFrom } from '../../src/match/loadout';
 import { Match } from '../../src/match/Match';
 import { Rng } from '../../src/match/rng';
-import { finalGold, talentBonuses, type EnemyState, type RunState } from '../../src/match/RunState';
+import { finalGold, talentBonuses } from '../../src/match/RunState';
 import profilesJson from './profiles.json';
 
 export interface SimProfile {
@@ -21,37 +22,11 @@ export interface SimProfile {
   readonly skill?: SimSkill;
 }
 
-/**
- * Habilidade do bot (T-146, decisão 121). Sorteada por um Rng próprio (seed da partida), sem tocar no Rng do jogo.
- * - `aimErrorDeg`: desvio-padrão (normal) do erro do ângulo, em graus.
- * - `reactionSec` ± `reactionJitterSec`: demora (uniforme) entre a recarga pronta e o disparo.
- * - `powerVar`: a potência perde até essa fração do bônus de puxada (uniforme em [1 − powerVar, 1]).
- */
-export interface SimSkill {
-  readonly aimErrorDeg: number;
-  readonly reactionSec: number;
-  readonly reactionJitterSec: number;
-  readonly powerVar: number;
-}
+/** Habilidade do bot (T-146, decisão 121): a do piloto automático (`src/match/autoplay.ts`, T-157). */
+export type SimSkill = AutoSkill;
 
-/** Bot perfeito (mira exata, sem demora, potência máxima): o comportamento da T-139. */
-export const PERFECT_SKILL: SimSkill = Object.freeze({ aimErrorDeg: 0, reactionSec: 0, reactionJitterSec: 0, powerVar: 0 });
-
-/**
- * Draft esperto (T-150, decisão 123): nota de cada runa = `value` × `repeatDecay`^(cópias já tidas), quase zero a
- * partir de `maxUseful`, + `synergy` (se já tem alguma de `withAny`) + `lowHp` (barreira abaixo de `belowFrac`).
- * Os números ficam em `profiles.json` (`draft`) para o AG04 ajustar.
- */
-export interface DraftScoring {
-  readonly value: Readonly<Record<string, number>>;
-  readonly repeatDecay: number;
-  readonly maxUseful: Readonly<Record<string, number>>;
-  readonly synergy: readonly { readonly perk: string; readonly withAny: readonly string[]; readonly bonus: number }[];
-  readonly lowHp: readonly { readonly perk: string; readonly belowFrac: number; readonly bonus: number }[];
-}
-
-/** Política de Draft: lista = ordem fixa (T-139); objeto = Draft esperto. */
-export type DraftPolicy = readonly string[] | DraftScoring;
+export { chooseDraft, draftScore, gauss, pickDraft, pickTarget, PERFECT_SKILL } from '../../src/match/autoplay';
+export type { DraftPolicy, DraftScoring } from '../../src/match/autoplay';
 
 export type DraftMode = 'smart' | 'priority';
 
@@ -214,61 +189,6 @@ export function buildMatch(data: GameData, cfg: RealtimeDef, stageId: string, p:
   });
 }
 
-/** Alvo: o inimigo vivo mais baixo (mais perto da barreira); empate → chefe, depois menor id. */
-export function pickTarget(enemies: readonly EnemyState[]): EnemyState | null {
-  let best: EnemyState | null = null;
-  for (const e of enemies) {
-    if (e.hp <= 0 || e.dead) continue;
-    if (
-      !best ||
-      e.y > best.y + 0.5 ||
-      (Math.abs(e.y - best.y) <= 0.5 && (Number(!!e.def.isBoss) > Number(!!best.def.isBoss) || (e.def.isBoss === best.def.isBoss && e.id < best.id)))
-    ) {
-      best = e;
-    }
-  }
-  return best;
-}
-
-/** Draft: primeira runa oferecida na ordem de `priority`; senão a primeira oferecida. */
-export function pickDraft(options: readonly PerkId[], priority: readonly string[]): PerkId {
-  for (const id of priority) if (options.includes(id as PerkId)) return id as PerkId;
-  return options[0]!;
-}
-
-/** Nota de uma runa no Draft esperto (maior = melhor). */
-export function draftScore(id: string, s: Pick<RunState, 'perks' | 'hp' | 'maxHp'>, sc: DraftScoring): number {
-  const have = s.perks[id as PerkId] ?? 0;
-  const max = sc.maxUseful[id];
-  let v = (sc.value[id] ?? 0) * Math.pow(sc.repeatDecay, have);
-  if (max !== undefined && have >= max) v *= 0.01;
-  for (const y of sc.synergy) if (y.perk === id && y.withAny.some((w) => (s.perks[w as PerkId] ?? 0) > 0)) v += y.bonus;
-  for (const h of sc.lowHp) if (h.perk === id && s.maxHp > 0 && s.hp / s.maxHp < h.belowFrac) v += h.bonus;
-  return v;
-}
-
-/** Escolha do Draft: lista = ordem fixa; nota = maior `draftScore` (empate → primeira oferecida). */
-export function chooseDraft(options: readonly PerkId[], s: Pick<RunState, 'perks' | 'hp' | 'maxHp'>, policy: DraftPolicy): PerkId {
-  if (isPriority(policy)) return pickDraft(options, policy);
-  let best = options[0]!;
-  let bestV = -Infinity;
-  for (const id of options) {
-    const v = draftScore(id, s, policy);
-    if (v > bestV) [best, bestV] = [id, v];
-  }
-  return best;
-}
-
-function isPriority(p: DraftPolicy): p is readonly string[] {
-  return Array.isArray(p);
-}
-
-/** Normal padrão (Box-Muller). */
-function gauss(rng: Rng): number {
-  const u = 1 - rng.next();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng.next());
-}
-
 /**
  * Uma partida completa. `draft`: política do Draft (lista fixa ou nota). `skill`: habilidade (padrão: perfeita). `maxExtraSec`: folga após a duração da fase
  * antes de contar como timeout.
@@ -290,34 +210,27 @@ export function runOnce(
   const s = m.state;
   const rt = s.realtime!;
   const limit = (m.stage.timing?.durationSec ?? 300) + maxExtraSec;
-  const hand = new Rng((seed ^ 0x5bd1e995) >>> 0); // Rng do "jogador", separado do jogo
-  const aimErr = (skill.aimErrorDeg * Math.PI) / 180;
-  // T-147: a reação conta num relógio próprio. `rt.clock` trava em `durationSec` nas fases sem chefe (decisão 112):
-  // medida nele, a reação podia cair depois do relógio travado e o bot nunca mais atirava (nem o laço acabava).
+  const pilot = new AutoPilot(skill, new Rng((seed ^ 0x5bd1e995) >>> 0), aim); // Rng do "jogador", separado do jogo
+  // T-147: a reação conta no relógio próprio do piloto (`rt.clock` trava em `durationSec` nas fases sem chefe).
   const dt = 1 / 60; // um passo em velocidade 1x (FRAME_SEC da Match)
   const maxSteps = Math.ceil((limit * 2) / dt); // timeout duro do laço (inclui passos fora de 'aim')
-  let el = 0; // relógio do jogador
-  let fireAt = -1; // relógio do jogador em que ele dispara (−1: recarga ainda não pronta)
   let shots = 0;
   let lastShotSec = -1;
-  for (let steps = 0; s.phase !== 'won' && s.phase !== 'lost' && el < limit && steps < maxSteps; steps++) {
+  for (let steps = 0; s.phase !== 'won' && s.phase !== 'lost' && pilot.clock < limit && steps < maxSteps; steps++) {
     if (s.phase === 'draft') m.pickPerk(chooseDraft(s.draftOptions, s, draft));
     if (m.canFire()) {
-      if (fireAt < 0) fireAt = el + Math.max(0, skill.reactionSec + (hand.next() * 2 - 1) * skill.reactionJitterSec);
-      const t = el + 1e-9 >= fireAt ? pickTarget(s.enemies) : null;
-      if (t) {
-        const angle = Math.atan2(t.y - launch.y, t.x - launch.x) + (aimErr ? gauss(hand) * aimErr : 0);
-        const power = aim.basePower + aim.powerBonus * (1 - skill.powerVar * hand.next());
-        m.launch(clampAimAngle(angle, aim), power);
-        fireAt = -1;
+      const shot = pilot.decide(s.enemies, launch);
+      if (shot) {
+        m.launch(shot.angle, shot.power);
         shots++;
-        lastShotSec = el;
+        lastShotSec = pilot.clock;
       }
     }
     const inAim = s.phase === 'aim';
     m.step(speed);
-    if (inAim) el += dt;
+    if (inAim) pilot.tick(dt);
   }
+  const el = pilot.clock;
   const outcome = s.phase === 'won' ? 'won' : s.phase === 'lost' ? 'lost' : 'timeout';
   return { seed, outcome, timeSec: el, shots, lastShotSec, level: rt.level, kills: s.kills, gold: finalGold(s, data), drops: [...m.itemDrops] };
 }

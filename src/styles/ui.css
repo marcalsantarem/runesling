@@ -692,6 +692,9 @@
 .rs-foot-stat small { font: 800 9px var(--rs-font-ui); letter-spacing: .14em; color: var(--rs-label); }
 .rs-foot-stat b { font: 900 19px var(--rs-font-title); color: var(--rs-cream); text-shadow: 0 2px 0 #000; white-space: nowrap; }
 .rs-btn-speed { width: 56px; font-size: 20px; flex: none; }
+/* Auto-play (decisão 129): junto do 1×, mesmo estilo; aceso (`is-on`) quando ligado. */
+.rs-btn-auto { width: 64px; font-size: 14px; letter-spacing: .06em; flex: none; }
+.rs-btn-auto.is-on .rs-plate-lbl { text-shadow: 0 2px 0 #000, 0 0 8px rgba(254, 202, 87, .8); }
 .rs-recall-slot { flex: none; width: 120px; height: 58px; }
 .rs-btn-recall { width: 120px; }
 .rs-banner {
@@ -1162,5 +1165,6 @@
 }
 @media (max-width: 370px) {
   .rs-hud.is-realtime .rs-btn-speed { width: 64px; }
+  .rs-btn-auto { width: 58px; font-size: 13px; }
   .rs-record { padding: 0 10px; gap: 4px; }
 }

@@ -32,6 +32,8 @@ export interface PlayerSettings {
   readonly reducedMotion: ReducedMotionPref;
   /** Última velocidade usada na partida (1 = 1×, 2 = 1,5×); a próxima run começa nela (T-090). */
   readonly runSpeed: RunSpeed;
+  /** Auto-play ligado na última partida (decisão 129); ausente = desligado (save antigo carrega sem o campo). */
+  readonly autoPlay?: boolean;
 }
 
 export const DEFAULT_SETTINGS: PlayerSettings = Object.freeze<PlayerSettings>({
@@ -168,6 +170,7 @@ function sanitize(raw: unknown, data: GameData): PlayerData {
         ? (settingsRaw.reducedMotion as ReducedMotionPref)
         : base.settings.reducedMotion,
       runSpeed: isRunSpeed(settingsRaw.runSpeed) ? settingsRaw.runSpeed : base.settings.runSpeed,
+      ...(settingsRaw.autoPlay === true ? { autoPlay: true } : {}),
     },
     items: sanitizeItems(r.items, data),
     stages,
@@ -339,6 +342,7 @@ export class PlayerProfile {
     }
     if (p.reducedMotion !== undefined && !REDUCED_MOTION_PREFS.includes(p.reducedMotion)) delete p.reducedMotion;
     if (p.runSpeed !== undefined && !isRunSpeed(p.runSpeed)) delete p.runSpeed;
+    if (p.autoPlay !== undefined && typeof p.autoPlay !== 'boolean') delete p.autoPlay;
     partial = p;
     await this.commit({ ...this.state, settings: { ...this.state.settings, ...partial } });
   }

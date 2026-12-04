@@ -1,17 +1,21 @@
 /**
  * RunController: liga a Match ao `gameBus` (TS puro, sem Phaser). A BattleScene só desenha e repassa a mira.
  * Emite `run:state` (só quando algo do HUD muda), `run:intro`/`run:introEnd` (tempo real), `run:banner`, `draft:open`, `run:itemDrop` e `run:ended`;
- * ouve `ui:toggleSpeed`, `ui:recall`, `ui:pickPerk` e `ui:pause`.
+ * ouve `ui:toggleSpeed`, `ui:recall`, `ui:pickPerk`, `ui:pause` e `ui:toggleAuto`.
+ * Auto-play (T-157, decisão 129): com o AUTO ligado o piloto (`autoplay.ts`) atira e escolhe o Draft
+ * (`run:autoPick`, sem `draft:open`); `run:auto` ao ligar/desligar.
  */
 import type { EventBus } from '../core/EventBus';
 import type { GameEvents, ItemDrop, RunPhase as UiPhase, RunSpeed, RunState as UiRunState } from '../core/events';
-import type { GameData, RealtimeDef, StageContentDef } from '../data/types';
+import { loadAutoplayDef, type AutoplayDef, type GameData, type RealtimeDef, type StageContentDef } from '../data/types';
 import { loadedProfile, type PlayerProfile, type RunResult } from '../meta/profile';
 import { t } from '../ui/strings';
+import { aimConfigFromRules } from './aim';
+import { AutoPilot } from './autoplay';
 import type { RunItems } from './loadout';
 import { Match } from './Match';
 import { introSec, orbsPerShot, realtimeTiming } from './realtime';
-import type { RandomSource } from './rng';
+import { Rng, type RandomSource } from './rng';
 import { finalGold, type RunPhase, type RunState, type TalentBonus } from './RunState';
 
 export function uiPhase(phase: RunPhase): UiPhase {
@@ -157,6 +161,14 @@ export interface RunControllerOptions {
   realtime?: RealtimeDef | undefined;
   /** `cooldownMult` inicial da run (`runCooldownMult` de talento + Botas); omitido = 1. */
   cooldownMult?: number | undefined;
+  /** Auto-play (T-157, decisão 129): a run aceita o AUTO (fase já vencida). Omitido = false. */
+  autoAllowed?: boolean;
+  /** AUTO ligado no início (só vale com `autoAllowed`). */
+  autoOn?: boolean;
+  /** Números do piloto; omitido = `autoplay.json`. */
+  autoplay?: AutoplayDef;
+  /** Acaso do piloto (separado do Rng do jogo); omitido = semente aleatória. */
+  autoRng?: RandomSource;
 }
 
 /** O que a run usa do perfil para a velocidade salva. */
@@ -169,6 +181,11 @@ export class RunController {
   readonly stageId: string;
   speed: RunSpeed = 1;
   paused = false;
+  /** Auto-play: a run aceita o AUTO / o AUTO está ligado. */
+  readonly autoAllowed: boolean;
+  autoOn = false;
+  private readonly pilot: AutoPilot | null = null;
+  private readonly autoplay: AutoplayDef | null = null;
   private readonly data: GameData;
   private readonly bus: EventBus<GameEvents>;
   private readonly recordRun: (result: RunResult) => Promise<void>;
@@ -208,6 +225,13 @@ export class RunController {
       ...(opts.cooldownMult !== undefined ? { cooldownMult: opts.cooldownMult } : {}),
     });
     this.chapter = this.match.stage;
+    this.autoAllowed = opts.autoAllowed === true;
+    if (this.autoAllowed) {
+      this.autoplay = opts.autoplay ?? loadAutoplayDef();
+      const hand = opts.autoRng ?? new Rng((Math.random() * 0x100000000) >>> 0);
+      this.pilot = new AutoPilot(this.autoplay.skill, hand, aimConfigFromRules(opts.data));
+      this.autoOn = opts.autoOn === true;
+    }
     const bus = opts.bus;
     this.offs.push(
       bus.on('ui:toggleSpeed', () => this.toggleSpeed()),
@@ -219,11 +243,15 @@ export class RunController {
       }),
       bus.on('ui:pause', ({ paused }) => {
         this.paused = paused;
+        if (!paused && this.autoOn) this.sync(); // Draft que ficou para depois da pausa
       }),
+      bus.on('ui:toggleAuto', ({ on }) => this.setAuto(on)),
       bus.on('ui:dropClosed', () => {
         this.dropHoldFrames = 0;
       }),
     );
+    // Estado inicial do AUTO para a UI (T-157): o botão acende certo.
+    if (this.autoAllowed) this.bus.emit('run:auto', { on: this.autoOn });
     this.sync();
     if (this.realtime) {
       const sec = introSec(this.realtime);
@@ -299,8 +327,26 @@ export class RunController {
       return;
     }
     if (!this.simulating) return;
-    this.match.step(this.data.rules.speed.multipliers[this.speed - 1]);
+    const mults = this.data.rules.speed.multipliers;
+    const pilot = this.autoOn ? this.pilot : null;
+    if (pilot && this.canFire()) {
+      const shot = pilot.decide(this.match.state.enemies, this.match.arenaDef.launch);
+      if (shot) this.launch(shot.angle, shot.power);
+    }
+    const inAim = this.match.state.phase === 'aim';
+    this.match.step(mults[this.speed - 1]);
+    // Relógio do piloto em tempo de jogo: a 2× a reação passa em metade do tempo real.
+    if (pilot && inAim) pilot.tick(mults[this.speed - 1]! / mults[0]! / 60);
     this.sync();
+  }
+
+  /** Liga/desliga o AUTO (ignorado sem `autoAllowed`); emite `run:auto` ao mudar. */
+  setAuto(on: boolean): void {
+    if (!this.autoAllowed || this.disposed || on === this.autoOn) return;
+    this.autoOn = on;
+    this.pilot?.reset();
+    this.bus.emit('run:auto', { on });
+    if (on) this.sync(); // Draft já aberto: o piloto escolhe agora
   }
 
   /** Recolher: só no modo por ondas (decisão 88). */
@@ -332,6 +378,13 @@ export class RunController {
     if (this.disposed) return;
     const s = this.match.state;
     const rt = this.realtime;
+    if (s.phase === 'draft' && this.autoOn && !this.paused && this.autoplay) {
+      const perkId = this.pilot!.chooseDraft(s.draftOptions, s, this.autoplay.draft); // jogo: sorteio (decisão 132)
+      if (this.match.pickPerk(perkId)) {
+        this.draftOpened = false;
+        this.bus.emit('run:autoPick', { perkId });
+      }
+    }
     const flying = this.match.engine.activeCount > 0;
     if (this.hud.update(s, this.speed, rt !== null && flying)) {
       const extra = rt ? { cfg: rt, data: this.data, orbsFlying: flying } : undefined;

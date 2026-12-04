@@ -10,6 +10,7 @@ import chaptersJson from './chapters.json';
 import stagesJson from './stages.json';
 import rulesJson from './rules.json';
 import itemsJson from './items.json';
+import autoplayJson from './autoplay.json';
 
 // ---------- Inimigos (GDD §3.3) ----------
 export type EnemyBehavior =
@@ -700,4 +701,55 @@ export interface RealtimeDef {
   readonly xp: { readonly perGold: number; readonly firstLevel: number; readonly perLevel: number };
   /** Queimadura (ignite/hit_burn): um tick a cada burnTickSec. */
   readonly burnTickSec: number;
+}
+
+/**
+ * Habilidade do piloto automático (T-146/T-157, decisões 121 e 129).
+ * - `aimErrorDeg`: desvio-padrão (normal) do erro do ângulo, em graus.
+ * - `reactionSec` ± `reactionJitterSec`: demora (uniforme) entre a recarga pronta e o disparo (s de jogo).
+ * - `powerVar`: a potência perde até essa fração do bônus de puxada (uniforme em [1 − powerVar, 1]).
+ */
+export interface AutoplaySkillDef {
+  readonly aimErrorDeg: number;
+  readonly reactionSec: number;
+  readonly reactionJitterSec: number;
+  readonly powerVar: number;
+}
+
+/**
+ * Draft esperto (T-150, decisão 123): nota = `value` × `repeatDecay`^(cópias já tidas), quase zero a partir de
+ * `maxUseful`, + `synergy` (se já tem alguma de `withAny`) + `lowHp` (barreira abaixo de `belowFrac`).
+ */
+export interface AutoplayDraftDef {
+  readonly value: Readonly<Record<string, number>>;
+  readonly repeatDecay: number;
+  readonly maxUseful: Readonly<Record<string, number>>;
+  readonly synergy: readonly { readonly perk: string; readonly withAny: readonly string[]; readonly bonus: number }[];
+  readonly lowHp: readonly { readonly perk: string; readonly belowFrac: number; readonly bonus: number }[];
+}
+
+/** Auto-play (T-157, decisões 129 e 132): `autoplay.json`. `draft`: 'random' = sorteio uniforme; objeto = Draft esperto. */
+export interface AutoplayDef {
+  readonly skill: AutoplaySkillDef;
+  readonly draft: 'random' | AutoplayDraftDef;
+}
+
+/** Carrega e valida `autoplay.json`. Lança Error se inválido. */
+export function loadAutoplayDef(raw: unknown = autoplayJson): AutoplayDef {
+  const r = raw as Partial<AutoplayDef>;
+  const errs: string[] = [];
+  const sk = r.skill;
+  for (const f of ['aimErrorDeg', 'reactionSec', 'reactionJitterSec', 'powerVar'] as const) {
+    if (!sk || !isNum(sk[f]) || sk[f] < 0) errs.push(`skill.${f} deve ser número ≥ 0`);
+  }
+  const d = r.draft;
+  const smart = typeof d === 'object' && d !== null;
+  if (d !== 'random' && (!smart || typeof d.value !== 'object' || !isNum(d.repeatDecay))) {
+    errs.push("draft deve ser 'random' ou { value, repeatDecay, ... }");
+  }
+  if (errs.length > 0) throw new Error(`autoplay.json inválido:\n- ${errs.join('\n- ')}`);
+  return {
+    skill: sk!,
+    draft: smart ? { value: d.value, repeatDecay: d.repeatDecay, maxUseful: d.maxUseful ?? {}, synergy: d.synergy ?? [], lowHp: d.lowHp ?? [] } : 'random',
+  };
 }
