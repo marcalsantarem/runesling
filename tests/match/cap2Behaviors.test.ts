@@ -59,7 +59,8 @@ describe('dados (T-165)', () => {
     expect(validateGameData(data)).toEqual([]);
     const bad = { ...data, enemies: { ...data.enemies, t_bad: def('t_bad', { behaviors: ['zigzag'], zigzag: { amplitudePx: -1 } }) } };
     expect(validateGameData(bad).some((e) => e.includes('zigzag.amplitudePx'))).toBe(true);
-    const noWolf = { ...base, enemies: { ...base.enemies, t_leader: testEnemies.t_leader! } };
+    const { wolf: _wolf, ...withoutWolf } = base.enemies; // T-166: o `wolf` real já existe no JSON
+    const noWolf = { ...base, enemies: { ...withoutWolf, t_leader: testEnemies.t_leader! } };
     expect(validateGameData(noWolf).some((e) => e.includes('packHowl.spawnId "wolf"'))).toBe(true);
   });
 });

@@ -25,5 +25,22 @@
       "forest_9",
       "forest_10"
     ]
+  },
+  "darkwood": {
+    "id": "darkwood",
+    "number": 2,
+    "name": "Mata Sombria",
+    "stageIds": [
+      "darkwood_1",
+      "darkwood_2",
+      "darkwood_3",
+      "darkwood_4",
+      "darkwood_5",
+      "darkwood_6",
+      "darkwood_7",
+      "darkwood_8",
+      "darkwood_9",
+      "darkwood_10"
+    ]
   }
 }
