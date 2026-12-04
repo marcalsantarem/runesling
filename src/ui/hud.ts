@@ -21,8 +21,10 @@ export interface HudView {
   reset(speed?: RunSpeed): void;
   /** Auto-play (decisão 129): `allowed` = fase já vencida (senão o AUTO some); `on` = aceso. */
   setAuto(allowed: boolean, on: boolean): void;
+  /** Decisão 131: teto de velocidade da fase. Em 1× o botão fica com aparência desligada (o toque só mostra a dica). */
+  setSpeedMax(max: RunSpeed): void;
   /** Aviso curto do auto-play (runa escolhida no Draft), no balão das dicas. */
-  notice(text: string): void;
+  notice(text: string, label?: string): void;
   banner(text: string): void;
   /** Nome da fase da run (T-108): aparece sob o aviso do chefe ("Campo das Gosmas — Fase 5"). */
   setStage(name: string, short?: string): void;
@@ -309,11 +311,23 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     if (!isStickyBanner(text)) bannerTimer = setTimeout(hideBanner, BANNER_MS);
   }
 
+  let speedMax: RunSpeed = 4;
+  let speedNow: RunSpeed = 1;
   function setSpeed(speed: RunSpeed): void {
+    speedNow = speed;
     const speedText = t(`hud.speed.${speed}`);
     setPlateLabel(speedBtn, speedText);
-    speedBtn.setAttribute('aria-label', t('hud.speedLabel', { speed: speedText }));
+    const locked = speedMax === 1;
+    speedBtn.setAttribute('aria-label', locked ? t('hud.speedLockedLabel') : t('hud.speedLabel', { speed: speedText }));
     speedBtn.classList.toggle('is-on', speed !== 1);
+    // Sem `disabled`: o toque ainda chega para mostrar a dica; o visual é o de botão desligado.
+    speedBtn.classList.toggle('is-locked', locked);
+    speedBtn.setAttribute('aria-disabled', String(locked));
+  }
+
+  function setSpeedMax(max: RunSpeed): void {
+    speedMax = max;
+    setSpeed(speedNow > max ? max : speedNow);
   }
 
   function setAuto(allowed: boolean, on: boolean): void {
@@ -335,6 +349,7 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     showXp(false);
     setRealtime(false);
     xpFill.style.width = '0';
+    speedMax = 4;
     setSpeed(speed);
     setAuto(false, false);
     recallBtn.disabled = true;
@@ -353,7 +368,8 @@ export function createHud(game: GameData, h: HudHandlers): HudView {
     update,
     reset,
     setAuto,
-    notice: (text: string) => tips.notice(text),
+    setSpeedMax,
+    notice: (text: string, label?: string) => tips.notice(text, label),
     banner,
     setStage: (name: string, short = '') => {
       stageName = name;

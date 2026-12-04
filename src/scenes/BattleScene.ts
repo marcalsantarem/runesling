@@ -18,6 +18,7 @@ import { battleStageId, matchModeFrom, type MatchMode } from './matchMode';
 import { MatchSfx } from './matchSfx';
 import { sceneSettings } from './sceneSettings';
 import { requestedRunStage } from '../ui/runStage';
+import { stageMaxSpeed } from '../ui/runSpeed';
 import { t } from '../ui/strings';
 import { AimView } from './views/AimView';
 import { ArenaView } from './views/ArenaView';
@@ -161,6 +162,8 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
       // Auto-play (T-157, decisão 129): só em fase já vencida; o estado ligado fica lembrado no perfil.
       autoAllowed: profile ? isWon(this.stageId, profile.data().stages) : false,
       autoOn: profile?.data().settings.autoPlay === true,
+      // Decisão 131 (T-160): 2× em fase vencida; 4× com o capítulo concluído.
+      maxSpeed: profile ? stageMaxSpeed(this.stageId, profile.data().stages, this.gameData) : 1,
     });
     this.run = run;
     this.lastTurn = run.state.turn;

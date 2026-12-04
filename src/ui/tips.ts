@@ -29,8 +29,8 @@ export interface TipsView {
   boss(): void;
   /** O Draft abriu: conta como a dica de XP vista. */
   draft(): void;
-  /** Aviso avulso (auto-play, decisão 129) no mesmo balão, por `NOTICE_MS`; não mexe na fila de dicas. */
-  notice(text: string): void;
+  /** Aviso avulso (auto-play, decisão 129; velocidade travada, 131) no mesmo balão, por `NOTICE_MS`; não mexe na fila de dicas. `label` = rótulo (padrão "Auto"). */
+  notice(text: string, label?: string): void;
   readonly step: TipStep | null;
 }
 
@@ -134,12 +134,12 @@ export function createTips(now: () => number = () => performance.now() / 1000): 
       // Deixa o banner do chefe aparecer antes da dica.
       nextAt = clock + TIP_GAP_SEC;
     },
-    notice(msg: string): void {
+    notice(msg: string, label: string = t('tips.autoLabel')): void {
       // Dica do tutorial na tela tem prioridade (só no Campo de treino, onde o AUTO nem aparece).
       if (step !== null) return;
       clearNotice();
       text.textContent = msg;
-      kicker.textContent = t('tips.autoLabel');
+      kicker.textContent = label;
       root.setAttribute('data-notice', '');
       show(root, true);
       noticeTimer = setTimeout(() => {

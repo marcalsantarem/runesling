@@ -692,6 +692,11 @@
 .rs-foot-stat small { font: 800 9px var(--rs-font-ui); letter-spacing: .14em; color: var(--rs-label); }
 .rs-foot-stat b { font: 900 19px var(--rs-font-title); color: var(--rs-cream); text-shadow: 0 2px 0 #000; white-space: nowrap; }
 .rs-btn-speed { width: 56px; font-size: 20px; flex: none; }
+/* Decisão 131: 1× travado (fase nunca vencida) com cara de desligado; o toque só mostra a dica. */
+.rs-btn-speed.is-locked { filter: grayscale(.8) brightness(.6); }
+.rs-btn-speed.is-locked .rs-plate-lbl { color: #2a2a2a; }
+.rs-btn-speed.is-locked .rs-plate-shine { display: none; }
+.rs-btn-speed.is-locked:active, .rs-btn-speed.is-locked.is-down { transform: none; filter: grayscale(.8) brightness(.6); }
 /* Auto-play (decisão 129): junto do 1×, mesmo estilo; aceso (`is-on`) quando ligado. */
 .rs-btn-auto { width: 64px; font-size: 14px; letter-spacing: .06em; flex: none; }
 .rs-btn-auto.is-on .rs-plate-lbl { text-shadow: 0 2px 0 #000, 0 0 8px rgba(254, 202, 87, .8); }
@@ -898,6 +903,18 @@
 .rs-modal-end { background: radial-gradient(ellipse 80% 55% at 50% 32%, rgba(254, 202, 87, .16), transparent 70%), rgba(6, 7, 15, .9); }
 .rs-modal-end.is-defeat { background: radial-gradient(ellipse 80% 55% at 50% 32%, rgba(214, 48, 69, .24), transparent 70%), rgba(8, 5, 10, .92); }
 .rs-end-body { justify-content: center; gap: 12px; position: static; }
+/* Decisão 131: "Velocidade 2×/4× desbloqueada!" — uma linha curta, ciano, acima dos botões. */
+.rs-end-speed {
+  flex: none; margin: 0; max-width: 100%;
+  font: 800 15px var(--rs-font-ui); letter-spacing: .04em; color: var(--rs-cyan);
+  text-align: center; text-shadow: 0 2px 0 #000, 0 0 10px rgba(136, 255, 255, .45);
+}
+/* Com o aviso, medalhão menor e aviso colado nos vizinhos: cabe com itens + "Próxima fase" e área segura. */
+.rs-modal-end.has-speed .rs-end-emblem {
+  width: clamp(84px, 12vh, 104px);
+  width: clamp(84px, 12cqh, 104px); /* mede pelo palco (#app), não pela janela */
+}
+.rs-modal-end.has-speed .rs-end-speed { margin: -4px 0; }
 .rs-end-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .rs-end-rays {
   position: absolute;

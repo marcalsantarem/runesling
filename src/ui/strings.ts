@@ -206,6 +206,8 @@ const ptBR = {
   'hud.autoLabel': 'Jogo automático',
   'hud.autoPick': 'Runa escolhida: {name}',
   'hud.speedLabel': 'Alternar velocidade (atual {speed})',
+  'hud.speedLockedLabel': 'Velocidade 1× (vença a fase para liberar 2×)',
+  'hud.speedLocked': 'Vença a fase para liberar 2×',
   'hud.recall': 'RECOLHER',
   'hud.pause': 'Pausar',
   'hud.runesEmpty': 'Arraste na arena para mirar e solte para lançar',
@@ -266,6 +268,8 @@ const ptBR = {
   'end.menu': 'MENU',
   'end.again': 'JOGAR DE NOVO',
   'end.next': 'PRÓXIMA FASE',
+  'end.speed2': 'Velocidade 2× desbloqueada!',
+  'end.speed4': 'Velocidade 4× desbloqueada!',
 
   'pause.title': 'PAUSA',
   'pause.resume': 'CONTINUAR',

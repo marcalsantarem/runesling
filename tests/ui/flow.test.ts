@@ -40,7 +40,12 @@ describe('fluxo de telas', () => {
   });
 
   it('run:state atualiza HUD; Recolher sempre visível e ativo só no voo; 2× e Recolher emitem', async () => {
-    await inRun();
+    // Decisão 131: o botão de velocidade só cicla em fase já vencida.
+    h = await setup();
+    await h.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_1' });
+    await h.profile.selectStage('training_1');
+    h.bus.emit('app:ready', {});
+    h.click('menu-play');
     h.bus.emit('run:state', runState({ hp: 7, maxHp: 14, wave: 4, gold: 33, atk: 5, orbs: 3, crit: 0.15 }));
     expect(h.q('hud-hp').textContent).toBe('7/14');
     expect(h.q('hud-wave').getAttribute('aria-label')).toBe('ONDA 4/15');
@@ -203,6 +208,9 @@ describe('fluxo de telas', () => {
     const storage = new MemoryStorage();
     storage.items.set('test.ui', { version: 2, savedAt: 0, data: { settings: { runSpeed: 2 } } });
     h = await setup({ storage });
+    // Decisão 131: a velocidade salva só vale em fase já vencida.
+    await h.profile.recordRun({ wave: 7, won: true, goldEarned: 0, stageId: 'training_1' });
+    await h.profile.selectStage('training_1');
     h.bus.emit('app:ready', {});
     h.click('menu-play');
     expect(h.q('hud-speed').textContent).toBe('2×');

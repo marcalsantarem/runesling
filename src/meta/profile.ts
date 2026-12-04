@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS: PlayerSettings = Object.freeze<PlayerSettings>({
   runSpeed: 1,
 });
 
-const isRunSpeed = (v: unknown): v is RunSpeed => v === 1 || v === 2;
+const isRunSpeed = (v: unknown): v is RunSpeed => v === 1 || v === 2 || v === 4;
 
 /** Movimento reduzido efetivo: `on`, ou `system` com `prefers-reduced-motion` do sistema. */
 export function effectiveReducedMotion(pref: ReducedMotionPref, systemPrefers: boolean): boolean {

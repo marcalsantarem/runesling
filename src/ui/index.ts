@@ -5,7 +5,7 @@
 import '../styles/ui.css';
 import '../styles/items.css';
 import { mountSkin } from './skin';
-import { gameBus, type GameEvents, type RunState } from '../core/events';
+import { gameBus, type GameEvents, type RunSpeed, type RunState } from '../core/events';
 import type { EventBus } from '../core/EventBus';
 import { loadGameData } from '../data/types';
 import { audio as defaultAudio, type AudioEngine } from '../audio';
@@ -27,6 +27,7 @@ import { splitBanner } from './hud';
 import { isWon } from '../meta/stages';
 import { perkName, stageFullName, stageHudName, stageIntroText, t } from './strings';
 import { requestRunStage } from './runStage';
+import { clampSpeed, stageMaxSpeed } from './runSpeed';
 import { createDraft, createEnd, createPause, systemPrefersReducedMotion } from './modals';
 import type { SettingsHandlers } from './settings';
 
@@ -79,6 +80,8 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
   /** Auto-play da run atual (decisão 129): permitido só em fase já vencida; `autoOn` segue o `run:auto`. */
   let autoAllowed = false;
   let autoOn = false;
+  /** Decisão 131: teto de velocidade da fase da run atual (calculado no início, com o save de antes da run). */
+  let runMaxSpeed: RunSpeed = 4;
   /** Revelação do drop aberta na partida, aguardando fechar para emitir `ui:dropClosed`. */
   let dropClosePending = false;
 
@@ -147,7 +150,11 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
       pause.open();
       bus.emit('ui:pause', { paused: true });
     },
-    onToggleSpeed: () => bus.emit('ui:toggleSpeed', {}),
+    // Decisão 131: em fase nunca vencida o 1× fica travado; o toque só mostra a dica.
+    onToggleSpeed: () => {
+      if (screen === 'run' && runMaxSpeed === 1) hud.notice(t('hud.speedLocked'), t('tips.label'));
+      else bus.emit('ui:toggleSpeed', {});
+    },
     onToggleAuto: () => {
       if (autoAllowed) bus.emit('ui:toggleAuto', { on: !autoOn });
     },
@@ -256,10 +263,12 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
     lastState = null;
     bestBefore = readRecord(data).bestTimeSec;
     runGot.clear();
-    hud.reset(data.settings.runSpeed);
     runStageId = stageId && game.stages[stageId] ? stageId : data.selectedStageId;
     requestRunStage(runStageId);
     const known = game.stages[runStageId] !== undefined;
+    runMaxSpeed = known ? stageMaxSpeed(runStageId, data.stages, game) : 1;
+    hud.reset(clampSpeed(data.settings.runSpeed, runMaxSpeed));
+    hud.setSpeedMax(runMaxSpeed);
     hud.setStage(known ? stageFullName(runStageId) : '', known ? stageHudName(runStageId) : '');
     setScreen('run');
     // Dicas só na Fase 1 do Campo de treino, enquanto não vencida (decisão 106). Depois do setScreen (que esconde modais).
@@ -366,6 +375,9 @@ export function mountUI(root: HTMLElement, options: MountOptions = {}): UIHandle
         if (next) void profile?.selectStage(next);
         // Decisão 114: só a fase que esta vitória liberou ganha o botão "Próxima fase".
         if (next && game.stages[next]) payload.stage.nextId = next;
+        // Decisão 131: a vitória que subiu o teto de velocidade da fase avisa no Fim de run (4× = capítulo concluído).
+        const after = won && profile ? stageMaxSpeed(runStageId, profile.data().stages, game) : runMaxSpeed;
+        if (after > runMaxSpeed && after !== 1) payload.stage.speedUnlocked = after;
       }
       // Contrato M9: campos do tempo real (opcionais aqui para aceitar o evento antigo). Só com relógio no `run:state`.
       const rt = ev as GameEvents['run:ended'] & Partial<RunEndedRealtime>;
