@@ -1,0 +1,4 @@
+# BRF-164 — AG01 — T-175 Linha de mira com os elementos novos
+**Leia:** `docs/agentes/AG01_Gameplay.md`, decisão 139, a prévia da mira (procure `aim` em `src/scenes/` e `src/match/aim.ts`), entregas das T-171 e T-172 (paredes especiais, bumper móvel, caixote, obstáculos, portal). **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** a prévia da mira passa a considerar os elementos novos do mesmo jeito que já considera bumpers/pilares (mesmo alcance de hoje): quica em parede-bumper, pedra, tronco, caixote; atravessa o arbusto sem quicar; continua do outro lado do portal; bumper que se move usa a posição atual. Testes da prévia com a `arena_test_elements`.
+**Permitido:** `src/match/aim.ts` (ou onde a prévia é calculada), `src/scenes/` (só o desenho da prévia), `tests/`. **Pronto quando:** typecheck e suíte verdes. **Entrega:** até 3 linhas.
