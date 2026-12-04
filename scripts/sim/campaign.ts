@@ -3,7 +3,7 @@
  * Compra pela regra de `profiles.json` (`buy`, `docs/balanceamento-m11.md`): trilha P1→P4 (talento mais barato abaixo do
  * próximo perfil), baú enquanto ≤ `chestShare` do gasto; `orbsFirst` (T-150) põe Orbes antes. Itens: funde trios e
  * equipa a maior raridade por espaço. Campanha `seed` usa as partidas `runSeed(seed, n)`.
- * `npm run sim:campaign -- --runs N --seed S [--skill bom|medio] [--draft smart|priority] [--buy orbsFirst|trail] [--out nome]`
+ * `npm run sim:campaign -- --runs N --seed S [--skill bom|medio] [--draft smart|priority] [--buy orbsFirst|trail] [--until faseId] [--max-runs N] [--out nome]`
  * (campanhas S..S+N−1, em paralelo por `parallel.mjs`).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -57,11 +57,17 @@ export interface CampaignResult {
   readonly time1: number;
   readonly gold1: number;
   readonly runs1: number;
+  /** Runs e segundos acumulados quando cada fase foi vencida (T-167: runs por capítulo). */
+  readonly wonAt: Readonly<Record<string, { readonly runs: number; readonly t: number; readonly earned: number }>>;
   readonly log: readonly CampaignRun[];
 }
 
 /** Uma campanha. Determinística por `seed` (mesmos dados e perfis → mesmo resultado). */
-export function campaign(seed: number, prof: SimProfiles, opts: { maxRuns?: number; data?: GameData; cfg?: RealtimeDef } = {}): CampaignResult {
+export function campaign(
+  seed: number,
+  prof: SimProfiles,
+  opts: { maxRuns?: number; data?: GameData; cfg?: RealtimeDef; until?: string | undefined } = {},
+): CampaignResult {
   const data = opts.data ?? loadGameData();
   const cfg = opts.cfg ?? loadRealtimeDef();
   const maxRuns = opts.maxRuns ?? 200;
@@ -69,6 +75,10 @@ export function campaign(seed: number, prof: SimProfiles, opts: { maxRuns?: numb
   const order = stageOrder(data)
     .map((s) => s.id)
     .filter((id) => id !== 'crypt_obsidian');
+  // T-167: `until` para a campanha ao vencer essa fase (ex.: `forest_10` = só até o fim do Cap. 1).
+  if (opts.until && order.includes(opts.until)) order.splice(order.indexOf(opts.until) + 1);
+  const wonAt: Record<string, { runs: number; t: number; earned: number }> = {};
+  let tAll = 0;
   const talents: Record<string, number> = {};
   let items: ItemsState = emptyItems();
   let gold = START_GOLD;
@@ -178,12 +188,16 @@ export function campaign(seed: number, prof: SimProfiles, opts: { maxRuns?: numb
     itemsGot += r.drops.length;
     for (const d of r.drops) mark(d.rarity);
     log.push({ sid, won, gold: r.gold, first, level: r.level, t: Math.round(r.timeSec) });
-    if (won) idx++;
+    tAll += r.timeSec;
+    if (won) {
+      wonAt[sid] = { runs, t: tAll, earned };
+      idx++;
+    }
     manage();
     buy();
     manage();
   }
-  return { seed, done: idx >= order.length, runs, earned, spentT, spentC, chests, itemsGot, talents, arrive, firstUnc, firstRare, time1, gold1, runs1, log };
+  return { seed, done: idx >= order.length, runs, earned, spentT, spentC, chests, itemsGot, talents, arrive, firstUnc, firstRare, time1, gold1, runs1, wonAt, log };
 }
 
 const avg = (a: readonly number[]): number => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
@@ -226,9 +240,24 @@ export function formatCampaign(rs: readonly CampaignResult[]): string {
       ].join(' '),
     );
   }
-  const runs = done.map((r) => r.runs);
-  out.push(`runs totais (fechar Cap1): média ${avg(runs).toFixed(1)} mediana ${med(runs)} min ${Math.min(...runs)} max ${Math.max(...runs)}`);
-  out.push(`horas ${avg(done.map((r) => r.log.reduce((a, l) => a + l.t, 0) / 3600)).toFixed(2)}`);
+  // T-167: runs por capítulo (Cap. 1 = P0 → vitória no Rei; Cap. 2 = do fim do Cap. 1 à vitória no Presa Velha).
+  const chapters: [string, string | null, string][] = [
+    ['Cap1', null, 'forest_10'],
+    ['Cap2', 'forest_10', 'darkwood_10'],
+  ];
+  for (const [name, from, to] of chapters) {
+    const ok = R.filter((r) => r.wonAt[to] && (!from || r.wonAt[from]));
+    const started = R.filter((r) => !from || r.wonAt[from]);
+    if (!started.length) continue;
+    const span = (r: CampaignResult, k: 'runs' | 't' | 'earned'): number => r.wonAt[to]![k] - (from ? r.wonAt[from]![k] : 0);
+    const runs = ok.map((r) => span(r, 'runs'));
+    out.push(
+      `runs ${name}: fechou ${ok.length}/${started.length}` +
+        (ok.length
+          ? ` média ${avg(runs).toFixed(1)} mediana ${med(runs)} min ${Math.min(...runs)} max ${Math.max(...runs)} horas ${avg(ok.map((r) => span(r, 't') / 3600)).toFixed(2)} ouro/min ${avg(ok.map((r) => span(r, 'earned') / (span(r, 't') / 60))).toFixed(1)}`
+          : ''),
+    );
+  }
   out.push(`ouro/min Cap1 ${avg(R.map((r) => r.gold1 / (r.time1 / 60))).toFixed(1)}`);
   out.push(`gasto talentos/baús % ${(100 * avg(R.map((r) => r.spentT / (r.spentT + r.spentC)))).toFixed(0)} baús ${avg(R.map((r) => r.chests)).toFixed(1)}`);
   out.push(`itens obtidos ${avg(R.map((r) => r.itemsGot)).toFixed(1)} 1º incomum ${tally(R.map((r) => r.firstUnc))} 1º raro ${tally(R.map((r) => r.firstRare))}`);
@@ -238,7 +267,7 @@ export function formatCampaign(rs: readonly CampaignResult[]): string {
 
 export function campaignHeader(p: SimProfiles, runs: number, seed: number): string {
   return (
-    `Campanha do bot (T-149): P0 → vitória no Rei Gosma, refazendo a fase atual até vencer; habilidade ${p.skillName}, ` +
+    `Campanha do bot (T-149): P0 → vitória no Rei Gosma (T-167: até o Presa Velha), refazendo a fase atual até vencer; habilidade ${p.skillName}, ` +
     `Draft ${p.draftMode}, compra ${p.buy.mode}${p.buy.mode === 'orbsFirst' ? ` (${p.buy.first.join(', ')})` : ''}, ` +
     `baú ≤${Math.round(p.buy.chestShare * 100)}% do gasto; campanhas ${runs} (seeds ${seed}–${seed + runs - 1}).\n`
   );
@@ -262,11 +291,12 @@ export function campaignMain(argv: readonly string[], root: string): void {
   const data = loadGameData();
   const cfg = loadRealtimeDef();
   const maxRuns = Number(arg(argv, 'max-runs') ?? 200);
+  const until = arg(argv, 'until');
   if (argv.includes('--worker')) {
     const from = Number(arg(argv, 'from'));
     const to = Number(arg(argv, 'to'));
     const res: CampaignResult[] = [];
-    for (let s = from; s < to; s++) res.push(campaign(s, prof, { maxRuns, data, cfg }));
+    for (let s = from; s < to; s++) res.push(campaign(s, prof, { maxRuns, data, cfg, until }));
     writeFileSync(arg(argv, 'json')!, JSON.stringify(res));
     return;
   }
@@ -274,7 +304,7 @@ export function campaignMain(argv: readonly string[], root: string): void {
   const seed = Number(arg(argv, 'seed') ?? 1) >>> 0;
   const out = arg(argv, 'out') ?? `campanha-r${runs}-s${seed}`;
   const res: CampaignResult[] = [];
-  for (let s = seed; s < seed + runs; s++) res.push(campaign(s, prof, { maxRuns, data, cfg }));
+  for (let s = seed; s < seed + runs; s++) res.push(campaign(s, prof, { maxRuns, data, cfg, until }));
   const text = campaignHeader(prof, runs, seed) + formatCampaign(res);
   mkdirSync(join(root, 'docs/qa/sim'), { recursive: true });
   writeFileSync(join(root, 'docs/qa/sim', `${out}.txt`), text);

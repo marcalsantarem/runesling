@@ -129,7 +129,7 @@
   },
   "miniboss_mushroom": {
     "id": "miniboss_mushroom", "name": "Cogumelo-Avô", "spriteKey": "miniboss_mushroom",
-    "radius": 32, "hpMult": 2.4, "gold": 25, "advancePx": 20, "barrierDmg": 3,
+    "radius": 32, "hpMult": 1.9, "gold": 25, "advancePx": 20, "barrierDmg": 3,
     "isBoss": true, "barrierRecoilPx": 72,
     "aoeResist": 0.5,
     "behaviors": ["ring_summon", "spore_cloud"],

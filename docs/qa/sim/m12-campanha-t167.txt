@@ -1,0 +1,32 @@
+Campanha do bot (T-149): P0 → vitória no Rei Gosma (T-167: até o Presa Velha), refazendo a fase atual até vencer; habilidade bom, Draft smart, compra orbsFirst (balls), baú ≤20% do gasto; campanhas 60 (seeds 1–60).
+campanhas 60 fechou 60
+fase        tent  1ªvit%  ouroChegada  nívelVit  ouroVit  ouroDer  talentosChegada
+training_1   1.00    100           0       5.0       57        0    | eq 0.0 0.0
+training_2   1.00    100          83       5.0       59        0    | eq 0.0 0.0
+training_3   1.00    100         168       6.0       73        0    | eq 0.0 0.0
+forest_1     1.58     67         272       6.0       69       19   balls1.0 | eq 1.0 0.2
+forest_2     1.92     45         382       5.9       69       19   balls1.0 hp1.3 atk1.0 crit1.0 | eq 1.9 0.5
+forest_3     1.80     58         503       7.0       91       26   balls1.0 hp2.0 atk2.0 crit1.0 gold0.9 cdr0.4 | eq 2.6 0.7
+forest_4     2.32     42         655       7.3      100       27   balls1.0 hp2.1 atk2.0 crit1.3 gold1.0 cdr0.8 | eq 3.6 1.1
+forest_5     3.72     17         836      10.3      162       80   balls1.0 hp3.2 atk2.6 crit2.0 gold1.0 cdr1.0 | eq 4.1 1.3
+forest_6     2.55     43        1287       8.0      111       40   balls1.1 hp4.0 atk4.0 crit2.0 gold1.0 cdr1.0 | eq 4.5 1.8
+forest_7     1.38     70        1515       8.0      118       47   balls1.4 hp4.0 atk4.0 crit2.0 gold1.2 cdr1.1 | eq 4.8 2.0
+forest_8     3.62     28        1711       8.8      136       66   balls1.7 hp4.1 atk4.0 crit2.1 gold1.4 cdr1.2 | eq 5.1 2.2
+forest_9     2.02     40        2083       9.7      160       90   balls2.0 hp4.4 atk4.1 crit2.5 gold1.8 cdr1.9 | eq 5.3 2.5
+forest_10    9.88      2        2404      14.1      368      208   balls2.0 hp5.1 atk4.5 crit2.9 gold2.0 cdr2.5 | eq 5.6 2.9
+darkwood_1   1.32     77        4720       8.5      161       72   balls2.0 hp8.1 atk7.8 crit5.1 gold4.4 cdr4.2 | eq 5.9 3.8
+darkwood_2   1.53     68        4978       8.9      185       76   balls2.0 hp8.3 atk8.0 crit5.5 gold4.8 cdr4.3 | eq 5.9 3.9
+darkwood_3   2.45     43        5284       8.6      181       64   balls2.0 hp8.4 atk8.2 crit6.0 gold5.3 cdr4.4 | eq 5.9 4.0
+darkwood_4   2.63     35        5643       9.7      221       95   balls2.0 hp8.7 atk8.4 crit6.4 gold5.6 cdr4.7 | eq 6.0 4.2
+darkwood_5   4.98     12        6109      12.7      355      122   balls2.0 hp9.1 atk8.6 crit6.9 gold5.9 cdr4.9 | eq 6.0 4.3
+darkwood_6   3.25     35        7069       9.9      236       96   balls2.0 hp9.8 atk9.5 crit7.7 gold6.0 cdr5.0 | eq 6.0 4.7
+darkwood_7   3.47     22        7615      10.1      240       98   balls2.0 hp9.9 atk9.8 crit7.9 gold6.0 cdr5.0 | eq 6.0 4.8
+darkwood_8   3.75     35        8196      10.6      264       93   balls2.0 hp10.0 atk9.9 crit8.0 gold6.0 cdr5.0 | eq 6.0 4.8
+darkwood_9   3.50     32        8820      10.8      273      104   balls2.0 hp10.0 atk10.0 crit8.0 gold6.0 cdr5.0 | eq 6.0 5.0
+darkwood_10  8.63     17        9463      15.8      525      196   balls2.0 hp10.0 atk10.0 crit8.0 gold6.0 cdr5.0 | eq 6.0 5.0
+runs Cap1: fechou 60/60 média 33.8 mediana 34 min 22 max 46 horas 2.19 ouro/min 36.0
+runs Cap2: fechou 60/60 média 35.5 mediana 33 min 12 max 99 horas 1.86 ouro/min 64.0
+ouro/min Cap1 36.3
+gasto talentos/baús % 81 baús 12.0
+itens obtidos 34.6 1º incomum {"forest_3":6,"forest_4":13,"forest_5":3,"forest_10":1,"forest_1":11,"forest_2":7,"forest_6":2,"forest_9":2,"training_3":13,"forest_8":2} 1º raro {"darkwood_2":3,"forest_4":3,"forest_10":9,"forest_3":1,"darkwood_10":2,"forest_8":5,"forest_5":7,"null":5,"darkwood_8":1,"darkwood_6":2,"forest_6":2,"forest_1":5,"forest_2":4,"forest_9":4,"darkwood_1":1,"training_3":3,"darkwood_3":1,"darkwood_4":2}
+ouro ganho Cap0 272

@@ -18,7 +18,7 @@ const arg = (name, def) => {
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : def;
 };
 const isCampaign = argv[0] === 'campaign';
-const pass = ['skill', 'draft', 'buy', 'max-runs'].flatMap((k) => (argv.includes(`--${k}`) ? [`--${k}`, arg(k, '')] : []));
+const pass = ['skill', 'draft', 'buy', 'max-runs', 'until'].flatMap((k) => (argv.includes(`--${k}`) ? [`--${k}`, arg(k, '')] : []));
 const runs = arg('runs', isCampaign ? '120' : '1000');
 const seed = arg('seed', '1');
 const out = arg('out', isCampaign ? `campanha-r${runs}-s${seed}` : `sim-par-r${runs}-s${seed}`);

@@ -62,10 +62,17 @@ describe('Cap. 2 — Mata Sombria (T-166)', () => {
     expect([...ids(dark[9]!)].sort()).toEqual(['badger', 'boar', 'boss_pack_leader', 'raven', 'wolf']);
   });
 
-  it('decisão 137: um degrau acima do Cap. 1 — hpMult não cai, começa acima do fim do Cap. 1; ouro da 1ª vitória acima', () => {
+  // Decisão 141: a dificuldade do Cap. 2 vale pela meta de partidas (campanha do bot fecha em 30–40 runs,
+  // docs/qa/sim/m12-campanha-t167.txt), não por hpMult sempre subindo; aqui só checagens de sanidade.
+  it('decisões 137/141: hpMult > 0, mini-chefe na 5 e chefe na 10 acima da média das fases normais; ouro da 1ª vitória acima', () => {
     const hp = dark.map((s) => s.hpMult!);
-    for (let i = 1; i < hp.length; i++) expect(hp[i]!).toBeGreaterThanOrEqual(hp[i - 1]!);
-    expect(hp[0]!).toBeGreaterThan(forest[9]!.hpMult!);
+    hp.forEach((v) => expect(v).toBeGreaterThan(0));
+    expect(boss(dark[4]!)).toBe('miniboss_bear');
+    expect(boss(dark[9]!)).toBe('boss_pack_leader');
+    const normal = hp.filter((_, i) => i !== 4 && i !== 9);
+    const mean = normal.reduce((a, b) => a + b, 0) / normal.length;
+    expect(hp[4]!).toBeGreaterThan(mean);
+    expect(hp[9]!).toBeGreaterThan(mean);
     dark.forEach((s, i) => expect(s.firstWinGold).toBeGreaterThan(forest[i]!.firstWinGold));
   });
 });
