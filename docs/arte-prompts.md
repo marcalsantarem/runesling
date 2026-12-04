@@ -1452,7 +1452,7 @@ Generate one square 1:1 image. stubborn digging badger head front view, black an
 - Arquivo a devolver: `art-source/raw/bosses/miniboss_bear.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 384 px
-- Situação: **a gerar** (até lá, placeholder no jogo)
+- Situação: **processado** (T-164 lote 3; atlas `enemies`, `rim: { frame: true }`)
 - Urso Musgoso, mini-chefe da fase 5: lento, muito resistente, investida curta (decisão 135). Gere as 4 variações, devolva só a escolhida; nada sai do aro (sem chifres nem orelhas para fora).
 
 **Variação A**
@@ -1484,7 +1484,7 @@ Generate one square 1:1 image. huge sleepy-angry brown bear bust, thick dark bro
 - Arquivo a devolver: `art-source/raw/bosses/boss_pack_leader.png`
 - Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
 - Fundo: white · tamanho final 384 px
-- Situação: **a gerar** (até lá, placeholder no jogo)
+- Situação: **processado** (T-164 lote 3; atlas `enemies`, `rim: { frame: true }`)
 - Presa Velha, líder da matilha, chefe da fase 10: lobo de focinho branco; uiva e chama lobos, o uivo acelera a matilha (decisão 135). Gere as 4 variações, devolva só a escolhida; nada sai do aro (sem chifres nem orelhas para fora).
 
 **Variação A**

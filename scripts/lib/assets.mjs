@@ -504,7 +504,7 @@ export async function findRim(input) {
  * Apaga o que está solto fora do aro (T-145): peças 8-conexas (alpha > 8) separadas da peça
  * principal e sem nenhum pixel dentro do círculo do aro, e o pó fraco (alpha ≤ 8) fora dele.
  */
-export async function cleanRim(input) {
+export async function cleanRim(input, opts = {}) {
   const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, N = W * H;
   const { cx, cy, r } = await findRim(input);
@@ -524,6 +524,21 @@ export async function cleanRim(input) {
       if ((x > 0 && label[p - 1] === main) || (x < W - 1 && label[p + 1] === main) || label[p - W] === main || label[p + W] === main) continue;
     }
     out[p * 4 + 3] = 0;
+  }
+  // Miolo clareado (T-164): gamma < 1 só dentro do aro (r·inner), com mescla de `feather` (fração de r).
+  const g = opts.innerGamma ?? 1;
+  if (g !== 1) {
+    const r0 = r * (opts.inner ?? 0.8), r1 = r0 + r * (opts.feather ?? 0.06);
+    for (let p = 0; p < N; p++) {
+      const d = Math.hypot((p % W) - cx, ((p / W) | 0) - cy);
+      if (d >= r1 || !out[p * 4 + 3]) continue;
+      const t = d <= r0 ? 1 : 1 - (d - r0) / (r1 - r0);
+      const w = t * t * (3 - 2 * t);
+      for (let c = 0; c < 3; c++) {
+        const v = out[p * 4 + c];
+        out[p * 4 + c] = Math.round(v + w * (255 * Math.pow(v / 255, g) - v));
+      }
+    }
   }
   return sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
 }
@@ -553,7 +568,7 @@ export async function cutAll(paths, opts = {}, log = console) {
     if (it.eraseHaze) fine.push(it.eraseHaze);
     if (it.despill) fine.push({ despill: it.despill });
     if (it.seamless) fine.push({ seamless: it.seamless });
-    if (it.rim) fine.push('rimClean1');
+    if (it.rim) fine.push(it.rim.innerGamma ? { rimClean1: it.rim.innerGamma, inner: it.rim.inner ?? null } : 'rimClean1');
     const hash = sha(buf, JSON.stringify([CUT_VERSION, it.removeBg, it.bgColor, ...fine]));
     if (cache[it.key] === hash && existsSync(it.cut)) {
       report.skipped.push(it.key);
@@ -568,7 +583,7 @@ export async function cutAll(paths, opts = {}, log = console) {
         eraseHaze: it.eraseHaze ?? undefined,
         despill: it.despill ?? undefined,
       });
-      writeFileSync(it.cut, it.rim ? await cleanRim(cut) : cut);
+      writeFileSync(it.cut, it.rim ? await cleanRim(cut, { innerGamma: it.rim.innerGamma, inner: it.rim.inner }) : cut);
       report.cut.push(it.key);
     } else if (it.seamless) {
       writeFileSync(it.cut, await makeSeamless(buf, { blend: it.seamless.blend, gamma: it.seamless.gamma }));

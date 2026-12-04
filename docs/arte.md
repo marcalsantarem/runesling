@@ -54,3 +54,5 @@ Fonte: GDD §6.1 e §8; decisões 29–32. Prompts prontos: [`arte-prompts.md`](
 ## Mata Sombria (M12, T-164)
 - `floor_darkwood` (5.15): o original do dono é escuro demais (lum. média ~19 contra ~34 dos outros chãos); clareado só na esteira com `seamless: { blend: 110, gamma: 0.82 }` (`makeSeamless` aplica a gama depois da emenda; média ~30). O PNG original fica intacto.
 - `enemy_wolf` (5.16), `enemy_raven` (5.17) e `enemy_badger` (5.18): atlas `enemies` com `rim: {}` (limpeza da moldura pela esteira); os outros quadros do atlas saem iguais (alfa idêntico). O corvo lê pelo aro e pelos olhos violeta; o miolo é escuro sobre o `floor_darkwood`.
+- Corvo clareado (lote 3, aprovado pelo dono): `rim: { innerGamma: 0.8 }` aplica gama só no miolo (dentro de 80% do raio do aro, mescla de 6%) em `cleanRim`; aro e outros quadros intactos, PNG original intacto. Opcional `inner` (fração do raio).
+- `miniboss_bear` (5.19) e `boss_pack_leader` (5.20): atlas `enemies` com `rim: { frame: true }`, como os outros chefes.

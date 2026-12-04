@@ -40,7 +40,7 @@
         "h": 384
       }
     },
-    "boss_training_dummy": {
+    "boss_pack_leader": {
       "frame": {
         "x": 2,
         "y": 392,
@@ -60,87 +60,27 @@
         "h": 384
       }
     },
+    "boss_training_dummy": {
+      "frame": {
+        "x": 392,
+        "y": 392,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      }
+    },
     "enemy_badger": {
-      "frame": {
-        "x": 392,
-        "y": 392,
-        "w": 256,
-        "h": 256
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 256
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 256
-      }
-    },
-    "enemy_boar": {
-      "frame": {
-        "x": 392,
-        "y": 654,
-        "w": 256,
-        "h": 256
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 256
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 256
-      }
-    },
-    "enemy_bomb": {
-      "frame": {
-        "x": 654,
-        "y": 392,
-        "w": 256,
-        "h": 256
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 256
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 256
-      }
-    },
-    "enemy_goblin": {
-      "frame": {
-        "x": 654,
-        "y": 654,
-        "w": 256,
-        "h": 256
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 256
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 256
-      }
-    },
-    "enemy_healer": {
       "frame": {
         "x": 782,
         "y": 2,
@@ -160,9 +100,9 @@
         "h": 256
       }
     },
-    "enemy_mini": {
+    "enemy_boar": {
       "frame": {
-        "x": 916,
+        "x": 782,
         "y": 264,
         "w": 256,
         "h": 256
@@ -180,7 +120,27 @@
         "h": 256
       }
     },
-    "enemy_mushroom": {
+    "enemy_bomb": {
+      "frame": {
+        "x": 782,
+        "y": 526,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_goblin": {
       "frame": {
         "x": 1044,
         "y": 2,
@@ -200,9 +160,69 @@
         "h": 256
       }
     },
+    "enemy_healer": {
+      "frame": {
+        "x": 1306,
+        "y": 2,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_mini": {
+      "frame": {
+        "x": 1568,
+        "y": 2,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
+    "enemy_mushroom": {
+      "frame": {
+        "x": 1044,
+        "y": 264,
+        "w": 256,
+        "h": 256
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 256
+      }
+    },
     "enemy_mushroom_thorn": {
       "frame": {
-        "x": 916,
+        "x": 1044,
         "y": 526,
         "w": 256,
         "h": 256
@@ -223,7 +243,7 @@
     "enemy_raven": {
       "frame": {
         "x": 1306,
-        "y": 2,
+        "y": 264,
         "w": 256,
         "h": 256
       },
@@ -243,7 +263,7 @@
     "enemy_shield": {
       "frame": {
         "x": 1568,
-        "y": 2,
+        "y": 264,
         "w": 256,
         "h": 256
       },
@@ -262,8 +282,8 @@
     },
     "enemy_shooter": {
       "frame": {
-        "x": 1178,
-        "y": 264,
+        "x": 1306,
+        "y": 526,
         "w": 256,
         "h": 256
       },
@@ -282,7 +302,7 @@
     },
     "enemy_slime": {
       "frame": {
-        "x": 1178,
+        "x": 1568,
         "y": 526,
         "w": 256,
         "h": 256
@@ -302,8 +322,8 @@
     },
     "enemy_slime_big": {
       "frame": {
-        "x": 1440,
-        "y": 264,
+        "x": 2,
+        "y": 782,
         "w": 256,
         "h": 256
       },
@@ -322,8 +342,8 @@
     },
     "enemy_splitter": {
       "frame": {
-        "x": 1702,
-        "y": 264,
+        "x": 264,
+        "y": 782,
         "w": 256,
         "h": 256
       },
@@ -342,8 +362,8 @@
     },
     "enemy_training_dummy": {
       "frame": {
-        "x": 1440,
-        "y": 526,
+        "x": 2,
+        "y": 1044,
         "w": 256,
         "h": 256
       },
@@ -362,8 +382,8 @@
     },
     "enemy_training_dummy_shield": {
       "frame": {
-        "x": 1702,
-        "y": 526,
+        "x": 2,
+        "y": 1306,
         "w": 256,
         "h": 256
       },
@@ -383,7 +403,7 @@
     "enemy_wolf": {
       "frame": {
         "x": 2,
-        "y": 782,
+        "y": 1568,
         "w": 256,
         "h": 256
       },
@@ -400,10 +420,30 @@
         "h": 256
       }
     },
+    "miniboss_bear": {
+      "frame": {
+        "x": 264,
+        "y": 1044,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      }
+    },
     "miniboss_iron": {
       "frame": {
-        "x": 2,
-        "y": 1044,
+        "x": 264,
+        "y": 1434,
         "w": 384,
         "h": 384
       },
@@ -422,8 +462,8 @@
     },
     "miniboss_mushroom": {
       "frame": {
-        "x": 2,
-        "y": 1434,
+        "x": 654,
+        "y": 788,
         "w": 384,
         "h": 384
       },
@@ -442,8 +482,8 @@
     },
     "miniboss_slime": {
       "frame": {
-        "x": 916,
-        "y": 788,
+        "x": 654,
+        "y": 1178,
         "w": 384,
         "h": 384
       },
@@ -483,7 +523,7 @@
     "obstacle_pillar_obsidian": {
       "frame": {
         "x": 2,
-        "y": 1824,
+        "y": 1830,
         "w": 192,
         "h": 192
       },
@@ -502,8 +542,8 @@
     },
     "obstacle_ring_multiplier": {
       "frame": {
-        "x": 200,
-        "y": 1824,
+        "x": 1830,
+        "y": 200,
         "w": 192,
         "h": 192
       },

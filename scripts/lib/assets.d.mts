@@ -68,7 +68,7 @@ export function cutBackground(
   },
 ): Promise<Buffer>;
 export function findRim(input: Buffer | string): Promise<{ cx: number; cy: number; r: number }>;
-export function cleanRim(input: Buffer | string): Promise<Buffer>;
+export function cleanRim(input: Buffer | string, opts?: { innerGamma?: number; inner?: number; feather?: number }): Promise<Buffer>;
 export function cutAll(
   paths: AssetPaths,
   opts?: { force?: boolean },
