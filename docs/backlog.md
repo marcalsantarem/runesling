@@ -247,4 +247,4 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-169 | Versão 0.13.0 (tam. P) | M12 | AG07 | feita |
 | T-170 | Validação do M12 e tag v0.13.0 (tam. P) | M12 | AG03 + AG00 | feita (tag v0.13.0 na `main` após o merge do PR) |
 | T-178 | Achado da T-170: atualizar o GDD com os elementos de arena (decisão 139, `gdd.md:103-111`) e com 4×, AUTO e abertura da fase (`gdd.md:40`) (tam. P) | M12 | AG06 | feita |
-| T-179 | Achado da T-170: botão temporário "Save máximo" cobre o "RECORDE" no menu (`src/ui/menu.ts:345`) (tam. P) | M12 | AG02 | em andamento |
+| T-179 | Achado da T-170: botão temporário "Save máximo" cobre o "RECORDE" no menu (`src/ui/menu.ts:345`) (tam. P) | M12 | AG02 | feita |

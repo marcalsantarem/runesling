@@ -456,6 +456,8 @@
 .rs-btn-reset { position: absolute; right: 6%; top: 84px; width: 104px; height: 44px; font: 800 10px var(--rs-font-ui); letter-spacing: .08em; opacity: .75; }
 .rs-btn-reset .rs-plate-pl { inset: 6px 7px; }
 .rs-btn-reset .rs-plate-lbl { color: var(--rs-label); }
+/* TEMP T-161/T-179: "Save máximo" no vão entre som/ajustes e Resetar (centro do vão = 52,1% - 3px). Sai antes do M15. */
+.rs-btn-reset.rs-btn-max { right: auto; left: calc(52.1% - 48px); width: 90px; font-size: 9px; letter-spacing: .04em; }
 .rs-reset-body { max-width: 300px; text-align: center; }
 
 /* ---------- Talentos ---------- */

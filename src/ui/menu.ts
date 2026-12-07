@@ -342,7 +342,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   // TEMP T-161 (decisão 133): remover antes do M15, igual ao Resetar. Aplica o save máximo; a tela atualiza pelo onChange do perfil.
   let menuProfile: PlayerProfile | null = null;
   const maxBtn = TEMP_RESET_SAVE
-    ? plate('iron', t('maxSave.label'), () => show(maxModal, true), { size: 'mini', className: 'rs-btn-reset', attrs: { 'data-ui': 'menu-max-save', style: 'top: 18px; z-index: 2' } })
+    ? plate('iron', t('maxSave.label'), () => show(maxModal, true), { size: 'mini', className: 'rs-btn-reset rs-btn-max', attrs: { 'data-ui': 'menu-max-save' } })
     : null;
   const maxModal = el(
     'section',
@@ -366,6 +366,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   const foot = el('div', { className: 'rs-menu-foot' }, [
     playBtn,
     resetBtn,
+    maxBtn, // TEMP T-161/T-179: no rodapé, entre som/ajustes e Resetar (no topo cobria o RECORDE)
     el('div', { className: 'rs-nav-slots' }, [
       el('div', { className: 'rs-talents-slot rs-items-slot' }, [
         navItems,
@@ -446,7 +447,6 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     settings,
     ...equipment.overlays,
     TEMP_RESET_SAVE ? resetModal : null,
-    maxBtn, // TEMP T-161: canto superior direito (no rodapé não cabe em 360×640)
     TEMP_RESET_SAVE ? maxModal : null, // TEMP T-161
   ]);
 
