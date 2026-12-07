@@ -37,7 +37,9 @@
 4. **Voo e Ricochete:** Os orbes colidem com paredes, bumpers, pilares, anéis multiplicadores e inimigos, disparando efeitos elementais, críticos e combos. O combo acaba após $1{,}5\text{ s}$ sem acerto.
 5. **Efeitos por tempo:** queimadura causa dano a cada $1\text{ s}$; clérigos curam, atiradores disparam contra a base e chefes invocam reforços conforme a própria recarga, em segundos. Inimigos que cruzam a Barreira causam dano direto e desaparecem (chefes causam dano e recuam para continuar na luta).
 6. **Experiência e Draft:** Cada abate dá XP. Com a barra cheia, a partida pausa e abre a escolha de $1$ entre $3$ Runas; a barra seguinte é maior (decisão 81).
-7. **Velocidade:** Botão $1\times$ / $2\times$ acelera a partida; a escolha fica gravada no save (T-090, decisão 104).
+7. **Velocidade:** Botão em ciclo $1\times \to 2\times \to 4\times \to 1\times$; a escolha fica gravada no save (T-090, decisões 104 e 130). As velocidades se liberam **por fase** (decisão 131): fase nunca vencida só $1\times$; fase já vencida até $2\times$; fases de capítulo concluído (chefe da fase 10 vencido) até $4\times$. O botão só cicla até onde a fase permite. O Fim de run avisa "Velocidade 2× desbloqueada!" na 1ª vitória da fase e "Velocidade 4× desbloqueada!" ao concluir o capítulo.
+   * **AUTO (decisões 129 e 132):** botão que mira, atira e escolhe as runas sozinho, só em **fase já vencida**. Joga pior que um bom jogador (preset `medio` de `src/data/autoplay.json`: erro de mira ~$10^\circ$, reação ~$3\text{ s}$ $\pm 1\text{ s}$) e a runa do Draft é **sorteada entre as 3 opções**. Recompensas normais. Tocar no botão liga/desliga; arrastar para mirar desliga na hora; o estado fica lembrado no save.
+   * **Abertura da fase (decisão 128):** ao entrar, faixa animada de ~$1{,}5\text{ s}$ no centro com "FASE N" e o nome do capítulo (fases com chefe: faixa vermelha com "CHEFE"). Durante ela relógio, nascimentos e tiro ficam parados; não dá para pular. O nome curto da fase fica sempre na faixa do topo, ao lado do relógio.
 8. **Sem Recolher:** O botão Recolher não existe no tempo real (decisão 88). Habilidades com recarga própria ficam para o futuro.
 
 ### 2.2 Ergonomia e Travas de Segurança no Toque
@@ -104,9 +106,17 @@ onde $M_k$ é o multiplicador específico do tipo de inimigo. Cada fase multipli
 * **Bumpers Rúnicos (Pinball):** Círculos fixos que aceleram o orbe em $15\%$ no impacto (teto de velocidade $15.5$), alteram a trajetória e ativam sinergias elétricas.
 * **Pilar de Obsidiana:** Bloco retangular com colisão *Circle vs. AABB* posicionado no terço superior/central, criando corredores táticos para aprisionar orbes acima da linha dos inimigos.
 * **Anel Multiplicador ($2\times$):** Portal circular giratório. A primeira vez que cada orbe original atravessa o anel, gera $1$ clone temporário ($70\%$ de dano) com leve desvio angular de $\pm 0.22\text{ rad}$.
-* **Expansões Planejadas (Capítulos 2 e 3):**
-  * *Portais Gêmeos:* Teletransportam o orbe da parte inferior diretamente para o teto da arena (atrás de escudos).
-  * *Paredes Destrutíveis:* Blocos de gelo/pedra com HP próprio que protegem atiradores.
+* **Trechos especiais de parede (decisão 139):** faixas das paredes laterais com efeito próprio:
+  * *Parede-bumper:* funciona como bumper (ativa a Sobrecarga Rúnica).
+  * *Parede multiplicadora:* cada orbe principal que toca gera $2$ clones, com teto de $6$ clones por tiro no trecho.
+  * *Parede aceleradora:* multiplica a velocidade do orbe por $1{,}3$ no quique (teto $18$).
+* **Bumper móvel:** bumper que vai e volta num eixo (x ou y), com amplitude e período próprios (ex.: $80\text{ px}$ em $5\text{ s}$).
+* **Caixote quebrável:** bloqueia como pilar até levar $2$ ou $3$ golpes de orbe; nas fases fica quebrado até o fim (pode voltar a cada onda, `respawn: wave`).
+* **Obstáculos do cenário:** **tronco** e **pedra** são sólidos (o orbe quica e a linha de mira também); o **arbusto** não quica, só **freia** o orbe que passa por dentro.
+* **Portal de teleporte:** par de portais; o orbe que entra num sai pelo outro com a mesma direção, com recarga de $0{,}3\text{ s}$ por orbe para não entrar em laço.
+* **Arenas por fase (decisão 139):** cada fase do Cap. 1 e do Cap. 2 tem arena própria em `src/data/arenas.json`, de **simples para complexa**: fases 1–2 quase vazias, 3–4 apresentam um elemento, 6–9 combinam elementos; chefes (5 e 10) em arenas mais abertas. Cap. 1 (Campo das Gosmas): bumpers, anel, paredes especiais, bumper móvel e caixotes. Cap. 2 (Mata Sombria): pedras, troncos e arbustos desde o início, depois paredes, caixotes e bumper móvel, e portais nas fases 9 e 10.
+* **Expansões futuras:**
+  * *Paredes Destrutíveis com HP:* blocos de gelo/pedra que protegem atiradores (o caixote quebrável é a primeira versão).
   * *Zonas de Fogo:* Faixas no chão que incendeiam qualquer orbe que passe por elas.
 
 ---
