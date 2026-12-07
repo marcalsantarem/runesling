@@ -248,3 +248,18 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-170 | Validação do M12 e tag v0.13.0 (tam. P) | M12 | AG03 + AG00 | feita (tag v0.13.0 na `main` após o merge do PR) |
 | T-178 | Achado da T-170: atualizar o GDD com os elementos de arena (decisão 139, `gdd.md:103-111`) e com 4×, AUTO e abertura da fase (`gdd.md:40`) (tam. P) | M12 | AG06 | feita |
 | T-179 | Achado da T-170: botão temporário "Save máximo" cobre o "RECORDE" no menu (`src/ui/menu.ts:345`) (tam. P) | M12 | AG02 | feita |
+
+## M13 (v0.14.0): Cap. 3 — Bosque das Lápides
+
+| ID | Tarefa | Marco | Agente | Status |
+|---|---|---|---|---|
+| T-180 | (BRF-169) Narrativa do Cap. 3: textos dos 4 inimigos e dos chefes (Goblin Soldado, General Goblin), lápide, entrada fase a fase (1 papel novo por fase), GDD (decisões 143–145) (tam. P) | M13 | AG06 | a fazer |
+| T-181 | (BRF-170) Prompts de arte: chão do Cap. 3, 4 inimigos, Goblin Soldado, General Goblin, lápide (inteira/quebrada), tronco e arbusto do cemitério (decisões 145, 146) (tam. P) | M13 | AG08 | a fazer |
+| T-182 | (BRF-171) Comportamentos do Cap. 3: `rally_horn` do General (corneta acelera goblins) e Soldados que protegem o General; conferir reuso de `shooter`, `front_shield` e cura para os goblins; com testes (decisão 144) (tam. M) | M13 | AG01 | a fazer |
+| T-183 | (BRF-172) Lápide quebrável: variante do caixote com arte própria por capítulo, na linha de mira (decisão 145; depois da T-182) (tam. P) | M13 | AG01 | a fazer |
+| T-184 | Dados do Cap. 3: inimigos e chefes em `enemies.json`, capítulo e 10 fases, desbloqueio após `darkwood_10` (depois das T-180 e T-182) (tam. M) | M13 | AG04 | a fazer |
+| T-185 | 10 arenas do Cap. 3 de simples para complexa, com a lápide (decisão 145; depois das T-183 e T-184) (tam. M) | M13 | AG04 | a fazer |
+| T-186 | Balanceamento com o bot: Cap. 3 até o General Goblin, ~30–40 runs a partir do fim do Cap. 2 (decisão 146; depois da T-185) (tam. M) | M13 | AG04 | a fazer |
+| T-187 | Arte do Cap. 3 em lotes, conforme o dono enviar (tam. P) | M13 | AG08 | a fazer |
+| T-188 | Versão 0.14.0 (tam. P) | M13 | AG07 | a fazer |
+| T-189 | Validação do M13 e tag v0.14.0 (tam. P) | M13 | AG03 + AG00 | a fazer |

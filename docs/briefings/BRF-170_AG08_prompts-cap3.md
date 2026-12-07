@@ -1,0 +1,4 @@
+# BRF-170 — AG08 — T-181 Prompts de arte do Cap. 3
+**Leia:** `docs/agentes/AG08_Arte.md`, decisões 136, 143–146, `docs/arte-prompts.md` (formato e estilo dos prompts do Cap. 2 e dos elementos de arena), `docs/narrativa.md` §5.1c. **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** prompts no mesmo estilo e formato dos anteriores (fundo, tamanho, nome do arquivo esperado) para: chão do Cap. 3 (cemitério-floresta, emendável, sem roubar contraste dos orbes), `enemy_goblin_slinger`, `enemy_goblin_shieldbearer`, `enemy_goblin_shaman`, `enemy_moss_sprite`, `miniboss_goblin_soldier`, `boss_goblin_general`, lápide inteira e quebrada, tronco e arbusto do cemitério. Numerar na sequência de `docs/arte-prompts.md` e marcar "a gerar". Se a T-180 ainda não tiver fechado a lore, use o §5.1c atual.
+**Permitido:** `docs/arte-prompts.md`. **Pronto quando:** os prompts escritos. **Entrega:** até 3 linhas, com a lista de arquivos esperados.
