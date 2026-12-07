@@ -29,6 +29,8 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-121 | `index.html:47` usa `/assets/ui/ui_map_bg.webp` sem `?v=`: fica fora do precache e sem versão (achado da T-120) (tam. P) | — | AG02 | feita (na T-135) |
 | T-114 | GDD ainda cita turnos e ondas em §2.2, §3.3, §4, §5.3, §5.4, §6 e §9.2 (ver `docs/qa/qa-M9.md`) (tam. P) | M11 | AG06 | feita (M11, T-114) |
 | T-090 | (BRF-080) Velocidade 1× / 1,5× gravada no save; nova partida já começa na última usada (pedido do dono) (tam. P) | — | AG04 | feita |
+| T-176 | Para o M14: ouro sobrando a partir do meio do Cap. 2 (talentos no máximo; 64 de ouro/min no Cap. 2 contra 36 no Cap. 1): novos usos ou teto de talentos, e ouro por capítulo (decisão 141) (tam. M) | M14 | AG04 | a fazer |
+| T-177 | Para o M14: `hpMult` do Cap. 2 oscila por causa do bot que ignora a arena; rever com jogador real e/ou bot que mira usando a geometria (decisão 141) (tam. M) | M14 | AG04 | a fazer |
 
 ## M2 (v0.3.0): Núcleo puro
 
@@ -225,3 +227,24 @@ Regras em [`modo_trabalho/Tasks.md`](../modo_trabalho/Tasks.md). Tamanho: P (≤
 | T-159 | (BRF-150) Velocidade 4× no botão de velocidade (1× → 2× → 4×) (decisão 130) (tam. P) | M11 | AG01 | feita |
 | T-160 | (BRF-151) Velocidades por desbloqueio: 2× em fase vencida, 4× em capítulo concluído, mensagens no Fim de run (decisão 131) (tam. P) | M11 | AG02 | feita (Cripta segue o Cap. 1) |
 | T-161 | (BRF-152) Botão temporário "Save máximo" no menu: lendários de fogo, talentos no máximo, todas as fases vencidas (decisão 133; remover antes do M15) (tam. P) | M11 | AG04 | feita (remover antes do M15) |
+
+## M12 (v0.13.0): Cap. 2 — Mata Sombria
+
+| ID | Tarefa | Marco | Agente | Status |
+|---|---|---|---|---|
+| T-162 | (BRF-153) Narrativa do Cap. 2 (Mata Sombria): textos dos 4 inimigos e 2 chefes, entrada fase a fase (1 papel novo por fase), GDD; raridade na derrota e 2º item do chefe no GDD (decisões 134, 135, 138) (tam. P) | M12 | AG06 | feita |
+| T-163 | (BRF-154) Prompts de arte: `floor_darkwood`, `enemy_wolf`, `enemy_raven`, `enemy_badger`, `miniboss_bear`, `boss_pack_leader` (decisão 136) (tam. P) | M12 | AG08 | feita |
+| T-165 | (BRF-155) Comportamentos novos: `zigzag` (corvo), `burrow` (texugo), `charge` (urso), `pack_howl` (Presa Velha: chama lobos e acelera a matilha), com testes (decisão 135) (tam. M) | M12 | AG01 | feita |
+| T-168 | (BRF-156) Texto "ORBES" do menu igual ao "POR TIRO" do HUD; mapa com o Cap. 2 (seleção de capítulo, nome, desbloqueio após o Rei Gosma) (decisão 138) (tam. P) | M12 | AG02 | feita |
+| T-166 | (BRF-157) Dados do Cap. 2: 4 inimigos + 2 chefes em `enemies.json`, capítulo `darkwood` e 10 fases em `stages.json`/`chapters.json` (placeholders de arte), desbloqueio após `forest_10` (depois das T-162 e T-165) (tam. M) | M12 | AG04 | feita (chão provisório floor_forest) |
+| T-167 | (BRF-158) Balanceamento com o bot: Cap. 1 reconferido com as arenas novas e Cap. 2 até o Presa Velha, ~30–40 runs a partir do fim do Cap. 1 (decisões 137 e 139; depois da T-174) (tam. M) | M12 | AG04 | feita |
+| T-164 | (BRF-163) Arte do Cap. 2, lote 1: `floor_darkwood` (clareado) e `enemy_wolf`; os outros lotes conforme o dono enviar (tam. P) | M12 | AG08 | feita |
+| T-175 | (BRF-164) Linha de mira com os elementos novos de arena (decisão 139) (tam. P) | M12 | AG01 | feita |
+| T-171 | (BRF-159) Elementos de arena 1: parede-bumper (conta como bumper para a Sobrecarga Rúnica), parede multiplicadora, parede aceleradora, bumper que se move (decisão 139) (tam. M) | M12 | AG01 | feita |
+| T-172 | (BRF-160) Elementos de arena 2: caixote quebrável, obstáculos do cenário (tronco, pedra, arbusto: formas novas de colisão) e portal de teleporte (decisão 139; depois da T-171) (tam. M) | M12 | AG01 | feita |
+| T-173 | (BRF-161) Prompts de arte dos elementos de arena (paredes especiais, caixote, tronco, pedra, arbusto, portal) (decisão 139) (tam. P) | M12 | AG08 | feita |
+| T-174 | (BRF-162) 20 arenas (10 do Cap. 1, 10 do Cap. 2) de simples para complexa, ligadas às fases (decisão 139; depois das T-166, T-171 e T-172) (tam. M) | M12 | AG04 | feita |
+| T-169 | Versão 0.13.0 (tam. P) | M12 | AG07 | feita |
+| T-170 | Validação do M12 e tag v0.13.0 (tam. P) | M12 | AG03 + AG00 | feita (tag v0.13.0 na `main` após o merge do PR) |
+| T-178 | Achado da T-170: atualizar o GDD com os elementos de arena (decisão 139, `gdd.md:103-111`) e com 4×, AUTO e abertura da fase (`gdd.md:40`) (tam. P) | M12 | AG06 | feita |
+| T-179 | Achado da T-170: botão temporário "Save máximo" cobre o "RECORDE" no menu (`src/ui/menu.ts:345`) (tam. P) | M12 | AG02 | feita |

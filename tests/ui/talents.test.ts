@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data/types';
 import { computeFieldRect } from '../../src/ui/layout';
-import { startStats } from '../../src/ui/menu';
+import { startOrbsPerShot, startStats } from '../../src/ui/menu';
+import { t } from '../../src/ui/strings';
 import { flush, setup, type Harness } from './helpers';
 
 let h: Harness;
@@ -43,7 +44,7 @@ describe('Talentos', () => {
     const btn = h.q<HTMLButtonElement>('talent-buy-balls');
     expect(btn.textContent).toBe('MÁX');
     expect(btn.disabled).toBe(true);
-    expect(h.q('menu-orbs').textContent).toBe('4'); // 2 + 2 (decisão 124)
+    expect(h.q('menu-orbs').textContent).toBe('3'); // POR TIRO: 1 + 2 Orbes, igual ao HUD (decisões 124 e 138)
   });
 
   it('T-094: comprar mantém a rolagem e o foco da lista', async () => {
@@ -77,6 +78,18 @@ describe('Talentos', () => {
     const s = startStats({ atk: 2, hp: 3, balls: 1, crit: 2, gold: 0 }, loadGameData());
     expect(s).toMatchObject({ atk: 5, hp: 18, orbs: 3 });
     expect(s.critChance).toBeCloseTo(0.15);
+  });
+
+  it('POR TIRO no menu = POR TIRO do HUD (decisão 138), com e sem talento de Orbes', () => {
+    const game = loadGameData();
+    // Mesma conta de `orbsPerShot` (src/match/realtime.ts): baseOrbs + state.orbs − runStart.orbs.
+    const hudPerShot = (stateOrbs: number) => Math.max(1, 1 + stateOrbs - game.rules.runStart.orbs);
+    for (const balls of [0, 1, 2]) {
+      const s = startStats({ balls }, game);
+      expect(startOrbsPerShot(s, game)).toBe(hudPerShot(s.orbs));
+      expect(startOrbsPerShot(s, game)).toBe(1 + balls);
+    }
+    expect(t('menu.stat.orbs')).toBe(t('hud.orbsShot'));
   });
 });
 

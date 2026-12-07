@@ -7,6 +7,7 @@ import { isUnlocked, isWon, stageOrder } from '../meta/stages';
 import type { PlayerData, PlayerProfile, TalentId } from '../meta/profile';
 import { createEquipment } from './equipment';
 import { createSettingsControls, type SettingsHandlers } from './settings';
+import realtimeJson from '../data/realtime.json';
 import { artIcon, atlasFrame, el, icon, iconButton, ICONS, plate, ribbon, show } from './dom';
 import {
   enemyName,
@@ -68,6 +69,14 @@ export function startStats(talents: Readonly<Record<string, number>>, game: Game
   return s;
 }
 
+/**
+ * Orbes por tiro no início da run (decisão 138): o mesmo número do "POR TIRO" do HUD,
+ * `fire.baseOrbs` + orbes dos talentos acima de `runStart.orbs` (mesma conta de `orbsPerShot`).
+ */
+export function startOrbsPerShot(s: Readonly<StartStats>, game: GameData, baseOrbs: number = realtimeJson.fire.baseOrbs): number {
+  return Math.max(1, baseOrbs + s.orbs - game.rules.runStart.orbs);
+}
+
 export function pct(v: number): number {
   return Math.round(v * 100);
 }
@@ -122,6 +131,21 @@ export function trailLayout(order: readonly StageDef[]): { points: TrailPoint[];
   return { points, height: y + TRAIL_PAD };
 }
 
+/**
+ * Ordem do mapa (T-168): as fases de capítulo na ordem da campanha e, no topo, as fases extras.
+ * Com mais de um capítulo saindo da mesma fase (Cap. 2 e Cripta após `forest_10`), a Cripta não fica no meio da trilha.
+ */
+export function mapOrder(game: GameData): StageDef[] {
+  const order = stageOrder(game);
+  return [...order.filter((s) => s.kind !== 'extra'), ...order.filter((s) => s.kind === 'extra')];
+}
+
+/** Estrada entre nós vizinhos: sempre dentro da campanha; numa fase extra, só se ela sai do nó anterior. */
+export function roadFromPrev(game: GameData, prevId: string, id: string): boolean {
+  const s = game.stages[id];
+  return s?.kind !== 'extra' || s.unlockAfter === prevId;
+}
+
 /** Sprite do atlas de inimigos em um nó do mapa (fallback: só o fundo do nó). */
 function enemyArt(game: GameData, id: string, className: string): HTMLElement {
   const node = el('span', { className: `rs-atlas ${className}`, attrs: { 'aria-hidden': 'true' } });
@@ -164,7 +188,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   show(record, false);
 
   // Fases como nós da trilha (T-108, decisão 97). Fita = capítulo da fase escolhida; legenda = nome e chefe.
-  const order = stageOrder(game);
+  const order = mapOrder(game);
   const layout = trailLayout(order);
   const chapterRibbon = ribbon('', 'rs-map-ribbon');
   chapterRibbon.label.setAttribute('data-ui', 'menu-chapter');
@@ -177,10 +201,11 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
   trail.appendChild(svg);
-  const segs: SVGPathElement[] = [];
+  // Estrada por nó (índice do nó); sem estrada quando o nó não sai do anterior (fase extra no topo, T-168).
+  const segs: (SVGPathElement | undefined)[] = [];
   layout.points.forEach((p, i) => {
     const prev = layout.points[i - 1];
-    if (!prev) return;
+    if (!prev || !roadFromPrev(game, prev.id, p.id)) return;
     const y1 = layout.height - prev.y;
     const y2 = layout.height - p.y;
     const ym = (y1 + y2) / 2;
@@ -191,7 +216,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
       path.setAttribute('d', d);
       path.setAttribute('vector-effect', 'non-scaling-stroke');
       svg.appendChild(path);
-      if (cls === 'rs-road-seg') segs.push(path);
+      if (cls === 'rs-road-seg') segs[i] = path;
     }
   });
   const nodes = layout.points.map((p) => {
@@ -249,7 +274,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
         'aria-label',
         n.bossId ? t('menu.stageAriaBoss', { name, state: stateText, boss: enemyName(n.bossId) }) : t('menu.stageAria', { name, state: stateText }),
       );
-      const seg = segs[i - 1];
+      const seg = segs[i];
       if (seg) seg.setAttribute('class', `rs-road-seg ${unlocked ? 'rs-road-walk' : 'rs-road-locked'}`);
     });
     chapterRibbon.label.textContent = stageChapterTitle(sel);
@@ -317,7 +342,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   // TEMP T-161 (decisão 133): remover antes do M15, igual ao Resetar. Aplica o save máximo; a tela atualiza pelo onChange do perfil.
   let menuProfile: PlayerProfile | null = null;
   const maxBtn = TEMP_RESET_SAVE
-    ? plate('iron', t('maxSave.label'), () => show(maxModal, true), { size: 'mini', className: 'rs-btn-reset', attrs: { 'data-ui': 'menu-max-save', style: 'top: 18px; z-index: 2' } })
+    ? plate('iron', t('maxSave.label'), () => show(maxModal, true), { size: 'mini', className: 'rs-btn-reset rs-btn-max', attrs: { 'data-ui': 'menu-max-save' } })
     : null;
   const maxModal = el(
     'section',
@@ -341,6 +366,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
   const foot = el('div', { className: 'rs-menu-foot' }, [
     playBtn,
     resetBtn,
+    maxBtn, // TEMP T-161/T-179: no rodapé, entre som/ajustes e Resetar (no topo cobria o RECORDE)
     el('div', { className: 'rs-nav-slots' }, [
       el('div', { className: 'rs-talents-slot rs-items-slot' }, [
         navItems,
@@ -421,7 +447,6 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     settings,
     ...equipment.overlays,
     TEMP_RESET_SAVE ? resetModal : null,
-    maxBtn, // TEMP T-161: canto superior direito (no rodapé não cabe em 360×640)
     TEMP_RESET_SAVE ? maxModal : null, // TEMP T-161
   ]);
 
@@ -545,7 +570,7 @@ export function createMenu(game: GameData, h: MenuHandlers): MenuView {
     const s = startStats(data.talents, game);
     atk.value.textContent = String(s.atk);
     hp.value.textContent = String(s.hp);
-    orbs.value.textContent = String(s.orbs);
+    orbs.value.textContent = String(startOrbsPerShot(s, game));
     crit.value.textContent = t('hud.critValue', { pct: pct(s.critChance) });
     const affordable = renderTalents(data, profile);
     talentsDot.textContent = String(affordable);

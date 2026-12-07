@@ -32,7 +32,7 @@ function fakeLoader() {
 
 describe('carregamento condicional de assets (T-029)', () => {
   it('cataloga as texturas do contrato do M4', () => {
-    expect(OPTIONAL_ASSETS.map((a) => a.key)).toEqual(['enemies', 'icons', 'floor_crypt', 'floor_training', 'floor_forest', 'wall_trim_crypt', 'floor_slime_field']);
+    expect(OPTIONAL_ASSETS.map((a) => a.key)).toEqual(['enemies', 'icons', 'floor_crypt', 'floor_training', 'floor_forest', 'wall_trim_crypt', 'floor_slime_field', 'floor_darkwood']);
   });
 
   it('sem nenhum arquivo, não enfileira nada', () => {

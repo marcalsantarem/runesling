@@ -22,7 +22,9 @@ export interface ResolvedItem {
   eraseHaze: { dist: number; top?: number; open?: number } | null;
   despill: number | null;
   seamless: { blend?: number } | null;
-  rim: { frame?: boolean } | null;
+  rim: { frame?: boolean; innerGamma?: number; inner?: number } | null;
+  fit: { rotate?: number; width?: number; height?: number } | null;
+  gamma: number | null;
   nineSlice: [number, number, number, number] | null;
   margin: number;
   trimGroup: string | null;
@@ -58,7 +60,7 @@ export function ingest(
   paths: AssetPaths,
   log?: Logger,
 ): Promise<{ ingested: string[]; unknown: string[]; duplicates: string[]; missing: string[] }>;
-export function makeSeamless(input: Buffer | string, opts?: { blend?: number }): Promise<Buffer>;
+export function makeSeamless(input: Buffer | string, opts?: { blend?: number; gamma?: number }): Promise<Buffer>;
 export function cutBackground(
   input: Buffer | string,
   opts?: { bgColor?: string | null; t0?: number; t1?: number; removeEnclosedBg?: boolean;
@@ -68,12 +70,14 @@ export function cutBackground(
   },
 ): Promise<Buffer>;
 export function findRim(input: Buffer | string): Promise<{ cx: number; cy: number; r: number }>;
-export function cleanRim(input: Buffer | string): Promise<Buffer>;
+export function cleanRim(input: Buffer | string, opts?: { innerGamma?: number; inner?: number; feather?: number }): Promise<Buffer>;
 export function cutAll(
   paths: AssetPaths,
   opts?: { force?: boolean },
   log?: Logger,
 ): Promise<{ cut: string[]; copied: string[]; skipped: string[]; missing: string[] }>;
+export function normalizeFit(input: Buffer | string, fit: { rotate?: number; width?: number; height?: number }): Promise<Buffer>;
+export function applyGamma(input: Buffer | string, gamma: number): Promise<Buffer>;
 export function normalizeSprite(
   input: Buffer | string,
   size: number,

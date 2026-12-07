@@ -22,7 +22,7 @@ function setup(rng: RandomSource, perks: PerkId[] = []): { s: RunState; c: Comba
 }
 
 function hit(enemyId: number): PhysicsEvent {
-  return { type: 'enemyHit', ballId: 0, index: -1, enemyId, cloneId: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false };
+  return { type: 'enemyHit', ballId: 0, index: -1, enemyId, cloneId: -1, segment: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false };
 }
 
 function engineWith(events: PhysicsEvent[]): PhysicsEngine {

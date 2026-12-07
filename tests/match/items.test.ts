@@ -43,7 +43,7 @@ function setup(it: RunItems, rng: RandomSource = seq([]), perks: PerkId[] = []):
 }
 
 function ev(type: PhysicsEvent['type'], opts: Partial<PhysicsEvent> = {}): PhysicsEvent {
-  return { type, ballId: 0, index: 0, enemyId: -1, cloneId: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false, ...opts };
+  return { type, ballId: 0, index: 0, enemyId: -1, cloneId: -1, segment: -1, blocked: false, x: 0, y: 0, bounced: false, temp: false, ...opts };
 }
 const hit = (enemyId: number, opts: Partial<PhysicsEvent> = {}) => ev('enemyHit', { enemyId, ...opts });
 

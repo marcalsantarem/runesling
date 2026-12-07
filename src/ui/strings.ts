@@ -14,7 +14,7 @@ const ptBR = {
   'menu.play': 'JOGAR',
   'menu.stat.atk': 'ATK',
   'menu.stat.hp': 'HP',
-  'menu.stat.orbs': 'ORBES',
+  'menu.stat.orbs': 'POR TIRO',
   'menu.stat.crit': 'CRIT',
   'menu.startStats': 'Atributos iniciais',
   'menu.record': 'RECORDE',
@@ -38,6 +38,7 @@ const ptBR = {
   'stage.hud': '{chapter} {n}',
   'chapter.short.training': 'Treino',
   'chapter.short.forest': 'Gosmas',
+  'chapter.short.darkwood': 'Mata',
 
   // Dicas da 1ª vez (decisões 93 e 106): só na Fase 1 do Campo de treino, enquanto ela não foi vencida.
   'tips.aim': 'Mire arrastando o dedo na arena e solte para lançar o orbe.',

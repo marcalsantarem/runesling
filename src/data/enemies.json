@@ -129,11 +129,44 @@
   },
   "miniboss_mushroom": {
     "id": "miniboss_mushroom", "name": "Cogumelo-Avô", "spriteKey": "miniboss_mushroom",
-    "radius": 32, "hpMult": 2.4, "gold": 25, "advancePx": 20, "barrierDmg": 3,
+    "radius": 32, "hpMult": 1.9, "gold": 25, "advancePx": 20, "barrierDmg": 3,
     "isBoss": true, "barrierRecoilPx": 72,
     "aoeResist": 0.5,
     "behaviors": ["ring_summon", "spore_cloud"],
     "ringSummon": { "intervalSec": 6, "spawnId": "mushroom", "count": 4, "radiusPx": 56, "maxArenaCount": 10 },
     "sporeCloud": { "atHpRatios": [0.667], "radiusPx": 110, "atkRatio": 2.0 }
+  },
+  "wolf": {
+    "id": "wolf", "name": "Lobo Cinzento", "spriteKey": "enemy_wolf",
+    "radius": 15, "hpMult": 0.6, "gold": 2, "advancePx": 50, "barrierDmg": 1,
+    "behaviors": []
+  },
+  "raven": {
+    "id": "raven", "name": "Corvo Agourento", "spriteKey": "enemy_raven",
+    "radius": 14, "hpMult": 0.6, "gold": 2, "advancePx": 32, "barrierDmg": 1,
+    "behaviors": ["zigzag"],
+    "zigzag": { "amplitudePx": 40, "periodSec": 1.8 }
+  },
+  "badger": {
+    "id": "badger", "name": "Texugo Cavador", "spriteKey": "enemy_badger",
+    "radius": 17, "hpMult": 1.0, "gold": 3, "advancePx": 28, "barrierDmg": 2,
+    "behaviors": ["burrow"],
+    "burrow": { "intervalSec": 3, "durationSec": 1.2, "forwardPx": 60 }
+  },
+  "miniboss_bear": {
+    "id": "miniboss_bear", "name": "Urso Musgoso", "spriteKey": "miniboss_bear",
+    "radius": 34, "hpMult": 4.0, "gold": 30, "advancePx": 14, "barrierDmg": 3,
+    "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
+    "behaviors": ["charge"],
+    "charge": { "intervalSec": 5, "telegraphSec": 0.6, "distancePx": 70, "speedPxSec": 260 }
+  },
+  "boss_pack_leader": {
+    "id": "boss_pack_leader", "name": "Presa Velha", "spriteKey": "boss_pack_leader",
+    "radius": 32, "hpMult": 10, "gold": 40, "advancePx": 20, "barrierDmg": 3,
+    "isBoss": true, "barrierRecoilPx": 72,
+    "aoeResist": 0.5,
+    "behaviors": ["pack_howl"],
+    "packHowl": { "intervalSec": 9, "spawnId": "wolf", "count": 2, "speedBonus": 0.5, "durationSec": 3, "maxArenaCount": 14 }
   }
 }

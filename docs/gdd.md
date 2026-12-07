@@ -37,7 +37,9 @@
 4. **Voo e Ricochete:** Os orbes colidem com paredes, bumpers, pilares, anéis multiplicadores e inimigos, disparando efeitos elementais, críticos e combos. O combo acaba após $1{,}5\text{ s}$ sem acerto.
 5. **Efeitos por tempo:** queimadura causa dano a cada $1\text{ s}$; clérigos curam, atiradores disparam contra a base e chefes invocam reforços conforme a própria recarga, em segundos. Inimigos que cruzam a Barreira causam dano direto e desaparecem (chefes causam dano e recuam para continuar na luta).
 6. **Experiência e Draft:** Cada abate dá XP. Com a barra cheia, a partida pausa e abre a escolha de $1$ entre $3$ Runas; a barra seguinte é maior (decisão 81).
-7. **Velocidade:** Botão $1\times$ / $2\times$ acelera a partida; a escolha fica gravada no save (T-090, decisão 104).
+7. **Velocidade:** Botão em ciclo $1\times \to 2\times \to 4\times \to 1\times$; a escolha fica gravada no save (T-090, decisões 104 e 130). As velocidades se liberam **por fase** (decisão 131): fase nunca vencida só $1\times$; fase já vencida até $2\times$; fases de capítulo concluído (chefe da fase 10 vencido) até $4\times$. O botão só cicla até onde a fase permite. O Fim de run avisa "Velocidade 2× desbloqueada!" na 1ª vitória da fase e "Velocidade 4× desbloqueada!" ao concluir o capítulo.
+   * **AUTO (decisões 129 e 132):** botão que mira, atira e escolhe as runas sozinho, só em **fase já vencida**. Joga pior que um bom jogador (preset `medio` de `src/data/autoplay.json`: erro de mira ~$10^\circ$, reação ~$3\text{ s}$ $\pm 1\text{ s}$) e a runa do Draft é **sorteada entre as 3 opções**. Recompensas normais. Tocar no botão liga/desliga; arrastar para mirar desliga na hora; o estado fica lembrado no save.
+   * **Abertura da fase (decisão 128):** ao entrar, faixa animada de ~$1{,}5\text{ s}$ no centro com "FASE N" e o nome do capítulo (fases com chefe: faixa vermelha com "CHEFE"). Durante ela relógio, nascimentos e tiro ficam parados; não dá para pular. O nome curto da fase fica sempre na faixa do topo, ao lado do relógio.
 8. **Sem Recolher:** O botão Recolher não existe no tempo real (decisão 88). Habilidades com recarga própria ficam para o futuro.
 
 ### 2.2 Ergonomia e Travas de Segurança no Toque
@@ -69,10 +71,10 @@ Para evitar a imprecisão de motores pesados (Box2D/Matter.js) em múltiplos ric
 * **Drops (decisões 105 e 106):** vitória em fase sem chefe dá $1$ item; fase com chefe dá $1$ a $2$ Relíquias. No Cap. 0, fases 1 e 2 não dão drop e a fase 3 dá $1$ item.
 * **Draft por experiência:** cada nível de XP abre uma escolha (decisão 81).
 * **Fim de run:** mostra tempo sobrevivido, nível alcançado e abates. O recorde é o melhor tempo, com marca de chefe vencido (decisão 87). Se a vitória liberou a próxima fase, aparece "Próxima fase" (decisões 111 e 114).
-* **Campanha (decisões 106, 108, 109 e 110):** um marco por capítulo; cada capítulo libera ao terminar o anterior.
+* **Campanha (decisões 106, 108, 109, 110, 134 e 135):** um marco por capítulo; cada capítulo libera ao terminar o anterior.
   * **Cap. 0 — Campo de treino** ($3$ fases): Boneco de Treino (`training_dummy`), Boneco de Escudo (`training_dummy_shield`) e o chefe Boneco-Mestre (`boss_training_dummy`) na fase 3. Fases 1 e 2 sem obstáculos; fase 3 com dois anéis $2\times$ (decisão 107).
   * **Cap. 1 — Campo das Gosmas** ($10$ fases; ids `forest` e `forest_1..10`): Gosma, Cogumelo Esporento, Cogumelo Espinhoso (`mushroom_thorn`, estreia na fase 6) e Gosma Grande; mini-chefe **Cogumelo-Avô** (`miniboss_mushroom`) na fase 5 e chefe **Rei Gosma** na fase 10.
-  * **Cap. 2 — Floresta** (nome em aberto): animais (Javali, Lobo e novos); chefe final = líder da matilha.
+  * **Cap. 2 — Mata Sombria** ($10$ fases; ids `darkwood` e `darkwood_1..10`; decisões 134 e 135): Javali de Casca (`boar`, escudo frontal), Lobo Cinzento (`wolf`, corredor), Corvo Agourento (`raven`, voa em zigue-zague) e Texugo Cavador (`badger`, some sob a terra e reaparece mais perto da Barreira); no máximo um papel novo por fase; mini-chefe **Urso Musgoso** (`miniboss_bear`: lento, muito resistente, investida curta) na fase 5 e chefe **Presa Velha, líder da matilha** (`boss_pack_leader`: uiva, chama lobos e acelera a matilha) na fase 10. Entrada fase a fase em `docs/narrativa.md` §5.1b.
   * **Cap. 3 — Bosque das Lápides:** goblins; $2$ Goblins Soldados na fase 5 e o General Goblin na fase 10.
   * **Cap. 4 — Mausoléu Antigo:** prelúdio da Entrada da Cripta; chefe Coveiro Oco.
   * **Depois:** Entrada da Cripta, Cripta Obsidiana e Covil (ordem em aberto). Até o capítulo dela existir, a **Cripta Obsidiana** (`chapter_1`) é uma fase extra de $5{:}00$, liberada ao terminar o Cap. 1, com o Guardião de Ferro por volta de $2{:}30$ e o Senhor Obsidiana aos $5{:}00$ (decisões 80, 96 e 98). Forja Abissal e Santuário Espectral (§5.3) são conteúdo futuro (decisão 78).
@@ -104,9 +106,17 @@ onde $M_k$ é o multiplicador específico do tipo de inimigo. Cada fase multipli
 * **Bumpers Rúnicos (Pinball):** Círculos fixos que aceleram o orbe em $15\%$ no impacto (teto de velocidade $15.5$), alteram a trajetória e ativam sinergias elétricas.
 * **Pilar de Obsidiana:** Bloco retangular com colisão *Circle vs. AABB* posicionado no terço superior/central, criando corredores táticos para aprisionar orbes acima da linha dos inimigos.
 * **Anel Multiplicador ($2\times$):** Portal circular giratório. A primeira vez que cada orbe original atravessa o anel, gera $1$ clone temporário ($70\%$ de dano) com leve desvio angular de $\pm 0.22\text{ rad}$.
-* **Expansões Planejadas (Capítulos 2 e 3):**
-  * *Portais Gêmeos:* Teletransportam o orbe da parte inferior diretamente para o teto da arena (atrás de escudos).
-  * *Paredes Destrutíveis:* Blocos de gelo/pedra com HP próprio que protegem atiradores.
+* **Trechos especiais de parede (decisão 139):** faixas das paredes laterais com efeito próprio:
+  * *Parede-bumper:* funciona como bumper (ativa a Sobrecarga Rúnica).
+  * *Parede multiplicadora:* cada orbe principal que toca gera $2$ clones, com teto de $6$ clones por tiro no trecho.
+  * *Parede aceleradora:* multiplica a velocidade do orbe por $1{,}3$ no quique (teto $18$).
+* **Bumper móvel:** bumper que vai e volta num eixo (x ou y), com amplitude e período próprios (ex.: $80\text{ px}$ em $5\text{ s}$).
+* **Caixote quebrável:** bloqueia como pilar até levar $2$ ou $3$ golpes de orbe; nas fases fica quebrado até o fim (pode voltar a cada onda, `respawn: wave`).
+* **Obstáculos do cenário:** **tronco** e **pedra** são sólidos (o orbe quica e a linha de mira também); o **arbusto** não quica, só **freia** o orbe que passa por dentro.
+* **Portal de teleporte:** par de portais; o orbe que entra num sai pelo outro com a mesma direção, com recarga de $0{,}3\text{ s}$ por orbe para não entrar em laço.
+* **Arenas por fase (decisão 139):** cada fase do Cap. 1 e do Cap. 2 tem arena própria em `src/data/arenas.json`, de **simples para complexa**: fases 1–2 quase vazias, 3–4 apresentam um elemento, 6–9 combinam elementos; chefes (5 e 10) em arenas mais abertas. Cap. 1 (Campo das Gosmas): bumpers, anel, paredes especiais, bumper móvel e caixotes. Cap. 2 (Mata Sombria): pedras, troncos e arbustos desde o início, depois paredes, caixotes e bumper móvel, e portais nas fases 9 e 10.
+* **Expansões futuras:**
+  * *Paredes Destrutíveis com HP:* blocos de gelo/pedra que protegem atiradores (o caixote quebrável é a primeira versão).
   * *Zonas de Fogo:* Faixas no chão que incendeiam qualquer orbe que passe por elas.
 
 ---
@@ -164,6 +174,8 @@ Economia da T-141, reajustada na T-153 (números em `src/data/rules.json`, `tale
 * **Ouro da run:** $\text{round}(\text{ouro de abate} \times \text{goldMult}) + 30$ na vitória. O `goldMult` base é $0{,}5$; cada nível de Cobiça soma $0{,}075$ ($+15\%$ do base). O bônus de vitória ($+30$) é fixo e não passa pela Cobiça (decisões 17 e 122). O ouro é guardado na vitória e na derrota.
 * **1ª vitória da fase:** soma `firstWinGold` da fase (`src/data/stages.json`).
 * **Baú:** custa $110$ de ouro e dá $1$ item. Raridade no baú e no drop de vitória: $75/19/6\%$ (Comum/Incomum/Raro).
+* **Chefe (decisão 138):** a vitória sobre o chefe dá $1$ item e tem $40\%$ de chance de um **2º item**; cada um sorteia a raridade em $75/19/6\%$ (`bossDrops` e `dropOdds.boss` em `src/data/items.json`).
+* **Item na derrota (decisão 138):** os itens ganhos durante a fase ficam mesmo se a run for perdida. O mini-chefe abatido no meio da fase (hoje só o Guardião de Ferro, na Cripta) dá $1$ item com raridade $85/13/2\%$ (`dropOdds.miniboss`); é o único item possível numa derrota.
 
 O custo de cada nível $L$ (começando em $L=0$) segue progressão linear controlada:
 $$\text{Custo}(L) = C_{\text{base}} + L \cdot \Delta C$$

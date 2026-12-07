@@ -32,23 +32,27 @@ const KEY = 'test.stages';
 const load = (storage: SaveStorage) => PlayerProfile.load({ storage, key: KEY });
 const data = loadGameData();
 const forest = Array.from({ length: 10 }, (_, i) => `forest_${i + 1}`);
+const darkwood = Array.from({ length: 10 }, (_, i) => `darkwood_${i + 1}`);
 const training = ['training_1', 'training_2', 'training_3'];
 const WON = { unlocked: true, won: true, firstWinPaid: true };
 
 describe('fases e capítulos (decisões 92–97)', () => {
-  it('estrutura: Capítulo 0 (Campo de treino, 3 fases), Campo das Gosmas com 10 fases, Cripta extra após forest_10', () => {
+  it('estrutura: Capítulo 0 (Campo de treino, 3 fases), Campo das Gosmas e Mata Sombria com 10 fases, Cripta extra após forest_10', () => {
     expect(chapterList(data).map((c) => [c.id, c.number, c.name, c.stageIds])).toEqual([
       ['training', 0, 'Campo de treino', training],
       ['forest', 1, 'Campo das Gosmas', forest],
+      ['darkwood', 2, 'Mata Sombria', darkwood],
     ]);
-    expect(stageOrder(data).map((s) => s.id)).toEqual([...training, ...forest, 'crypt_obsidian']);
+    expect(stageOrder(data).map((s) => s.id)).toEqual([...training, ...forest, ...darkwood, 'crypt_obsidian']);
     expect(stageById('training_ground', data)).toBeUndefined();
     expect(stageById('training_1', data)).toMatchObject({ kind: 'chapter', chapterId: 'training', unlockAfter: null });
     expect(stageById('training_3', data)).toMatchObject({ kind: 'chapter', chapterId: 'training', unlockAfter: 'training_2' });
     expect(stageById('forest_1', data)?.unlockAfter).toBe('training_3');
     expect(stageById('crypt_obsidian', data)).toMatchObject({ kind: 'extra', chapterId: null, unlockAfter: 'forest_10' });
     expect(nextStage('forest_3', data)?.id).toBe('forest_4');
-    expect(nextStage('forest_10', data)?.id).toBe('crypt_obsidian');
+    expect(nextStage('forest_10', data)?.id).toBe('darkwood_1'); // T-166: Cap. 2 antes da Cripta no JSON
+    expect(stageById('darkwood_1', data)?.unlockAfter).toBe('forest_10');
+    expect(nextStage('darkwood_10', data)).toBeUndefined();
     expect(nextStage('crypt_obsidian', data)).toBeUndefined();
     for (const id of [...training, ...forest]) expect(stageById(id, data)?.placeholder).toBeUndefined();
   });

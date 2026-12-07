@@ -9,6 +9,7 @@ import type { ItemDropSource as MatchDropSource } from '../core/events';
 import type { ArenaDef, GameData, PerkId, RealtimeDef } from '../data/types';
 import { rollDrop, type ItemRef } from '../meta/items';
 import { EnemyRealtimeBehaviors } from './enemyRealtime';
+import type { EnemyCue } from '../core/events';
 import { emptyRunItems, type RunItems } from './loadout';
 import type { Arena, PhysicsConfig } from './physicsTypes';
 import {
@@ -53,11 +54,13 @@ export function physicsConfigFromRules(data: GameData): Partial<PhysicsConfig> {
     ballRadius: p.orbRadius,
     cloneRadius: p.ring.cloneRadius,
     cloneAngle: p.ring.cloneAngleRad,
+    cycleSec: FRAME_SEC / r.speed.multipliers[0],
   };
 }
 
 /** Frame lógico (s) na velocidade 1× (decisão 27: rules.speed.multipliers[0] ciclos por frame a 60 Hz). */
 const FRAME_SEC = 1 / 60;
+const NO_CUES: readonly EnemyCue[] = [];
 const NO_EVENTS: readonly CombatEvent[] = [];
 
 export interface MatchOptions {
@@ -130,9 +133,19 @@ export class Match {
     this.state.hpMult = chapter.hpMult ?? 1;
     if (opts.cooldownMult !== undefined) this.state.cooldownMult = opts.cooldownMult;
     const arena: Arena = {
-      bumpers: arenaDef.bumpers.map((c) => ({ x: c.x, y: c.y, r: c.r })),
+      bumpers: arenaDef.bumpers.map((c) =>
+        c.move
+          ? { x: c.x, y: c.y, r: c.r, move: { axis: c.move.axis, amplitude: c.move.amplitude, periodSec: c.move.periodSec, phase: c.move.phase ?? 0 } }
+          : { x: c.x, y: c.y, r: c.r },
+      ),
       pillars: arenaDef.pillars.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })),
       rings: arenaDef.rings.map((c) => ({ x: c.x, y: c.y, r: c.r })),
+      ...(arenaDef.walls?.length ? { walls: arenaDef.walls.map((w) => ({ ...w })) } : {}),
+      ...(arenaDef.crates?.length ? { crates: arenaDef.crates.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h, hits: c.hits, hp: c.hits })) } : {}),
+      ...(arenaDef.obstacles?.length ? { obstacles: arenaDef.obstacles.map((o) => ({ ...o })) } : {}),
+      ...(arenaDef.portals?.length
+        ? { portals: arenaDef.portals.map((pt) => ({ a: { ...pt.a }, b: { ...pt.b }, cooldownSec: pt.cooldownSec })) }
+        : {}),
       enemies: this.state.enemies,
     };
     this.realtime = opts.realtime ?? null;
@@ -302,6 +315,16 @@ export class Match {
     return this.behaviors?.events ?? NO_EVENTS;
   }
 
+  /** Sinais do Cap. 2 (enterrar, investida, uivo; T-165) desde a última chamada, para o bus; esvazia. */
+  takeEnemyCues(): readonly EnemyCue[] {
+    return this.behaviors?.takeCues() ?? NO_CUES;
+  }
+
+  /** Segundos restantes do bônus de velocidade do uivo para o tipo (0 = sem bônus; T-165). */
+  howlBuffLeft(typeId: string): number {
+    return this.behaviors?.howlBuffLeft(typeId) ?? 0;
+  }
+
   /** Id do inimigo de uma chegada (para o banner). */
   arrivalEnemy(kind: 'miniboss' | 'boss'): string | null {
     return this.spawner?.bossOf(kind) ?? null;
@@ -355,7 +378,7 @@ export class Match {
     const tm = this.timing!;
     const timers = over ? this.timersOver! : this.timers!;
     const bh = this.behaviors!;
-    bh.beforeAdvance(s, dt, timers.shooterSec);
+    bh.beforeAdvance(s, dt, timers.shooterSec, timers.secondsPerTurn);
     combat.advanceRealtime(dt, timers, a.launch.x, a.barrierY);
     bh.afterAdvance(s, dt, over, combat);
     this.burnAcc += dt;
@@ -424,6 +447,14 @@ export class Match {
     this.state.turn++;
   }
 
+  /** Caixotes com respawn 'wave' voltam inteiros na nova onda (T-172). */
+  private respawnCrates(): void {
+    const crates = this.engine.getArena().crates;
+    const defs = this.arenaDef.crates;
+    if (!crates || !defs) return;
+    for (let k = 0; k < crates.length; k++) if (defs[k]?.respawn === 'wave') crates[k]!.hp = crates[k]!.hits;
+  }
+
   private finishTurn(): TurnOutcome {
     const s = this.state;
     this.engine.recall();
@@ -434,6 +465,7 @@ export class Match {
       const draft = isDraftWave(this.chapter, s.wave);
       s.wave++;
       spawnWave(s, this.data, this.chapter, s.wave, this.rng);
+      this.respawnCrates();
       if (draft) {
         s.draftOptions = rollDraft(s, this.data, this.chapter, this.rng);
         s.phase = s.draftOptions.length > 0 ? 'draft' : 'aim';

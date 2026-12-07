@@ -55,7 +55,7 @@ describe('nomes das fases (decisão 100)', () => {
     expect(points[0]!.y - (TRAIL_STEP + TRAIL_GAP) / 2).toBeGreaterThan(0);
     expect(points.find((p) => p.id === 'forest_1')?.header).toBe('CAPÍTULO I · CAMPO DAS GOSMAS');
     expect(points.find((p) => p.id === 'crypt_obsidian')?.header).toBe(t('stage.extraShort'));
-    expect(points.filter((p) => p.header).length).toBe(3);
+    expect(points.filter((p) => p.header).length).toBe(4); // Treino, Gosmas, Mata, Extra (T-166)
   });
 });
 

@@ -22,7 +22,11 @@ export type EnemyBehavior =
   | 'summoner'
   | 'holds_range'
   | 'ring_summon'
-  | 'spore_cloud';
+  | 'spore_cloud'
+  | 'zigzag'
+  | 'burrow'
+  | 'charge'
+  | 'pack_howl';
 export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = [
   'front_shield',
   'shooter',
@@ -33,6 +37,10 @@ export const ENEMY_BEHAVIORS: readonly EnemyBehavior[] = [
   'holds_range',
   'ring_summon',
   'spore_cloud',
+  'zigzag',
+  'burrow',
+  'charge',
+  'pack_howl',
 ];
 
 export interface EnemyDef {
@@ -80,6 +88,36 @@ export interface EnemyDef {
    * esporos que fere os inimigos em `radiusPx` com atkRatio × ATK (como `explode`; detona os `mushroom` em cadeia).
    */
   readonly sporeCloud?: { readonly atHpRatios: readonly number[]; readonly radiusPx: number; readonly atkRatio: number };
+  /** zigzag (T-165, Cap. 2): oscila na horizontal enquanto desce. Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.zigzag`. */
+  readonly zigzag?: { readonly amplitudePx?: number; readonly periodSec?: number };
+  /**
+   * burrow (T-165): a cada `intervalSec` s na superfície fica `durationSec` s enterrado (sem dano nem colisão, oculto)
+   * e reaparece `forwardPx` mais perto da barreira. Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.burrow`.
+   */
+  readonly burrow?: { readonly intervalSec?: number; readonly durationSec?: number; readonly forwardPx?: number };
+  /**
+   * charge (T-165): a cada `intervalSec` s para, telegrafa `telegraphSec` s e investe `distancePx` para a frente a
+   * `speedPxSec`. Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.charge`.
+   */
+  readonly charge?: {
+    readonly intervalSec?: number;
+    readonly telegraphSec?: number;
+    readonly distancePx?: number;
+    readonly speedPxSec?: number;
+  };
+  /**
+   * pack_howl (T-165): a cada `intervalSec` s uiva, chama `count` `spawnId` à volta (se a arena tiver menos de
+   * `maxArenaCount`) e dá +`speedBonus` (fração) de velocidade a todos os `spawnId` por `durationSec` s.
+   * Campos ausentes: `ENEMY_BEHAVIOR_DEFAULTS.packHowl`.
+   */
+  readonly packHowl?: {
+    readonly intervalSec?: number;
+    readonly spawnId?: string;
+    readonly count?: number;
+    readonly speedBonus?: number;
+    readonly durationSec?: number;
+    readonly maxArenaCount?: number;
+  };
   /** explodes: ao morrer, dano atkRatio×ATK em radiusPx (+raio do alvo). */
   readonly explode?: { readonly radiusPx: number; readonly atkRatio: number };
   /** splits: gera um `spawnId` por offset X; x preso a [edgeMarginPx, largura-edgeMarginPx]. */
@@ -95,6 +133,14 @@ export interface EnemyDef {
     readonly offsetYPx: number;
   };
 }
+
+/** Valores padrão dos comportamentos do Cap. 2 (T-165) quando o inimigo não os traz no JSON. */
+export const ENEMY_BEHAVIOR_DEFAULTS = {
+  zigzag: { amplitudePx: 40, periodSec: 1.8 },
+  burrow: { intervalSec: 3, durationSec: 1.2, forwardPx: 60 },
+  charge: { intervalSec: 5, telegraphSec: 0.6, distancePx: 70, speedPxSec: 260 },
+  packHowl: { intervalSec: 9, spawnId: 'wolf', count: 2, speedBonus: 0.5, durationSec: 3, maxArenaCount: 14 },
+} as const;
 
 // ---------- Perks (GDD §4) ----------
 export type Synergy = 'lightning' | 'fire' | 'spectral' | 'core';
@@ -237,13 +283,79 @@ export interface Point { readonly x: number; readonly y: number }
 export interface Circle { readonly x: number; readonly y: number; readonly r: number }
 /** AABB com (x, y) no canto superior esquerdo. */
 export interface Rect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+/** Trajeto do bumper que se move (T-171): base + amplitude·sen(2π(t/periodSec + phase)), t = relógio da física. */
+export interface BumperMoveDef {
+  readonly axis: 'x' | 'y';
+  readonly amplitude: number;
+  readonly periodSec: number;
+  /** Fração do período (0–1); omitido = 0. */
+  readonly phase?: number;
+}
+export interface BumperDef extends Circle { readonly move?: BumperMoveDef }
+/** Trecho especial de parede lateral (T-171): faixa [from, to] em y. Ver `WallSegment` em src/match/physicsTypes.ts. */
+export type WallSegmentDef =
+  | { readonly kind: 'bumper'; readonly side: 'left' | 'right'; readonly from: number; readonly to: number }
+  | {
+      readonly kind: 'multiply';
+      readonly side: 'left' | 'right';
+      readonly from: number;
+      readonly to: number;
+      /** Clones por toque (1 toque por orbe principal). */
+      readonly count: number;
+      /** Teto de clones gerados pelo trecho por tiro. */
+      readonly maxPerShot: number;
+    }
+  | {
+      readonly kind: 'boost';
+      readonly side: 'left' | 'right';
+      readonly from: number;
+      readonly to: number;
+      /** Velocidade × factor no quique (> 1). */
+      readonly factor: number;
+      /** Teto de velocidade; ≤ orbRadius × subSteps (anti-túnel). */
+      readonly maxSpeed: number;
+    };
+export const WALL_SEGMENT_KINDS: readonly WallSegmentDef['kind'][] = ['bumper', 'multiply', 'boost'];
+/** Caixote quebrável (T-172): bloqueia como pilar (AABB, canto superior esquerdo) até levar `hits` golpes de orbe. */
+export interface CrateDef extends Rect {
+  /** Golpes de orbe para quebrar (inteiro ≥ 1). */
+  readonly hits: number;
+  /** 'wave' = volta inteiro a cada nova onda; 'never' (padrão) = fica quebrado até o fim da fase. */
+  readonly respawn?: 'wave' | 'never';
+}
+/**
+ * Obstáculo do cenário (T-172); `kind` escolhe a arte do capítulo (ex.: 'log', 'rock', 'bush').
+ * - circle: círculo sólido; com `brake` (0–1) não quica, só freia (velocidade × brake por ciclo dentro dele).
+ * - capsule: segmento (x1,y1)–(x2,y2) com raio r (tronco).
+ * - box: retângulo de centro (x, y), w × h, girado `angleDeg` graus (sentido horário na tela).
+ */
+export type ObstacleDef =
+  | { readonly kind: string; readonly shape: 'circle'; readonly x: number; readonly y: number; readonly r: number; readonly brake?: number }
+  | { readonly kind: string; readonly shape: 'capsule'; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly r: number }
+  | { readonly kind: string; readonly shape: 'box'; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly angleDeg: number };
+export const OBSTACLE_SHAPES: readonly ObstacleDef['shape'][] = ['circle', 'capsule', 'box'];
+/** Par de portais (T-172): o orbe que entra em um sai pelo outro com a mesma direção; recarga por orbe. */
+export interface PortalDef {
+  readonly a: Circle;
+  readonly b: Circle;
+  /** Recarga do orbe após teleportar (s), para não ficar em laço. */
+  readonly cooldownSec: number;
+}
 export interface ArenaDef {
   readonly id: string;
   readonly launch: Point;
   readonly barrierY: number;
-  readonly bumpers: readonly Circle[];
+  readonly bumpers: readonly BumperDef[];
   readonly pillars: readonly Rect[];
   readonly rings: readonly Circle[];
+  /** Trechos especiais das paredes laterais (T-171); omitido = paredes comuns. */
+  readonly walls?: readonly WallSegmentDef[];
+  /** Caixotes quebráveis (T-172); omitido = nenhum. */
+  readonly crates?: readonly CrateDef[];
+  /** Obstáculos do cenário (T-172); omitido = nenhum. */
+  readonly obstacles?: readonly ObstacleDef[];
+  /** Pares de portais (T-172); omitido = nenhum. */
+  readonly portals?: readonly PortalDef[];
 }
 
 // ---------- Fases e capítulos (GDD §3.1, §7.3; decisões 92, 93, 96, 97) ----------
@@ -476,6 +588,19 @@ export function validateGameData(data: GameData): string[] {
       const ratiosOk = Array.isArray(c?.atHpRatios) && c.atHpRatios.length > 0 && c.atHpRatios.every((x) => isNum(x) && x > 0 && x < 1);
       if (!c || !ratiosOk || !isPosNum(c.radiusPx) || !isPosNum(c.atkRatio)) errs.push(`${p}: spore_cloud sem sporeCloud válido`);
     }
+    const optPos = (block: string, o: object | undefined): void => {
+      for (const [k, v] of Object.entries(o ?? {})) if (typeof v !== 'string' && !isPosNum(v)) errs.push(`${p}.${block}.${k} deve ser número > 0`);
+    };
+    optPos('zigzag', e.zigzag);
+    optPos('burrow', e.burrow);
+    optPos('charge', e.charge);
+    optPos('packHowl', e.packHowl);
+    if (has('pack_howl')) {
+      const h = e.packHowl;
+      const sid = h?.spawnId ?? ENEMY_BEHAVIOR_DEFAULTS.packHowl.spawnId;
+      if (!enemyIds.has(sid)) errs.push(`${p}.packHowl.spawnId "${sid}" inexistente`);
+      if ([h?.count, h?.maxArenaCount].some((n) => n !== undefined && !Number.isInteger(n))) errs.push(`${p}.packHowl inválido`);
+    }
     if (e.isBoss && !isPosNum(e.barrierRecoilPx)) errs.push(`${p}: chefe sem barrierRecoilPx`);
   }
 
@@ -519,6 +644,54 @@ export function validateGameData(data: GameData): string[] {
     for (const c of [...a.bumpers, ...a.rings]) if (!inWorld(c.x, c.y) || !isPosNum(c.r)) errs.push(`${p}: círculo inválido`);
     for (const r of a.pillars) {
       if (!isPosNum(r.w) || !isPosNum(r.h) || !inWorld(r.x, r.y) || !inWorld(r.x + r.w, r.y + r.h)) errs.push(`${p}: pilar inválido`);
+    }
+    for (const b of a.bumpers) {
+      const m = b.move;
+      if (!m) continue;
+      const ph = m.phase ?? 0;
+      const okAxis = m.axis === 'x' || m.axis === 'y';
+      if (!okAxis || !isPosNum(m.amplitude) || !isPosNum(m.periodSec) || !(isNum(ph) && ph >= 0 && ph < 1)) {
+        errs.push(`${p}: bumper.move inválido`);
+        continue;
+      }
+      const lo = m.axis === 'x' ? inWorld(b.x - m.amplitude, b.y) : inWorld(b.x, b.y - m.amplitude);
+      const hi = m.axis === 'x' ? inWorld(b.x + m.amplitude, b.y) : inWorld(b.x, b.y + m.amplitude);
+      if (!lo || !hi) errs.push(`${p}: bumper.move sai do mundo`);
+    }
+    const boostMax = data.rules.physics.orbRadius * data.rules.physics.subSteps;
+    for (const w of a.walls ?? []) {
+      if (!WALL_SEGMENT_KINDS.includes(w.kind) || (w.side !== 'left' && w.side !== 'right')) {
+        errs.push(`${p}.walls: tipo/lado inválido`);
+        continue;
+      }
+      if (!(isNum(w.from) && isNum(w.to) && w.from >= 0 && w.from < w.to && w.to <= H)) errs.push(`${p}.walls: trecho inválido`);
+      if (w.kind === 'multiply' && ![w.count, w.maxPerShot].every((n) => Number.isInteger(n) && n > 0)) {
+        errs.push(`${p}.walls: count/maxPerShot inválidos`);
+      }
+      if (w.kind === 'boost' && !(isNum(w.factor) && w.factor > 1 && isPosNum(w.maxSpeed) && w.maxSpeed <= boostMax)) {
+        errs.push(`${p}.walls: factor/maxSpeed inválidos (maxSpeed ≤ ${boostMax})`);
+      }
+    }
+    for (const c of a.crates ?? []) {
+      const okRect = isPosNum(c.w) && isPosNum(c.h) && inWorld(c.x, c.y) && inWorld(c.x + c.w, c.y + c.h);
+      const okRespawn = c.respawn === undefined || c.respawn === 'wave' || c.respawn === 'never';
+      if (!okRect || !Number.isInteger(c.hits) || c.hits < 1 || !okRespawn) errs.push(`${p}.crates: caixote inválido`);
+    }
+    for (const o of a.obstacles ?? []) {
+      if (!OBSTACLE_SHAPES.includes(o.shape) || typeof o.kind !== 'string' || o.kind.length === 0) {
+        errs.push(`${p}.obstacles: kind/shape inválidos`);
+        continue;
+      }
+      let ok: boolean;
+      if (o.shape === 'circle') ok = inWorld(o.x, o.y) && isPosNum(o.r) && (o.brake === undefined || (isNum(o.brake) && o.brake > 0 && o.brake < 1));
+      else if (o.shape === 'capsule') ok = inWorld(o.x1, o.y1) && inWorld(o.x2, o.y2) && isPosNum(o.r);
+      else ok = inWorld(o.x, o.y) && isPosNum(o.w) && isPosNum(o.h) && isNum(o.angleDeg);
+      if (!ok) errs.push(`${p}.obstacles: forma inválida (${o.kind})`);
+    }
+    for (const pt of a.portals ?? []) {
+      const okEnds = [pt.a, pt.b].every((c) => c && inWorld(c.x, c.y) && isPosNum(c.r));
+      if (!okEnds || !isPosNum(pt.cooldownSec)) errs.push(`${p}.portals: portal inválido`);
+      else if (Math.hypot(pt.a.x - pt.b.x, pt.a.y - pt.b.y) < pt.a.r + pt.b.r) errs.push(`${p}.portals: pontas sobrepostas`);
     }
   }
 

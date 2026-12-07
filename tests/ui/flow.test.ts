@@ -31,7 +31,7 @@ describe('fluxo de telas', () => {
     expect(h.root.querySelector('.rs-plus')).toBeNull();
     expect(h.q('menu-atk').textContent).toBe('3');
     expect(h.q('menu-hp').textContent).toBe('12');
-    expect(h.q('menu-orbs').textContent).toBe('2');
+    expect(h.q('menu-orbs').textContent).toBe('1'); // POR TIRO, igual ao HUD (decisão 138)
     expect(h.q('menu-crit').textContent).toBe('5%');
     h.click('menu-play');
     expect(names()).toEqual(['ui:startRun']);

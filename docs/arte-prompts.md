@@ -1392,3 +1392,284 @@ Generate one square 1:1 image. ancient grandfather mushroom bust, huge wide old 
 ```text
 Generate one square 1:1 image. ancient grandfather mushroom bust, huge wide old magma-orange cap with pale spots (#FF9F43 to #7A2E0C, spots #FFE1B0), the cap cracked and mossy with age, a long drooping white root beard (#E8DCC0), a ring of small toadstools sprouting around its base, heavy-lidded glowing orange eyes (#FFB86B), grumpy patriarch face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold round cap as the main shape, beard and eyes as the accents. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
 ```
+
+**Arte nova do Cap. 2 — Mata Sombria (M12, T-163, decisões 134–136)**
+
+> Escrito à mão (BRF-154), mesmo formato das seções 5.9–5.14. O dono gera as imagens e envia (decisão 136); até lá o jogo usa placeholders. Anexe `art-source/anchors/medallion_anchor.png` nos medalhões e `art-source/raw/tiles/floor_crypt.png` no chão. Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`. O `enemy_boar` (Javali de Casca) já existe (5.9) e não se repete.
+
+**Ordem para gerar:** 1. `floor_darkwood` · 2. `enemy_wolf` · 3. `enemy_raven` · 4. `enemy_badger` · 5. `miniboss_bear` (4 variações) · 6. `boss_pack_leader` (4 variações)
+
+### 5.15 `floor_darkwood`
+
+- Arquivo a devolver: `art-source/raw/tiles/floor_darkwood.png`
+- Anexar no Gemini: `art-source/raw/tiles/floor_crypt.png`
+- Fundo: nenhum · tamanho final 512 px
+- Situação: **processado** (T-164; clareado só no processamento, `seamless.gamma` 0.82; `theme.floorTile` das fases `darkwood_1..10` = `floor_darkwood`)
+- Mata Sombria: floresta fechada sem céu; mais escuro e mais frio que o `floor_slime_field`.
+
+```text
+Generate one square 1:1 image. deep dark forest floor under a closed canopy, black damp soil covered in fallen dead leaves and pine needles, thick gnarled roots crossing flush with the ground, patches of dark moss, a few small flat stones, faint cold blue-green moonlight specks, very dark muted palette of deep forest green, bark brown and shadow (#121A14 to #050806), darker than a pasture. top-down seamless tileable 2D dungeon floor texture, edges wrap perfectly on all four sides, low contrast dark tones, flat even lighting, no vignette, no perspective, no characters, no objects, no text, no UI. Use the attached image only as a style reference: match its rendering, brush texture, tile scale, darkness, low contrast and level of detail exactly, but draw the new ground described above. Do not copy its stones or runes.
+```
+
+### 5.16 `enemy_wolf`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_wolf.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: **processado** (T-164; atlas `enemies`, `rim: {}`)
+- Lobo Cinzento: corredor faminto que segue o cheiro da magia; focinho alongado para ler como rápido.
+
+```text
+Generate one square 1:1 image. hungry grey wolf head front view, lean ash-grey fur swept back by speed (#9AA0A8 to #2A2E35), long narrow muzzle, bared fangs (#E8DCC0), ears flattened back, a faint cyan wisp of magic scent near the nose (#00CEC9), glowing amber eyes (#FECA57), starving hunter glare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.17 `enemy_raven`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_raven.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: **processado** (T-164 lote 2; atlas `enemies`, `rim: {}`)
+- Corvo Agourento: voa em zigue-zague e rouba o brilho dos orbes; acento violeta de magia roubada.
+
+```text
+Generate one square 1:1 image. ominous black raven head front view, glossy blue-black feathers (#2D3350 to #07080F), sharp hooked beak (#3B4157), wings half spread inside the circle, a small stolen glowing violet spark held in the beak (#9C6BFF), glowing violet eyes (#C9A6FF), sly thief stare. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.18 `enemy_badger`
+
+- Arquivo a devolver: `art-source/raw/enemies/enemy_badger.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 256 px
+- Situação: **processado** (T-164 lote 2; atlas `enemies`, `rim: {}`)
+- Texugo Cavador: some sob a terra e reaparece mais perto da Barreira; terra e garras para ler como cavador.
+
+```text
+Generate one square 1:1 image. stubborn digging badger head front view, black and white striped face (#F2EEE6 and #141414), grizzled grey back fur (#7A7A72 to #2A2A26), big dirt-caked front claws raised (#C9B89A), clumps of dark soil and roots flying around it, glowing emerald eyes (#2ECC71), determined grumpy face. circular monster medallion token filling the frame, thick round forged dark iron rim with small rivets, dark obsidian inner background, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 40 pixels, rich forged metal and stone textures, dramatic top-down lighting, glowing eyes as the brightest accent, no outer glow, no light bleeding outside the rim, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.19 `miniboss_bear`
+
+- Arquivo a devolver: `art-source/raw/bosses/miniboss_bear.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 384 px
+- Situação: **processado** (T-164 lote 3; atlas `enemies`, `rim: { frame: true }`)
+- Urso Musgoso, mini-chefe da fase 5: lento, muito resistente, investida curta (decisão 135). Gere as 4 variações, devolva só a escolhida; nada sai do aro (sem chifres nem orelhas para fora).
+
+**Variação A**
+
+```text
+Generate one square 1:1 image. huge sleepy-angry brown bear bust, thick dark brown fur (#6B4A2E to #1E140C), a heavy carpet of green moss and tiny ferns growing on its shoulders and head (#5FA83A to #1F4A1A), old scars on the snout, small yellowed fangs (#E8DCC0), round ears kept inside the circle, glowing amber eyes (#FECA57), furious just-woke-up face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação B**
+
+```text
+Generate one square 1:1 image. huge sleepy-angry brown bear bust, thick dark brown fur (#6B4A2E to #1E140C), a heavy carpet of green moss and tiny ferns growing on its shoulders and head (#5FA83A to #1F4A1A), old scars on the snout, small yellowed fangs (#E8DCC0), round ears kept inside the circle, glowing amber eyes (#FECA57), furious just-woke-up face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: head lowered as if about to charge, the moss bristling, a few pebbles and leaves falling off its back. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação C**
+
+```text
+Generate one square 1:1 image. huge sleepy-angry brown bear bust, thick dark brown fur (#6B4A2E to #1E140C), a heavy carpet of green moss and tiny ferns growing on its shoulders and head (#5FA83A to #1F4A1A), old scars on the snout, small yellowed fangs (#E8DCC0), round ears kept inside the circle, glowing amber eyes (#FECA57), furious just-woke-up face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: a hundred-year sleep look, mushrooms and a small bird nest in the moss, one eye half shut, heavier fur. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação D**
+
+```text
+Generate one square 1:1 image. huge sleepy-angry brown bear bust, thick dark brown fur (#6B4A2E to #1E140C), a heavy carpet of green moss and tiny ferns growing on its shoulders and head (#5FA83A to #1F4A1A), old scars on the snout, small yellowed fangs (#E8DCC0), round ears kept inside the circle, glowing amber eyes (#FECA57), furious just-woke-up face, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold round head silhouette, moss mantle as the main accent. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.20 `boss_pack_leader`
+
+- Arquivo a devolver: `art-source/raw/bosses/boss_pack_leader.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 384 px
+- Situação: **processado** (T-164 lote 3; atlas `enemies`, `rim: { frame: true }`)
+- Presa Velha, líder da matilha, chefe da fase 10: lobo de focinho branco; uiva e chama lobos, o uivo acelera a matilha (decisão 135). Gere as 4 variações, devolva só a escolhida; nada sai do aro (sem chifres nem orelhas para fora).
+
+**Variação A**
+
+```text
+Generate one square 1:1 image. old pack leader wolf bust, battle-scarred dark grey fur (#7A808A to #1A1D22), a long pure white muzzle and white brows of old age (#F2EEE6), one torn ear, bared fangs (#E8DCC0), a crooked old gold Order trinket hanging from a leather cord on the neck (#FECA57), glowing crimson eyes (#FF5E57), cold commanding stare, ears kept inside the circle, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação B**
+
+```text
+Generate one square 1:1 image. old pack leader wolf bust, battle-scarred dark grey fur (#7A808A to #1A1D22), a long pure white muzzle and white brows of old age (#F2EEE6), one torn ear, bared fangs (#E8DCC0), a crooked old gold Order trinket hanging from a leather cord on the neck (#FECA57), glowing crimson eyes (#FF5E57), cold commanding stare, ears kept inside the circle, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: head raised mid-howl, muzzle pointing up inside the rim, faint pale breath swirling, small wolf silhouettes in the dark behind him. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação C**
+
+```text
+Generate one square 1:1 image. old pack leader wolf bust, battle-scarred dark grey fur (#7A808A to #1A1D22), a long pure white muzzle and white brows of old age (#F2EEE6), one torn ear, bared fangs (#E8DCC0), a crooked old gold Order trinket hanging from a leather cord on the neck (#FECA57), glowing crimson eyes (#FF5E57), cold commanding stare, ears kept inside the circle, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: a thick mane of grey fur, more scars across the white muzzle, several stolen shiny trinkets tangled in the mane. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+**Variação D**
+
+```text
+Generate one square 1:1 image. old pack leader wolf bust, battle-scarred dark grey fur (#7A808A to #1A1D22), a long pure white muzzle and white brows of old age (#F2EEE6), one torn ear, bared fangs (#E8DCC0), a crooked old gold Order trinket hanging from a leather cord on the neck (#FECA57), glowing crimson eyes (#FF5E57), cold commanding stare, ears kept inside the circle, gold rim (#FECA57), everything stays inside the round rim, nothing sticks out of the circle. Variation: cleaner and simpler shapes for small sizes, bold head silhouette, white muzzle and crimson eyes as the main accents. ornate boss circular medallion token, thick carved gold and obsidian rim, dark fantasy 2D game asset, stylized hand-painted illustration, clean bold silhouette readable at 70 pixels, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, centered, front view, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+
+**Elementos de arena dos Cap. 1 e 2 (M12, T-173, decisão 139)**
+
+> Escrito à mão (BRF-161), mesmo formato dos obstáculos da seção 2. Anexe `art-source/anchors/medallion_anchor.png` em todos. Processados na T-164 lote 4: chaves no manifesto (atlas `enemies`), ligadas nas views de arena (desenho procedural só sem o atlas). Cor = mecânica: ciano bumper, ouro multiplica, magma acelera, violeta/esmeralda o par de portais; cenário em tons naturais escuros. Depois: `npm run assets:ingest -- <pasta>` e `npm run assets:all`.
+
+**Ordem para gerar:** 1. `wall_bumper` · 2. `wall_multiplier` · 3. `wall_accelerator` · 4. `obstacle_bumper_rail` · 5. `obstacle_crate` · 6. `obstacle_crate_broken` · 7. `obstacle_log_slime` · 8. `obstacle_log_darkwood` · 9. `obstacle_rock` · 10. `obstacle_bush_slime` · 11. `obstacle_bush_darkwood` · 12. `obstacle_portal_a` · 13. `obstacle_portal_b`
+
+### 5.21 `wall_bumper`
+
+- Arquivo a devolver: `art-source/raw/obstacles/wall_bumper.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: magenta · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` girado para a vertical (48 px de espessura), `despill` 12; pontas fixas e miolo repetido no jogo)
+- Parede-bumper: trecho de parede encaixável que funciona como bumper (ativa a Sobrecarga Rúnica). Ciano = mesmo código do `obstacle_bumper_rune`.
+
+```text
+Generate one square 1:1 image. horizontal runic bumper wall segment, wide flat proportions about 4 to 1, straight long edges and flat square ends so several segments snap together end to end, the same dark iron frame (#14182B, edges #2E385C) on every segment, a raised cyan rune strip running along the face (#00CEC9 to #0984E3), three small round cyan rune studs evenly spaced, reads as the round bumper stretched into a wall. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.22 `wall_multiplier`
+
+- Arquivo a devolver: `art-source/raw/obstacles/wall_multiplier.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: magenta · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` girado para a vertical (48 px de espessura), `despill` 12; pontas fixas e miolo repetido no jogo)
+- Parede multiplicadora: o orbe que bate se multiplica. Ouro = mesmo código do `obstacle_ring_multiplier`.
+
+```text
+Generate one square 1:1 image. horizontal golden multiplier wall segment, wide flat proportions about 4 to 1, straight long edges and flat square ends so several segments snap together end to end, the same dark iron frame (#14182B, edges #2E385C) on every segment, an inlaid gold band along the face (#FECA57 to #B87B14) with three small engraved gold ring symbols that split into two, reads as the gold ring turned into a wall. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure magenta color (#FF00FF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Do not use magenta anywhere on the subject. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.23 `wall_accelerator`
+
+- Arquivo a devolver: `art-source/raw/obstacles/wall_accelerator.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` girado para a vertical (48 px de espessura; chevrons para cima); pontas fixas e miolo repetido no jogo)
+- Parede aceleradora: o orbe sai mais rápido. Magma, com setas (chevrons) apontando para fora da face.
+
+```text
+Generate one square 1:1 image. horizontal accelerator wall segment, wide flat proportions about 4 to 1, straight long edges and flat square ends so several segments snap together end to end, the same dark iron frame (#14182B, edges #2E385C) on every segment, a row of three glowing magma orange chevron arrows carved into the face pointing outward (#FF9F43 to #992D0C), hot cracks between them, reads as speed and push. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.24 `obstacle_bumper_rail`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_bumper_rail.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` (32 px de espessura), `removeEnclosedBg` nos vãos; trilho sob o bumper que se move)
+- Bumper que se move: reaproveita o `obstacle_bumper_rune` em cima deste trilho (o movimento é código). Só o trilho é novo.
+
+```text
+Generate one square 1:1 image. long straight horizontal iron rail track for a moving bumper, two thin parallel dark iron rails (#14182B, edges #2E385C) held by small obsidian sleepers, a round iron stopper cap at each end, very wide thin proportions about 6 to 1, empty middle with no bumper on it. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.25 `obstacle_crate`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_crate.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 160 px; ajustado ao retângulo do caixote)
+- Caixote inteiro (quebrável).
+
+```text
+Generate one square 1:1 image. square wooden crate seen from above, dark weathered planks (#5A3A22 to #2A1A10) with forged dark iron corner brackets and rivets, a diagonal plank brace, sturdy square silhouette. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.26 `obstacle_crate_broken`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_crate_broken.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 160 px; aparece depois do 1º golpe e some ao quebrar)
+- Caixote quebrado (resto no chão depois do golpe). Mesmo caixote da 5.25, aberto.
+
+```text
+Generate one square 1:1 image. the same square wooden crate seen from above but smashed open, split planks (#5A3A22 to #2A1A10) and bent iron brackets lying in a loose square pile, splinters, low flat silhouette, empty inside. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.27 `obstacle_log_slime`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_log_slime.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 256 px; Cap. 1)
+- Tronco caído do Campo das Gosmas: madeira mais clara, musgo e gosma verde.
+
+```text
+Generate one square 1:1 image. fallen tree log seen from above, horizontal, wide proportions about 4 to 1, rough brown bark (#6B4A2E to #3A2616) with patches of bright moss and a few small drips of green slime (#7BD389), cut round ends showing tree rings. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, natural wood, stone and foliage with dark muted tones, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.28 `obstacle_log_darkwood`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_log_darkwood.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, `fit` 256 px, `removeEnclosedBg`, clareado na esteira (`gamma` 0.75); galhos passam da colisão; Cap. 2)
+- Tronco caído da Mata Sombria: mais escuro, frio e com raízes.
+
+```text
+Generate one square 1:1 image. fallen tree log seen from above, horizontal, wide proportions about 4 to 1, very dark gnarled bark (#3A2E24 to #121A14) with dark moss and pale cold fungus, broken jagged ends, a few thin roots. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, natural wood, stone and foliage with dark muted tones, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.29 `obstacle_rock`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_rock.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px; os dois capítulos)
+- Pedra: serve aos dois capítulos (cinza neutro).
+
+```text
+Generate one square 1:1 image. one large rounded boulder seen from above, grey stone (#5C6170 to #232633) with cracks and small moss spots, chunky irregular round silhouette. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, natural wood, stone and foliage with dark muted tones, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.30 `obstacle_bush_slime`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_bush_slime.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px; Cap. 1)
+- Arbusto do Campo das Gosmas: verde vivo e redondo.
+
+```text
+Generate one square 1:1 image. round leafy bush seen from above, dense rounded clusters of green leaves (#4E8B3A to #1E3A1A), a few tiny pale flowers, soft round silhouette. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, natural wood, stone and foliage with dark muted tones, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.31 `obstacle_bush_darkwood`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_bush_darkwood.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px, `removeEnclosedBg` entre os espinhos, clareado na esteira (`gamma` 0.8); Cap. 2)
+- Arbusto da Mata Sombria: espinhoso e escuro.
+
+```text
+Generate one square 1:1 image. dark thorny bramble bush seen from above, tangled black-green branches (#24382A to #0A120C) with sharp pale thorns and a few dark red berries (#8F1D2C), spiky round silhouette. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, natural wood, stone and foliage with dark muted tones, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.32 `obstacle_portal_a`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_portal_a.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px, miolo clareado (`rim: { innerGamma: 0.65, inner: 0.7 }` + `gamma` 0.85))
+- Portal de teleporte, entrada A (violeta). O par se lê pela cor diferente; a energia girando é WebGL.
+
+```text
+Generate one square 1:1 image. circular teleport portal seen from above, ornate dark iron ring (#14182B, edges #2E385C) with carved violet runes (#9C6BFF to #3E1F73), the inside filled with a dark violet swirl, perfectly round silhouette. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```
+
+### 5.33 `obstacle_portal_b`
+
+- Arquivo a devolver: `art-source/raw/obstacles/obstacle_portal_b.png`
+- Anexar no Gemini: `art-source/anchors/medallion_anchor.png`
+- Fundo: white · tamanho final 192 px
+- Situação: **processado** (T-164 lote 4; atlas `enemies`, 192 px, miolo clareado (`rim: { innerGamma: 0.65, inner: 0.7 }` + `gamma` 0.85))
+- Portal de teleporte, saída B (esmeralda). Mesmo aro do A, só muda a cor.
+
+```text
+Generate one square 1:1 image. circular teleport portal seen from above, ornate dark iron ring (#14182B, edges #2E385C) with carved emerald green runes (#1DD1A1 to #0B5E48), the inside filled with a dark emerald swirl, perfectly round silhouette. top-down view arena prop, dark fantasy 2D game asset, stylized hand-painted illustration, forged dark iron and obsidian stone, clean bold silhouette, dramatic top-down lighting, no outer glow, no light bleeding outside the shape, no cast shadow, centered, no text, no letters, no numbers, no UI. Background: one solid flat pure white color (#FFFFFF) filling the whole canvas, no gradient, no shadow, no floor, no vignette, no texture. Use the attached image only as a style reference: match its rendering, brush texture, rim construction, lighting direction, contrast and level of detail exactly, but draw the new subject described above. Do not copy its subject.
+```

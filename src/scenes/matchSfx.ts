@@ -51,6 +51,9 @@ export class MatchSfx {
       case 'wallHit':
       case 'pillarHit':
       case 'floorHit':
+      case 'crateHit':
+      case 'crateBreak':
+      case 'obstacleHit':
         this.play('wall', ev.x, 0);
         break;
       case 'ceilingHit':
@@ -61,6 +64,7 @@ export class MatchSfx {
         this.play('bumper', ev.x, combo);
         break;
       case 'ringPass':
+      case 'portalPass':
         this.play('ring', ev.x, combo);
         break;
       case 'enemyHit':

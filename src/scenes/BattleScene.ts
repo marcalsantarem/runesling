@@ -23,6 +23,10 @@ import { t } from '../ui/strings';
 import { AimView } from './views/AimView';
 import { ArenaView } from './views/ArenaView';
 import { BumperView } from './views/BumperView';
+import { WallSegmentView } from './views/WallSegmentView';
+import { CrateView } from './views/CrateView';
+import { ObstacleView } from './views/ObstacleView';
+import { PortalView } from './views/PortalView';
 import { EnemyView } from './views/EnemyView';
 import { LauncherView } from './views/LauncherView';
 import { OrbView } from './views/OrbView';
@@ -66,6 +70,10 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
   private bumpers: BumperView[] = [];
   private pillars: PillarView[] = [];
   private rings: RingView[] = [];
+  private walls: WallSegmentView[] = [];
+  private crates: CrateView[] = [];
+  private obstacles: ObstacleView[] = [];
+  private portals: PortalView[] = [];
   private enemies = new Map<number, EnemyView>();
   private fxLayer!: FxLayer;
   /** Turno já lido do buffer de combate (detecta o Recolher, que encerra o turno fora do laço). */
@@ -89,6 +97,10 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     this.bumpers = [];
     this.pillars = [];
     this.rings = [];
+    this.walls = [];
+    this.crates = [];
+    this.obstacles = [];
+    this.portals = [];
     this.enemies = new Map();
     this.gameData = loadGameData();
     this.aimCfg = aimConfigFromRules(this.gameData);
@@ -105,6 +117,10 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     for (const r of arenaDef.rings) this.rings.push(new RingView(this, r, this.res));
     for (const p of arenaDef.pillars) this.pillars.push(new PillarView(this, p));
     for (const b of arenaDef.bumpers) this.bumpers.push(new BumperView(this, b, this.res));
+    for (const w of arenaDef.walls ?? []) this.walls.push(new WallSegmentView(this, w, WORLD_WIDTH));
+    for (const o of arenaDef.obstacles ?? []) this.obstacles.push(new ObstacleView(this, o));
+    for (const c of arenaDef.crates ?? []) this.crates.push(new CrateView(this, c));
+    (arenaDef.portals ?? []).forEach((pt, i) => this.portals.push(new PortalView(this, pt, i)));
     this.launcher = new LauncherView(this, arenaDef.launch, this.res);
     this.aimView = new AimView(this, this.aimCfg);
     this.orbView = new OrbView(this, this.gameData.rules.maxActiveOrbs, this.res);
@@ -249,6 +265,19 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
     this.arena.update(time, frames);
     for (const r of this.rings) r.update(time, frames);
     for (const b of this.bumpers) b.update(frames);
+    for (const w of this.walls) w.update(frames);
+    for (const o of this.obstacles) o.update(frames);
+    for (const p of this.portals) p.update(time, frames);
+    if (run) {
+      const live = run.match.engine.getArena();
+      for (let i = 0; i < this.bumpers.length; i++) {
+        const bp = live.bumpers[i];
+        if (bp?.move) this.bumpers[i]!.setPosition(bp.x, bp.y);
+      }
+      const crates = live.crates;
+      if (crates) for (let i = 0; i < this.crates.length; i++) this.crates[i]!.sync(crates[i]?.hp ?? 0);
+    }
+    for (const c of this.crates) c.update(frames);
     for (const p of this.pillars) p.update(frames);
     this.updateFx(frames);
     if (!run) return;
@@ -265,7 +294,7 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
       if (aim) {
         const l = run.match.arenaDef.launch;
         const bounces = run.state.previewBounces >= 2 ? 2 : 1;
-        this.aimView.show(l.x, l.y, aim.angle, bounces, d.sx, d.sy, time);
+        this.aimView.show(l.x, l.y, aim.angle, bounces, d.sx, d.sy, time, run.match.engine.getArena());
       } else {
         this.aimView.hide();
       }
@@ -287,7 +316,8 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
       let ghost = false;
       switch (ev.type) {
         case 'bumperHit':
-          this.bumpers[ev.index]?.flash();
+          if (ev.segment >= 0) this.walls[ev.segment]?.flash();
+          else this.bumpers[ev.index]?.flash();
           this.orbView.impact(ev.ballId, SQUASH_KICK.orb);
           break;
         case 'pillarHit':
@@ -295,8 +325,23 @@ export class BattleScene extends Phaser.Scene implements FxTargets {
           this.orbView.impact(ev.ballId, SQUASH_KICK.orb);
           break;
         case 'wallHit':
+          if (ev.segment >= 0) this.walls[ev.segment]?.flash();
+          this.orbView.impact(ev.ballId, SQUASH_KICK.orb);
+          break;
         case 'floorHit':
           this.orbView.impact(ev.ballId, SQUASH_KICK.orb);
+          break;
+        case 'crateHit':
+        case 'crateBreak':
+          this.crates[ev.index]?.flash();
+          this.orbView.impact(ev.ballId, SQUASH_KICK.orb);
+          break;
+        case 'obstacleHit':
+          this.obstacles[ev.index]?.flash();
+          this.orbView.impact(ev.ballId, SQUASH_KICK.orb);
+          break;
+        case 'portalPass':
+          this.portals[ev.index]?.flash();
           break;
         case 'ceilingHit':
           this.orbView.impact(ev.ballId, SQUASH_KICK.orb);

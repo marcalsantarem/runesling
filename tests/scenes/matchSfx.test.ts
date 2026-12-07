@@ -23,7 +23,7 @@ const cev = (p: Partial<CombatEvent>): CombatEvent => ({
   type: 'damage', enemyId: 1, typeId: '', amount: 5, crit: false, source: 'orb', x: 180, y: 100, x2: 0, y2: 0, radius: 0, ...p,
 });
 const pev = (p: Partial<PhysicsEvent>): PhysicsEvent => ({
-  type: 'wallHit', ballId: 0, index: 0, enemyId: -1, cloneId: -1, blocked: false, x: 180, y: 100, bounced: false, temp: false, ...p,
+  type: 'wallHit', ballId: 0, index: 0, enemyId: -1, cloneId: -1, segment: -1, blocked: false, x: 180, y: 100, bounced: false, temp: false, ...p,
 });
 
 describe('MatchSfx — sons da partida (T-046)', () => {

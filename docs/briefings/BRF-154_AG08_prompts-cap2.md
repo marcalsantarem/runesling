@@ -1,0 +1,4 @@
+# BRF-154 — AG08 — T-163 Prompts de arte do Cap. 2
+**Leia:** `docs/agentes/AG08_Arte.md`, decisões 134–136, `docs/arte.md`, `docs/arte-prompts.md` (formato das seções 5.9–5.14, inclusive `floor_slime_field` e `miniboss_mushroom`), `docs/narrativa.md` §5.1b (descrições; o AG06 atualiza em paralelo, use o que houver + decisões). **Regra:** respostas curtas; sem commit/push/branches.
+**Fazer:** novas seções em `docs/arte-prompts.md` (5.15 em diante), no mesmo formato e com o mesmo estilo visual das existentes: `floor_darkwood` (chão tileável da Mata Sombria, mais escuro que o Campo das Gosmas), `enemy_wolf`, `enemy_raven`, `enemy_badger`, `miniboss_bear` (Urso Musgoso), `boss_pack_leader` (Presa Velha, lobo de focinho branco). Para cada uma: prompt, tamanho, fundo, nome do arquivo esperado em `art-source/raw/...` e status "a gerar". Se `enemy_boar` já existir, não repetir.
+**Permitido:** `docs/arte-prompts.md`, `docs/arte.md`. **Entrega:** até 3 linhas.
