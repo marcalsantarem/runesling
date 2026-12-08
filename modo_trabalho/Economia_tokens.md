@@ -8,3 +8,5 @@ Regra obrigatória para o líder e para todos os agentes: **o menor gasto de tok
 - **Agentes:** dispare só quando há trabalho real. Uma pergunta ou leitura rápida o líder faz sozinho.
 - **Commits:** agrupados por etapa, não por alteração.
 - **Sem retrabalho:** não reabrir decisão já tomada nem refazer verificação já feita.
+- **Agentes em segundo plano:** o líder não lê o log bruto do agente; espera o relatório final.
+- **Arquivos temporários** (scripts, capturas de rascunho) ficam no scratchpad da sessão, não no repositório.

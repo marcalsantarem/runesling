@@ -9,5 +9,6 @@
 - Os números nunca são reaproveitados. Decisão que muda outra **não apaga** a antiga: marca a antiga como "Substituída pela N" e a nova diz "Substitui a M".
 - Proposta não é regra. Antes de agir com base numa proposta, perguntar ao dono.
 - **Ordem da fonte da verdade:** dono > documento principal do projeto (bíblia) > `docs/decisoes.md` > documento do agente dono do assunto.
-- O líder registra a decisão **no mesmo momento** em que dispara o trabalho que depende dela, e cita o número no briefing.
+- O líder registra a decisão **no mesmo momento** em que o dono responde (rodada de definição, aprovação de arte, mudança no meio do marco) e cita o número no briefing.
+- Aprovações do dono sobre visual e balanceamento também viram decisão (ex.: 141 meta de partidas, 142 arte dos elementos de arena).
 - Quando uma decisão deixa documentos antigos desatualizados (ex.: abandonar uma branch), o líder limpa as referências.

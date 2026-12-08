@@ -1,6 +1,13 @@
 # Modo de trabalho
 
-Método usado no Project: Anima, escrito para ser copiado em projetos novos. Cada arquivo trata de um assunto e vale sozinho.
+Método usado no RuneSling (nasceu no Project: Anima), escrito para ser copiado em projetos novos. Cada arquivo trata de um assunto e vale sozinho.
+
+**Regras do dono que valem acima de tudo aqui** (decisões do RuneSling, repetidas no `CLAUDE.md`):
+- **10:** nenhuma task ou agente é disparado sem autorização explícita do dono.
+- **12:** antes de quebrar um marco em tasks, rodada de definição com o dono.
+- **18:** a validação do marco roda a suíte uma vez só.
+- **76:** o líder abre o PR `dev` → `main` só quando o dono pede; o merge é do dono.
+- **99:** tasks do próximo marco só são disparadas quando o dono pede (criar tasks e briefings pode).
 
 | Arquivo | Assunto |
 |---|---|
@@ -14,6 +21,7 @@ Método usado no Project: Anima, escrito para ser copiado em projetos novos. Cad
 | [Deploy.md](Deploy.md) | Fechamento do marco: PR, texto do PR, tag de versão e deploy |
 | [Validacao.md](Validacao.md) | Como o líder confere o trabalho e como o QA fecha um marco |
 | [Decisoes.md](Decisoes.md) | Registro numerado das decisões do dono |
+| [Arte_dono.md](Arte_dono.md) | Arte gerada pelo dono a partir de prompts: fluxo em lotes |
 | [Economia_tokens.md](Economia_tokens.md) | Regra de gasto mínimo de tokens |
 
 ## Em um projeto novo
@@ -22,7 +30,7 @@ Método usado no Project: Anima, escrito para ser copiado em projetos novos. Cad
 2. Crie o `CLAUDE.md` apontando para ela. Diga ali que o Claude principal é o **AG00 (Líder)**, que gerencia e não implementa.
 3. Crie `docs/agentes/` com um arquivo por agente ([Distribuicao_agents.md](Distribuicao_agents.md)), `docs/briefings/`, `docs/backlog.md`, `docs/roadmap.md` e `docs/decisoes.md`.
 4. Crie a branch `dev` e proteja a `main` ([Git.md](Git.md)).
-5. Defina os marcos e quebre o primeiro em tasks ([Tasks.md](Tasks.md)).
+5. Defina os marcos; para cada um, faça a rodada de definição com o dono e só então quebre em tasks ([Tasks.md](Tasks.md)).
 
 ## Idioma
 

@@ -12,9 +12,9 @@ O trabalho é dividido entre **agentes especialistas**, cada um dono de uma áre
 | AG01 (Gameplay) | Regras da partida, inimigos, skills | `src/match/` |
 | AG02 (UI) | Telas, HUD, navegação, textos | `src/ui/` |
 | AG03 (QA) | Testes, validação de marco, relatórios | `tests/`, `docs/qa/` |
-| AG04 (Meta-jogo) | Progressão, economia, dados de balanceamento | `src/meta/`, `data/` |
+| AG04 (Sistemas/Meta) | Progressão, economia, dados de conteúdo e balanceamento, simulador | `src/meta/`, `src/data/`, `scripts/sim/` |
 | AG05 (Backend) | Save, rede, servidor | `src/backend/` |
-| AG07 (Arquiteto) | Estrutura, configuração do projeto, núcleo compartilhado, versão | `project.godot`, `src/core/` |
+| AG07 (Arquiteto) | Estrutura, configuração do projeto, núcleo compartilhado, versão | `package.json`, `vite.config.ts`, `src/core/` |
 | AG08 (Arte) | Assets 2D, ícones, guia visual | `assets/` |
 | AG09 (VFX) | Efeitos visuais | `src/fx/` |
 | AG06 (Narrativa) | História, mundo, diálogos, glossário | `docs/narrativa.md`, `data/dialogue/` |
@@ -41,7 +41,7 @@ Opcionalmente, o agente também vira um tipo de subagent (`.claude/agents/agxx-<
 ## Regras para todos os agentes
 
 - Trabalham **só** no escopo e nos arquivos do briefing.
-- **Nunca** fazem commit, push ou branch.
+- **Nunca** fazem commit, push, branch, `checkout`, `reset` nem `stash`.
 - Não alteram arquivos compartilhados (configuração do projeto, autoloads, mapa de entrada) sem autorização no briefing.
 - Não inventam decisão: se falta algo, registram na entrega.
 - Ao terminar, reportam o que mudou e **o que não foi verificado**.

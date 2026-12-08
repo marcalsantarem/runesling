@@ -4,9 +4,9 @@ O briefing é o pedido escrito do líder para um agente. Cada agente começa sem
 
 ## Arquivo
 
-- `docs/briefings/BRF-NNN_AGxx_<entrega>.md` (ex.: `BRF-158_AG04_nucleos-nivel-unico.md`).
+- `docs/briefings/BRF-NNN_AGxx_<entrega>.md` (ex.: `BRF-165_AG07_versao-0.13.0.md`).
 - Numeração sequencial, nunca reaproveitada. Um briefing por agente por entrega.
-- Entra no commit da task.
+- Pode ir num commit próprio antes do disparo (com a atualização do backlog) ou no commit da task.
 
 ## Estrutura
 
@@ -29,4 +29,6 @@ O briefing é o pedido escrito do líder para um agente. Cada agente começa sem
 - Defeitos conhecidos que o agente pode resolver de passagem entram como item "se couber".
 - O QA recebe a lista de pendências conhecidas para **classificar**, não para descobrir de novo.
 - Quando o agente volta com algo fora do escopo, o líder decide: novo briefing, mensagem ao mesmo agente, ou correção mínima própria.
+- Quando agentes rodam em paralelo, a mensagem de disparo diz quem mais está mexendo e em quê ("o AG06 edita o GDD; não mexa nele").
+- Briefing de validação lista as decisões do marco a conferir e as pendências conhecidas a classificar.
 - Briefing de versão é de duas linhas (ex.: "subir de 0.2.1 para 0.2.2 em X, Y e Z; suíte verde").

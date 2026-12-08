@@ -9,6 +9,12 @@
   ```
 - Marcos pequenos e frequentes são melhores que marcos grandes: o dono testa mais cedo e corrige o rumo.
 
+## Rodada de definição (decisão 12)
+
+- Antes de quebrar um marco, o AG00 lê o roadmap, as decisões e a narrativa do assunto e faz ao dono as perguntas sobre os pontos em aberto (até 4 por vez, com opções e uma recomendada).
+- As respostas viram **decisões** em `docs/decisoes.md` e só então as tasks são criadas, já com os briefings da primeira onda.
+- O AG00 apresenta a lista e pede autorização para disparar ([Delegacao.md](Delegacao.md)).
+
 ## Tasks
 
 - Cada marco é quebrado em **tasks** numeradas (`T-203`), registradas em `docs/backlog.md`, numa tabela:
@@ -23,7 +29,7 @@
 ## Ordem típica de um marco
 
 1. **Design** (dados, regras, custos): o agente de meta-jogo ou de gameplay. As outras tasks dependem dele.
-2. **Arte** pode correr em paralelo ao design quando não depende dele.
+2. **Arte** pode correr em paralelo ao design: primeiro os prompts, depois os lotes conforme o dono gera as imagens ([Arte_dono.md](Arte_dono.md)). O jogo usa placeholders até a arte chegar.
 3. **Lógica** e **efeitos** (pura, testável, sem tela).
 4. **Tela / UI** em cima da lógica.
 5. **VFX / áudio** em cima da tela.
@@ -38,5 +44,6 @@
 
 ## Ressalvas e mudanças do dono
 
-- Achados do QA viram uma task de ressalvas no mesmo marco (ex.: `T-300 Ressalvas do QA do M4`).
+- Achados do QA viram tasks no mesmo marco: uma por achado quando os donos são diferentes (ex.: `T-178` GDD do AG06 e `T-179` menu do AG02), ou uma task de ressalvas quando é um agente só. Disparo com autorização, como qualquer task.
+- Pendências que o dono adia viram tasks "Para o M14: …" na seção **Fora de marco** do backlog.
 - Mudança de ideia do dono no meio do marco vira **decisão** ([Decisoes.md](Decisoes.md)) e uma task nova, antes de fechar o marco.

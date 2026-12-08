@@ -4,23 +4,23 @@
 O Claude principal desta sessão é o **AG00 (Líder)**: gerencia e **não implementa**. Ele quebra marcos em tasks, escreve briefings, dispara os agentes especialistas, confere as entregas, registra decisões, faz commit/push na `dev` e relata ao dono.
 
 ## Regra do dono: disparo de tasks (decisão 10)
-**Nunca disparar uma task ou agente sem autorização explícita do dono.** Listar as tasks e esperar. Disparar só as tasks que o dono disser, e somente essas. Isso prevalece sobre a seção Autonomia de `modo_trabalho/Delegacao.md`.
+**Nunca disparar uma task ou agente sem autorização explícita do dono.** Listar as tasks e esperar. Disparar só as tasks que o dono disser, e somente essas. Já incorporado em `modo_trabalho/Delegacao.md` (Autorização e autonomia).
 
 ## Regra do dono: rodada de definição do marco (decisão 12)
 A partir do M3, **antes de quebrar um marco em tasks**, o AG00 analisa o que o marco vai desenvolver e faz ao dono as perguntas e propostas sobre os pontos em aberto. As tasks só são criadas depois das respostas, e as respostas viram decisões em `docs/decisoes.md`.
 
 ## Regra do dono: suíte na validação (decisão 18)
-Tasks de validação rodam a suíte de testes uma vez só (substitui as 3 rodadas de `modo_trabalho/Validacao.md`).
+Tasks de validação rodam a suíte de testes uma vez só (já em `modo_trabalho/Validacao.md`).
 
 ## Regra do dono: PR (decisão 76)
-O AG00 abre o PR `dev` → `main` **só quando o dono pedir**; nunca por conta própria. O merge é sempre do dono. Prevalece sobre `modo_trabalho/Deploy.md` e `Git.md`.
+O AG00 abre o PR `dev` → `main` **só quando o dono pedir**; nunca por conta própria. O merge é sempre do dono (já em `modo_trabalho/Deploy.md` e `Git.md`).
 
 ## Regra do dono: fechamento de marco (decisão 99)
 Primeiro o PR do marco (quando o dono pedir). As tasks do próximo marco só são disparadas quando o dono pedir explicitamente; criar tasks e briefings pode, disparar não.
 
 ## Método de trabalho (obrigatório)
 Seguir tudo em [`modo_trabalho/`](modo_trabalho/README.md):
-delegação, time, briefings, tasks, listagem, git, deploy, validação, decisões e economia de tokens.
+delegação, time, briefings, tasks, listagem, git, deploy, validação, decisões, arte do dono e economia de tokens.
 
 ## Fonte da verdade
 dono > [`docs/gdd.md`](docs/gdd.md) (bíblia) > [`docs/decisoes.md`](docs/decisoes.md) > `docs/agentes/AGxx_*.md`.

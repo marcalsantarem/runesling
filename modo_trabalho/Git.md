@@ -16,23 +16,27 @@ Só existem duas branches permanentes:
 ## Quando fazer commit
 
 - Ao **fechar uma etapa**: uma task (ou um grupo pequeno de tasks entregues juntas) conferida e com a suíte de testes verde.
+- **Só caminhos explícitos** no `git add` (nunca `git add .`/`-A`): outros agentes podem estar com arquivos em andamento.
+- **Nunca** commitar trabalho de agente pela metade. Se uma task terminou e outra ainda roda, o líder commita só os arquivos da que terminou (e, se elas dividem um arquivo, só o trecho dela com `git add -p`/patch).
+- Arquivos que o dono envia (imagens originais) e documentos do próprio líder (briefings, decisões, backlog) podem ir na hora, em commit próprio.
 - **Não** fazer commit a cada pequena alteração. Agrupe.
 - Briefings podem ir num commit próprio quando são escritos antes de disparar uma onda de agentes (ex.: `BRF-156 e BRF-157 (T-208, T-209)`).
 - Antes do commit: confira o `git status` e não inclua arquivos gerados pela engine ou lixo de build (ex.: `*.import` soltos, `build/`).
 
 ## Mensagem de commit
 
-- Em pt-BR, começando pelo id da task e citando o briefing:
-  `T-209 balanceamento com Núcleos pela simulação do bot (BRF-157)`
-- Várias tasks juntas: `T-210 validação do M4, T-300 ressalvas do QA e versão 0.2.2 (BRF-160, BRF-161, BRF-162)`.
-- Termina com a linha de coautoria do Claude.
+- Em pt-BR, no formato `tipo(área): resumo (T-NNN)`:
+  `feat(arte): elementos de arena com a arte do dono (T-164, lote 4)`, `chore: versão 0.13.0 (T-169)`, `docs: rodada do M13 (decisões 143–146, tasks T-180–T-189, BRF-169–172)`.
+- Tipos: `feat`, `fix`, `chore`, `docs`, `test`.
+- Termina com as linhas de coautoria e de sessão do Claude. Sem identificador de modelo no texto.
 
 ## Quando fazer push
 
 - Logo depois de cada commit na `dev`. O líder faz isso **por conta própria**, sem pedir permissão, e avisa o dono no relatório.
-- Push na `main`: nunca. Push de tag: só depois do merge do PR ([Deploy.md](Deploy.md)).
+- Push na `main`: nunca. Tag: só depois do merge do PR ([Deploy.md](Deploy.md)).
+- Push recusado porque a `dev` remota tem commits a mais: `git fetch` + merge, nunca force-push.
 
 ## Pull Request
 
-- Sempre `dev` → `main`, **só no fim de um marco** e só quando o dono quiser.
-- Quem abre e faz o merge é o **dono**. O líder entrega o título, a descrição e o link ([Deploy.md](Deploy.md)).
+- Sempre `dev` → `main`, **só no fim de um marco** e **só quando o dono pedir** (decisão 76).
+- O **líder abre** o PR (via `gh api`); o **merge é sempre do dono** ([Deploy.md](Deploy.md)).
